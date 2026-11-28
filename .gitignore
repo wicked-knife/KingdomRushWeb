@@ -12,7 +12,8 @@ __pycache__/
 !/build/.gdignore
 
 # Generated output artifacts (kept locally)
-/output/
+/output/*
+!/output/.gdignore
 
 # Validation output is reproducible. Track source manifests and active delivery summaries.
 /tests/fixtures/*.json.error
