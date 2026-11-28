@@ -46,6 +46,9 @@ static func valid(value: Dictionary) -> bool:
 		if not value.get(key) is Dictionary: return false
 	if not value.heroes.get("selected") is Array or not value.get("locked_towers") is Array: return false
 	if value.has("last_victory") and not value.last_victory is Dictionary: return false
+	if value.has("difficulty"):
+		var diff: Variant = value.difficulty
+		if not (diff is int or diff is float) or not is_finite(float(diff)) or float(diff) != int(diff) or int(diff) < 1 or int(diff) > 4: return false
 	if not value.get("last_generation") is float and not value.get("last_generation") is int: return false
 	for id: Variant in value.levels:
 		if not str(id).is_valid_int() or int(id) <= 0 or not value.levels[id] is Dictionary: return false
@@ -112,6 +115,14 @@ func deselect_hero(id: String) -> bool:
 	if not id in heroes.selected: return false
 	heroes.selected.erase(id); save(); changed.emit(); return true
 func is_unlocked(id: int) -> bool: return levels.has(id)
+func difficulty() -> int: return clampi(int(data.get("difficulty", 2)), 1, 4)
+func set_difficulty(value: int) -> bool:
+	if value < 1 or value > 4: return false
+	if data.has("difficulty") and int(data.difficulty) == value: return false
+	data.difficulty = value; save(); changed.emit(); return true
+func cycle_difficulty() -> int:
+	var next := (difficulty() % 4) + 1
+	set_difficulty(next); return next
 func is_playable(id: int, mode: int = 1, difficulty: int = 2) -> bool:
 	return Upgrades.slot_error(data).is_empty() and is_unlocked(id) and CampaignLevels.supports(id, mode, difficulty) and (mode == 1 or int(record(id).get("stars", 0)) >= 3)
 

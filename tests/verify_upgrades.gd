@@ -38,12 +38,13 @@ func run() -> void:
 		var data := Setup.create(base, {"upgrades":row.levels})
 		if data.is_empty(): push_error(Setup.last_error); quit(1); return
 		data.layout.level_mode_overrides[0].max_upgrade_level = row.limit
-		var sim = Sim.new(data, 42)
+		var tech := Tech.new()
+		tech.apply(data)
 		var actual := {}
-		for name: String in row.templates: actual[name] = project(sim.templates[name], row.templates[name])
+		for name: String in row.templates: actual[name] = project(data.templates[name], row.templates[name])
 		var difference := first_difference(row.templates, actual, "templates")
 		check(difference == "", "source patch " + row.name + ": " + difference)
-		check(sim.upgrades.reinforcement == row.reinforcement, "source reinforcement " + row.name)
+		check(tech.reinforcement == row.reinforcement, "source reinforcement " + row.name)
 		comparisons[row.name] = {"expected":row.templates,"actual":actual,"first_difference":difference}
 		source_rows += row.templates.size()
 	check(var_to_str(base.templates) == frozen, "source templates remain immutable")

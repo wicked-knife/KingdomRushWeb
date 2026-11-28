@@ -41,6 +41,7 @@ def resource_paths():
             data.append(manifest["loading"]["meta"])
     data.append("res://data/save/definition.json")
     data.append("res://data/upgrades/definition.json")
+    data.append("res://data/difficulty/definition.json")
     content = read_catalog()
     data.append("res://data/campaign_content.json")
     for level_id in level_ids():

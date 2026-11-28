@@ -20,6 +20,7 @@ const Controller = preload("res://scripts/battle/dove_level_controller.gd")
 const Behaviors = preload("res://scripts/battle/dove_behaviors.gd")
 const Targets = preload("res://scripts/battle/dove_targeting.gd")
 const EnemyProjectiles = preload("res://scripts/battle/dove_enemy_projectiles.gd")
+const Difficulty = preload("res://scripts/battle/dove_difficulty.gd")
 const Upgrades = preload("res://scripts/battle/dove_upgrades.gd")
 var upgrades := Upgrades.new()
 const Heroes = preload("res://scripts/battle/dove_heroes.gd")
@@ -30,6 +31,7 @@ var wasteland := Behaviors.Wasteland.new()
 var jt := Behaviors.Jt.new()
 var veznan := Behaviors.Veznan.new()
 var base_templates: Dictionary
+var base_rules: Dictionary
 var controller: RefCounted
 var behaviors: RefCounted
 var modifiers := Modifiers.new()
@@ -87,6 +89,7 @@ func _init(definition: Dictionary = {}, seed_value: int = 1, allow_developer: bo
 	developer_enabled = allow_developer and OS.is_debug_build()
 	data = definition.duplicate(true) if not definition.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/definition.json"))
 	base_templates = data.templates.duplicate(true)
+	base_rules = data.rules.duplicate(true)
 	templates = data.templates
 	var catalog := Content.catalog()
 	controller = Controller.create(data.level.get("controller", "default"), catalog)
@@ -106,7 +109,9 @@ func _init(definition: Dictionary = {}, seed_value: int = 1, allow_developer: bo
 func reset(seed_value: int = 1) -> void:
 	modifiers.clear(self)
 	data.templates = base_templates.duplicate(true)
+	data.rules = base_rules.duplicate(true)
 	templates = data.templates
+	Difficulty.apply(data)
 	upgrades.apply(data)
 	rng.seed = seed_value
 	tick = 0; gold = int(data.waves.cash); lives = int(data.waves.lives)
@@ -572,9 +577,9 @@ func _skip_wave() -> void:
 func _spawn_enemy(type: String, subpath: int = -1, path: int = 0, origin: String = "wave") -> Dictionary:
 	var t: Dictionary = templates[type]
 	if subpath < 0: subpath = rng.randi_range(0, data.paths.paths[path].size() - 1)
-	var base_hp:Variant=t.health.hp_max
-	var hp_factor:float=1.0 if base_hp is Array else float(data.rules.enemy_hp_factor)
-	if base_hp is Array:base_hp=base_hp[int(data.level.difficulty)-1]
+	var raw_hp: Variant = t.health.hp_max
+	var hp_factor: float = 1.0 if raw_hp is Array else float(data.rules.enemy_hp_factor)
+	var base_hp: Variant = Difficulty.resolve_table(raw_hp, int(data.level.get("difficulty", 2)))
 	var hp := floori(float(base_hp) * hp_factor)
 	var e := {"id": next_id, "template": type, "hp": float(hp), "max_hp": float(hp), "pos": vec(data.paths.paths[path][subpath][0]), "path": path, "subpath": subpath, "node": 0, "progress": 0.0, "blocker": 0, "blockers": [], "attack_at": tick, "pending": {}, "state": "walkingDown", "state_at": tick, "dead_at": -1, "flip": false, "last_dir": Vector2.ZERO, "heal_at": tick, "casting": {}}
 	next_id += 1; enemies.append(e)

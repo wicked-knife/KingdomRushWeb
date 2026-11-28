@@ -15,7 +15,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "level01",
       "features": [
@@ -32,7 +35,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -58,7 +64,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -78,7 +87,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -492,7 +504,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -559,7 +574,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "level06",
       "features": [
@@ -868,7 +886,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -953,7 +974,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -1028,7 +1052,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "level09",
       "features": [
@@ -1120,7 +1147,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "level10",
       "features": [
@@ -1163,7 +1193,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "default",
       "features": [
@@ -1204,7 +1237,10 @@
         3
       ],
       "difficulties": [
-        2
+        1,
+        2,
+        3,
+        4
       ],
       "controller": "level12",
       "features": [
@@ -2418,6 +2454,7 @@
     "res://scripts/battle/dove_juggernaut.gd",
     "res://scripts/battle/dove_damage_factors.gd",
     "res://scripts/services/battle_setup.gd",
+    "res://scripts/battle/dove_difficulty.gd",
     "res://scripts/battle/dove_upgrades.gd",
     "res://scripts/map/upgrades_room.gd",
     "res://scripts/battle/dove_musketeer.gd",

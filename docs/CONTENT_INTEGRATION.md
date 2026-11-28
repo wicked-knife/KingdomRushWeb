@@ -14,6 +14,7 @@
 | `tools/prepare_level01.py` | 转换模式覆盖、数值、通知、禁塔、升级限制、UI、图集、动画与声音 |
 | `scripts/services/campaign_levels.gd` | 验证当前基准并加载独立模式；目录查询缓存，运行实例深拷贝 |
 | `scripts/services/battle_setup.gd` | 地图／战斗边界：深拷贝通知、存档禁塔和购买科技；不改变关卡加载接口 |
+| `scripts/battle/dove_difficulty.gd` | 四档难度源配置与 `all/difficulty.lua` 完整模板补丁（在科技补丁前执行） |
 | `scripts/battle/dove_upgrades.gd` | 默认方案的显式 ID 适配、模板补丁、科技上限和运行时行为 |
 | `scripts/services/hero_combat.gd` | 按本槽选将和源模式限制加载独立英雄包，验证依赖，不改写存档 |
 | `scripts/battle/dove_heroes.gd` | 马利克的源战斗、经验、技能和生命周期；共用移动调用独立网格寻路 |
@@ -36,7 +37,7 @@
 3. 核对三个模式的玩法字段与完整出生列表。共用机制用代表场景回归，新机制单独增加模块及源样本。动画除资源外，还必须核对实际源脚本的开始、循环、结束、后继状态与生命周期，检查实际渲染队列及原生关键帧，不能只验证导出了哪些帧。
 4. 交付时集中导出 Web 并检查隔离 PCK；浏览器由用户验收。
 
-新机制在 `dove_behaviors.gd` 注册源 ID，并按需扩展 `capabilities.lua`、Lua 和 Python 引用字段检查。共享行为和 UI 不按关卡编号分派。转换器当前只覆盖已核实的 Lua 波次与普通难度 2，其他世代、TSV 或未支持 Boss 须先扩展能力。
+新机制在 `dove_behaviors.gd` 注册源 ID，并按需扩展 `capabilities.lua`、Lua 和 Python 引用字段检查。共享行为和 UI 不按关卡编号分派。转换器当前覆盖已核实的 Lua 波次与四档难度（配置导出自 `data/difficulty/definition.json`，运行时按 `all/difficulty.lua` 补丁原始模板），其他世代、TSV 或未支持 Boss 须先扩展能力。
 
 选择贴花、技能等级灯偏移与共用动画都由源 UI 导出，不为新关卡手填。表现时钟与战斗随机数独立。`--reuse-resources` 仅适用于源输入、玩法和媒体完全未变的接入元数据更新；同步新版源码应正常重新生成。
 

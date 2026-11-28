@@ -9,7 +9,7 @@ static func initialize(sim, enemy: Dictionary) -> void:
 
 static func lay(sim, enemy: Dictionary) -> void:
 	var a: Dictionary = sim.templates[enemy.template].timed_attacks.list[0]
-	var limit: int = int(a.max_count[1]) if a.max_count is Array else int(a.max_count)
+	var limit: int = int(sim.Difficulty.resolve_table(a.max_count, int(sim.data.level.difficulty)))
 	if sim.tick <= int(enemy.egg_at) or enemy.eggs_laid >= limit or enemy.blocker != 0 or int(enemy.get("silence_count", 0)) > 0: return
 	var t: Dictionary = sim.templates[a.bullet]
 	var at: int = sim.tick + Anim.duration(sim.animations,Anim.key(t.render.sprites[0],t.spawner.animation_start))

@@ -59,8 +59,9 @@ static func enemy_step(sim, enemy:Dictionary, t:Dictionary) -> bool:
 		if not job.fired and sim.tick>=job.fire:
 			job.fired=true
 			var count:=0
+			var limit:int=int(sim.Difficulty.resolve_table(a.max_count,int(sim.data.level.difficulty)))
 			for target:Dictionary in sim.enemies:
-				if count>=int(a.max_count[int(sim.data.level.difficulty)-1]):break
+				if count>=limit:break
 				if target.hp>0 and target.template in a.allowed_templates and sim.modifiers.flags_match(sim,target,a) and sim.distance(enemy.pos,target.pos)<=float(a.max_range):
 					sim.modifiers.apply(sim,a.mod,target,1,str(enemy.id));count+=1
 		if sim.tick<job.end:return true

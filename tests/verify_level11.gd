@@ -22,7 +22,7 @@ func run() -> void:
 			for part:String in field.replace("[", ".").replace("]", "").split("."):
 				actual=actual[int(part)-1] if part.is_valid_int() else actual[part]
 			check(equivalent(actual,source.enemy_fields[name][field]),"source evaluated scalar "+name+"."+field)
-	check(Levels.supports(11,3) and not Levels.supports(12) and not Levels.supports(11,1,3),"eleven levels and normal difficulty")
+	check(Levels.supports(11,3,4) and not Levels.supports(Levels.ids().max() + 1) and not Levels.supports(11,1,5),"eleven levels and four difficulties")
 	for mode:int in [1,2,3]:
 		var sim=fresh(mode)
 		if sim==null:quit(1);return
@@ -149,7 +149,7 @@ func progress11() -> void:
 	check(p.is_playable(11) and not p.is_playable(11,2),"tenth settlement opens eleventh campaign")
 	for mode:int in [1,2,3]:
 		preload("res://tests/slot_fixture.gd").complete(p,{"generation":1,"level_id":11,"mode":mode,"difficulty":2,"result":"victory","lives":20 if mode==1 else 1})
-	check(p.is_playable(11,2) and p.is_playable(11,3) and not p.is_playable(12),"eleventh challenges save and twelfth remains preview")
+	check(p.is_playable(11,2) and p.is_playable(11,3) and not p.is_playable(Levels.ids().max() + 1),"eleventh challenges save and unpublished stage remains preview")
 	for suffix:String in ["",".tmp",".bak"]:
 		if FileAccess.file_exists(file+suffix):DirAccess.remove_absolute(file+suffix)
 

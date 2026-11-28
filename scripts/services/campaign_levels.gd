@@ -3,6 +3,7 @@ extends RefCounted
 const CONTENT_PATH := "res://data/campaign_content.json"
 const Controller = preload("res://scripts/battle/dove_level_controller.gd")
 const Behaviors = preload("res://scripts/battle/dove_behaviors.gd")
+const Difficulty = preload("res://scripts/battle/dove_difficulty.gd")
 static var last_error := ""
 static var _content: Dictionary = {}
 
@@ -52,6 +53,7 @@ static func _load_definition(id: int, mode: int, difficulty: int) -> Dictionary:
 		definition.waves = variant.waves.duplicate(true)
 		definition.layout = variant.layout.duplicate(true)
 		identity.mode = mode
+	identity.difficulty = difficulty
 	for path: String in manifest.get("data", []):
 		if read_json(path).is_empty(): return _fail("无法读取关卡数据：" + path.get_file())
 	for path: String in manifest.get("resources", []):
@@ -66,6 +68,8 @@ static func _load_definition(id: int, mode: int, difficulty: int) -> Dictionary:
 	if Controller.create(identity.controller, content) == null: return _fail("%s: missing or invalid controller '%s'" % [base, identity.controller])
 	var error := Behaviors.validate(definition, content)
 	if not error.is_empty(): return _fail(error)
+	var difficulty_error := Difficulty.validate(definition)
+	if not difficulty_error.is_empty(): return _fail(difficulty_error)
 	return definition
 
 static func _fail(reason: String) -> Dictionary:

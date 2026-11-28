@@ -17,7 +17,7 @@ func run() -> void:
 		var actual:Variant=template
 		for part:String in field.split("."):actual=actual[part]
 		check(source_subset12(source.boss_fields[field],actual),"raw Lua evaluated boss overrides "+field)
-	check(Levels.supports(12,3) and not Levels.supports(13) and not Levels.supports(12,1,3),"twelve levels and normal difficulty")
+	check(Levels.supports(12,3,4) and not Levels.supports(13) and not Levels.supports(12,1,5),"twelve levels and four difficulties")
 	for mode in [1,2,3]:
 		var sim=fresh(mode)
 		check(sim.gold==[1300,1600,2800][mode-1] and sim.lives==[20,1,1][mode-1],"source economy %d"%mode)

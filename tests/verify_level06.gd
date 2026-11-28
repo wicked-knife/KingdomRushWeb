@@ -26,7 +26,7 @@ func ticks(sim, count: int) -> void:
 func run() -> void:
 	source = Levels.read_json("res://tests/fixtures/level06_source.json")
 	check(not source.is_empty(), "independent frozen-source oracle exists")
-	check(Levels.supports(6, 3) and not Levels.supports(Levels.ids().max() + 1) and not Levels.supports(6, 1, 3), "published range and difficulty")
+	check(Levels.supports(6, 3, 4) and not Levels.supports(Levels.ids().max() + 1) and not Levels.supports(6, 1, 5), "published range and difficulty")
 	for mode in [1, 2, 3]:
 		var sim = fresh(mode)
 		check(sim.data.waves == source.modes[str(mode)], "all wave fields match frozen Lua mode %d" % mode)
@@ -101,7 +101,7 @@ func targets_and_units() -> void:
 	check(UnitInfo.snapshot(flying, sim.templates, sim.data.ui.strings).damage_min == 0, "passive flying information has no melee dependency")
 	sim.enemies.clear()
 	var archer: Dictionary = sim._spawn_enemy("enemy_shadow_archer", 0)
-	archer.pos = guard.pos + Vector2(-90, 0); sim.tick = 43
+	archer.pos = guard.pos + Vector2(-90, 0); sim.tick = 60
 	sim._enemy_step(archer)
 	check(not archer.get("ranged_cast", {}).is_empty() and archer.state == "shoot", "ranged enemy holds advance and starts shooting")
 	var pos: Vector2 = archer.pos
@@ -115,7 +115,7 @@ func targets_and_units() -> void:
 	check(sim.soldiers.is_empty(), "standalone guard corpse expires with no respawn")
 	var s = fresh(); s.soldiers.clear()
 	guard = s._soldier("soldier_s6_imperial_guard", "", 0, Vector2(500,400), Vector2(500,400))
-	archer = s._spawn_enemy("enemy_shadow_archer", 0); archer.pos = guard.pos - Vector2(90,0); s.tick = 43
+	archer = s._spawn_enemy("enemy_shadow_archer", 0); archer.pos = guard.pos - Vector2(90,0); s.tick = 60
 	s._enemy_step(archer); s.damage(guard,9999,1); s.tick += 7; s._enemy_step(archer)
 	check(s.projectiles.size() == 1 and s.projectiles[0].target == guard.id, "ranged windup retains dead target until arrow impact")
 func buy(sim, kind: String, id: String, target: String) -> Dictionary:

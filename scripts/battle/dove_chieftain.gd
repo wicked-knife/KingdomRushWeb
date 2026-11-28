@@ -26,7 +26,8 @@ static func step(sim, enemy:Dictionary, t:Dictionary) -> bool:
 			job.hit=true
 			sim.event.emit("sound",{"id":a.cast_sound})
 			var list:Array=targets(sim,enemy,a)
-			for target:Dictionary in list.slice(0,int(a.max_count[int(sim.data.level.difficulty)-1])):
+			var limit: int = int(sim.Difficulty.resolve_table(a.max_count, int(sim.data.level.difficulty)))
+			for target:Dictionary in list.slice(0,limit):
 				for name:String in a.mods:sim.modifiers.apply(sim,name,target,1,str(enemy.id))
 			sim.event.emit("chieftain_cast",{"tick":sim.tick,"id":enemy.id,"loop":job.loop})
 		if sim.tick<int(job.end):return true

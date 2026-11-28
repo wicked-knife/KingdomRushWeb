@@ -323,13 +323,15 @@ func _action(action: String, args: Dictionary = {}) -> void:
 			if not progress.is_unlocked(int(args.id)): return
 			selected_level = int(args.id); mode = 1; overlay = "level"
 		"mode": mode = int(args.mode)
+		"cycle_difficulty": progress.cycle_difficulty()
 		"close": close_overlay()
 		"options":
 			if hero_room != null: hero_room.hide()
 			overlay = "options"; touches.clear()
 		"menu": returned_to_menu.emit(); return
 		"battle":
-			if progress.is_playable(selected_level, mode, 2): battle_requested.emit(selected_level, mode, 2); return
+			var diff: int = progress.difficulty()
+			if progress.is_playable(selected_level, mode, diff): battle_requested.emit(selected_level, mode, diff); return
 		_ : show_message("暂未开放")
 	_sound("GUIButtonCommon"); queue_redraw()
 

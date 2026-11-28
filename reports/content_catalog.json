@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "content_combinations": 33,
+  "content_combinations": 144,
   "definitions": {
     "level01": {
       "source_current": true,
@@ -68,6 +68,12 @@
       "behaviors": 131,
       "dependency_owners": 172
     },
+    "level12": {
+      "source_current": true,
+      "controller": "level12",
+      "behaviors": 135,
+      "dependency_owners": 199
+    },
     "ranger_arena": {
       "source_current": true,
       "controller": "default",
@@ -107,7 +113,7 @@
       "reason": "Runtime dependency missing from export manifest: res://scripts/battle/dove_behaviors.gd -> res://scripts/battle/dove_bfg.gd"
     }
   ],
-  "publication_resources": 500,
-  "publication_data": 92,
+  "publication_resources": 548,
+  "publication_data": 105,
   "failures": []
 }

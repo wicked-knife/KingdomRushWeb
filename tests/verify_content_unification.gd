@@ -24,7 +24,7 @@ func run() -> void:
 		check(baseline.source == Levels.catalog().source, "combat snapshot matches current Dove source")
 	var expected_timelines: Dictionary = Levels.read_json("res://tests/fixtures/content_timelines.json")
 	check(expected_timelines.size() == 15, "all pre-migration mode timelines exist")
-	check(not Levels.supports(Levels.ids().max() + 1) and not Levels.supports(1, 1, 3), "preview and unsupported difficulty remain unavailable")
+	check(Levels.supports(1, 1, 4) and not Levels.supports(Levels.ids().max() + 1) and not Levels.supports(1, 1, 0) and not Levels.supports(1, 1, 5), "preview and out-of-range difficulties remain unavailable")
 	var catalog := Levels.catalog()
 	check(Sim.Controller.create("unknown", catalog) == null, "unknown controller rejected")
 	var invalid := Levels.load_definition(5)

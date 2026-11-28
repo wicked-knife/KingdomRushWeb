@@ -40,8 +40,11 @@ def read_catalog():
     for key, entry in {**catalog["levels"], **catalog["arenas"]}.items():
         if (key in catalog["levels"] and int(key) != entry["id"]) or not entry["modes"] or not entry["difficulties"]:
             raise ValueError(f"Invalid campaign registration: {key}")
-        if entry["difficulties"] != [2]:
-            raise ValueError(f"{key}: current source adapter supports difficulty 2 only")
+        if key in catalog["levels"]:
+            if entry["difficulties"] != [1, 2, 3, 4]:
+                raise ValueError(f"{key}: campaign levels must declare difficulties [1, 2, 3, 4]")
+        elif entry["difficulties"] != [2]:
+            raise ValueError(f"{key}: arena supports difficulty 2 only")
         for feature in entry["features"]:
             if feature not in catalog["features"]:
                 raise ValueError(f"Unknown content feature: {key}/{feature}")
@@ -115,6 +118,12 @@ def validate_definition(data, spec):
                 if child not in templates: raise ValueError(f"{identity}: {owner} -> missing runtime dependency {child}")
     if any(data.get("source", {}).get(key) != catalog["source"][key] for key in ("version", "commit")):
         raise ValueError(f"{identity}: source differs from current Dove catalog")
+    difficulty_path = ROOT / "data/difficulty/definition.json"
+    if not difficulty_path.is_file():
+        raise ValueError(f"{identity}: missing data/difficulty/definition.json")
+    difficulty_def = json.loads(difficulty_path.read_text(encoding="utf-8"))
+    if difficulty_def.get("schema_version") != 1 or any(difficulty_def.get("source", {}).get(key) != catalog["source"][key] for key in ("version", "commit")):
+        raise ValueError(f"{identity}: difficulty definition differs from current Dove catalog")
     if data.get("level", {}).get("controller") != spec["controller"]:
         raise ValueError(f"{identity}: controller differs from content registration")
     for mode in spec["modes"]:

@@ -2,6 +2,7 @@ extends RefCounted
 ## Source-sized map HUD and popup compositions. Fixed artwork is never resized to fit text.
 var view: Control
 var paint: RefCounted
+const Difficulty = preload("res://scripts/battle/dove_difficulty.gd")
 const PAPER_INK := Color("403924")
 const GOLD := Color("f7eaba")
 var flow_cache := {}
@@ -130,9 +131,10 @@ func _level() -> void:
 				var locked: Array = stage.rules.get("iron", [])
 				var value: int = 2 * index + (2 if ["archers", "barracks", "mages", "artillery"][index] in locked else 1)
 				paint.image("levelSelect_modeRules_%04d" % value, Vector2(770 + index * 50, 400))
-	paint.image("levelSelect_difficulty_0003", Vector2(982, 522))
+	var diff: int = view.progress.difficulty()
+	_button("levelSelect_difficulty_%04d" % (2 * diff - 1), "levelSelect_difficulty_%04d" % (2 * diff), Vector2(982, 522), "cycle_difficulty")
 	if record.has(view.mode): paint.image("levelSelect_difficultyCompleted_%04d" % int(record[view.mode]), Vector2(690, 520))
-	var playable: bool = view.progress.is_playable(view.selected_level, view.mode, 2)
+	var playable: bool = view.progress.is_playable(view.selected_level, view.mode, diff)
 	var battle_args := {"reason": "战役获得三星后开放挑战" if view.mode != 1 and stars < 3 else "此关卡玩法暂未开放"}
 	var tech_error: String = view.progress.upgrade_summary().error
 	if not tech_error.is_empty(): battle_args.reason = tech_error
@@ -193,7 +195,7 @@ func _options() -> void:
 	paint.label("选 项", Rect2(200, 34, 320, 48), 34, Color.WHITE, "center", "middle", 1, 2, "", "h_popup")
 	_volume("音效", 130, "sfx", view.settings.sfx_volume, 4)
 	_volume("音乐", 235, "music", view.settings.music_volume, 1)
-	paint.label("普通难度", Rect2(200, 358, 320, 40), 26, GOLD, "center", "middle", 1, 1)
+	paint.label("%s难度" % Difficulty.label_for(view.progress.difficulty()), Rect2(200, 358, 320, 40), 26, GOLD, "center", "middle", 1, 1)
 	_button("options_button_bg_0001", "options_button_bg_0002", Vector2(78, 445), "menu", {}, true, "返回主菜单")
 	_button("options_button_bg_0001", "options_button_bg_0002", Vector2(420, 445), "close", {}, true, "继续")
 	paint.pop()
