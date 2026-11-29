@@ -9,15 +9,13 @@ from web_bootstrap import resource_paths, validate_runtime_resources
 def verify():
     catalog = read_catalog()
     rows, failures = {}, []
-    targets = [(level_id, False, f"level{level_id:02d}") for level_id in level_ids()]
-    for arena_name, arena in catalog.get("arenas", {}).items():
-        targets.append((arena["id"], True, arena["folder"]))
-    for level_id, is_arena, name in targets:
+    targets = [(level_id, f"level{level_id:02d}") for level_id in level_ids()]
+    for level_id, name in targets:
         definition = json.loads((ROOT / f"data/{name}/definition.json").read_text(encoding="utf-8"))
         animations = json.loads((ROOT / f"data/{name}/animations.json").read_text(encoding="utf-8"))["animations"]
         atlas = json.loads((ROOT / f"data/{name}/atlas.json").read_text(encoding="utf-8"))
         sounds = json.loads((ROOT / f"data/{name}/sounds.json").read_text(encoding="utf-8"))
-        spec = export_spec(level_id, is_arena)
+        spec = export_spec(level_id)
         try:
             validate_definition(definition, spec)
             validate_technology_resources(definition, animations, atlas, sounds)

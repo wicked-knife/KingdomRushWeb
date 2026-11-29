@@ -73,12 +73,6 @@
       "controller": "level12",
       "behaviors": 135,
       "dependency_owners": 199
-    },
-    "ranger_arena": {
-      "source_current": true,
-      "controller": "default",
-      "behaviors": 57,
-      "dependency_owners": 100
     }
   },
   "failure_probes": [

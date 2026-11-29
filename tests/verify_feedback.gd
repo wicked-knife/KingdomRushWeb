@@ -16,7 +16,11 @@ func close(a: float,b: float):return absf(a-b)<0.0002
 func powers():
 	var simulations := {}
 	for row: Dictionary in source.powers:
-		if not simulations.has(row.content): simulations[row.content]=fresh(int(row.content))
+		if not simulations.has(row.content):
+			var s = fresh(int(row.content))
+			# Feedback reference evaluates raw templates before Difficulty scaling.
+			s.templates = s.base_templates
+			simulations[row.content] = s
 		var sim=simulations[row.content]
 		var tower: Dictionary={}
 		for name: String in sim.templates:
@@ -31,8 +35,9 @@ func powers():
 		check(actual.text==row.text,"original formatter %s/%s level%d factor%s" % [row.content,row.power,row.level,row.factor])
 		check(rich==row.comparison,"original numeric diff "+row.power+str(row.level))
 		check(before==var_to_str([sim.templates,sim.rng.state,tower]),"preview is read-only "+row.power)
-		if int(row.level)==3:
-			tower.powers[row.power]=3;actual=sim.power_preview(tower,row.power)
+		var max_lv: int = int(sim.templates[tower.template].powers[row.power].max_level)
+		if int(row.level)==max_lv:
+			tower.powers[row.power]=max_lv;actual=sim.power_preview(tower,row.power)
 			check(actual.maxed and not actual.runs.any(func(r):return r.text=="→"),"maxed current data "+row.power)
 	var sim=fresh();var tower={"template":"tower_arcane_wizard","type":"arcane_wizard","powers":{"disintegrate":1}}
 	check(sim.power_preview(tower,"disintegrate").text.contains("4.7%"),"fraction formatted as source percentage")

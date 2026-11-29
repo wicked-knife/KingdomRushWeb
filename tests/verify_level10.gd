@@ -25,6 +25,7 @@ func run() -> void:
 	for name:String in source.towers:source_tesla10(name)
 	for rank:String in source.rays:source_ray10(int(rank))
 	source_dps10()
+	ray_visuals10()
 	var hashes:Dictionary={}
 	for path:String in ["tests/verify_level10.gd","tests/fixtures/level10_source.json","scripts/battle/dove_tesla.gd","scripts/battle/dove_wasteland.gd","scripts/battle/controllers/level10.gd","scripts/battle/dove_snow.gd","scripts/battle/dove_behaviors.gd","scripts/battle/dove_modifiers.gd","scripts/battle/level01_sim.gd","data/level10/definition.json","data/campaign_content.json"]:hashes[path]=FileAccess.get_sha256("res://"+path)
 	write8("level10_logic",{"checks":checks,"failures":failures,"passed":failures.is_empty(),"independent_modes":3,"timeline_waves":26,"births":births,"full_replays":false,"source_hashes":hashes})
@@ -174,3 +175,29 @@ func source_dps10() -> void:
 		sim.tick=tick10;var before:float=e.hp;sim.modifiers.step(sim)
 		if e.hp<before:trace.append([tick10,before-e.hp])
 	compare8("source Tesla actual DPS coroutine",source.dps,trace,0.00001)
+
+func ray_visuals10() -> void:
+	for scenario: String in source.ray_visuals:
+		var sim = fresh(); sim.enemies.clear(); sim.soldiers.clear()
+		for i in 3:
+			var e: Dictionary = sim._spawn_enemy("enemy_dark_knight", 0); e.pos = Vector2(530 + i * 40, 350 + i * 20)
+		sim.tick = -1
+		sim.Behaviors.Tesla.launch(sim, sim.tower_by_id("1"), sim.enemies[0], Vector2(500, 400), 0)
+		check(sim.projectiles[0].hidden, "new source ray remains hidden while queued " + scenario)
+		var jobs: Array = [sim.projectiles[0]]; var actual: Array = []
+		for n in 23:
+			sim.tick = n
+			for i in 3:
+				var e: Dictionary = sim.enemies[i]
+				if scenario == "moving": e.pos = Vector2(530 + i * 40 + n * 2, 350 + i * 20 + n)
+				if scenario == "teleport_source" and i == 0 and n >= 5: e.pos.x = 1000
+				if scenario == "teleport_target" and i == 1 and n >= 5: e.pos.y = 700
+			for p: Dictionary in sim.projectiles.duplicate(): sim._bullet_step(p)
+			for p: Dictionary in sim.projectiles:
+				if p not in jobs: jobs.append(p)
+			sim.projectiles = sim.projectiles.filter(func(p): return not p.done)
+			for j in jobs.size():
+				var p: Dictionary = jobs[j]
+				if p.get("tesla_started", false) and not p.done:
+					actual.append([n, j + 1, p.pos.x, p.pos.y, p.to.x, p.to.y, p.rotation, p.sprite_scale.x, p.sprite_scale.y, p.hidden, n - p.at])
+		compare8("source ray visuals " + scenario, source.ray_visuals[scenario], actual, 0.00001)

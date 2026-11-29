@@ -1274,44 +1274,6 @@
       "background": "stage_12_0001"
     }
   },
-  "arenas": {
-    "ranger_arena": {
-      "id": 4,
-      "generation": 1,
-      "folder": "ranger_arena",
-      "modes": [
-        1
-      ],
-      "difficulties": [
-        2
-      ],
-      "controller": "default",
-      "features": [
-        "base",
-        "wolf",
-        "healer",
-        "bandits",
-        "tier3",
-        "arena_spider",
-        "ranger"
-      ],
-      "notification_overrides": {
-        "TOWER_LEVEL3": {
-          "layout": "upgrade",
-          "tier": 3,
-          "paper": "notifications_newenemy",
-          "adaptation": "Dove wave ID has no GUI definition in BASE"
-        }
-      },
-      "exclude_frames": [
-        "encyclopedia_creeps_0001",
-        "encyclopedia_creeps_0002",
-        "encyclopedia_creeps_0008",
-        "victoryBadges_notxt_0003"
-      ],
-      "layout_instance_base": 61
-    }
-  },
   "features": {
     "base": {
       "enemy_ids": [
@@ -1568,11 +1530,6 @@
       ],
       "fields": [
         "spawner"
-      ]
-    },
-    "arena_spider": {
-      "enemy_ids": [
-        "enemy_spider_small"
       ]
     },
     "flying": {

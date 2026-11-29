@@ -9,37 +9,35 @@ ROOT = Path(__file__).resolve().parents[1]
 def read(path): return json.loads(path.read_text(encoding="utf-8"))
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def verify(level_id=1, ranger_arena=False):
-    if ranger_arena: level_id=4
-    level_name="ranger_arena" if ranger_arena else f"level{level_id:02d}"
+def verify(level_id=1):
+    level_name=f"level{level_id:02d}"
     folder=ROOT/f"data/{level_name}"; manifest=read(folder/"manifest.json"); data=read(folder/"definition.json")
-    spec=export_spec(level_id,ranger_arena)
+    spec=export_spec(level_id)
     source=Path("D:/projects/KingdomRushDove")
     for name,digest in data["source"]["inputs"].items(): assert sha(source/name)==digest, name
     for name,digest in manifest["source_texture_hashes"].items(): assert sha(ROOT/name)==digest, name
     for resource in manifest["data"]+manifest["resources"]: assert (ROOT/resource.removeprefix("res://")).is_file(),resource
-    if not ranger_arena:
-        assert set(data["modes"]) == {"2", "3"}
-        for mode in (2, 3):
-            selected=data["modes"][str(mode)]
-            assert selected["waves"]["cash"] == {2:[230,310,400,750,1000,1200,1000,1100,2000,1800,2100,1600],3:[360,275,660,1500,1500,800,1200,1200,2400,2200,2600,2800]}[mode][level_id-1]
-            assert selected["waves"]["lives"] == 1 and len(selected["waves"]["groups"]) == (6 if mode==2 else 1)
-            assert all(e.get("editor.game_mode",0) in (0,mode) for e in selected["layout"]["entities_list"])
-            assert f"kr1/generations/kr1/data/waves/level_{level_id:03d}_waves_{'heroic' if mode==2 else 'iron'}.lua" in data["source"]["inputs"]
-            for e in selected["layout"]["entities_list"]:
-                if "tower.holder_id" in e: assert e["template"] in data["templates"]
-            for group in selected["waves"]["groups"]:
-                for wave in group["waves"]:
-                    assert 1 <= wave["path_index"] <= len(data["paths"]["paths"])
-                    for spawn in wave["spawns"]:
-                        for key in ("creep","creep_aux"):
-                            if spawn.get(key): assert spawn[key] in data["templates"]
-        if level_id==5:
-            towers={str(e["tower.holder_id"]):e["template"] for e in data["modes"]["3"]["layout"]["entities_list"] if "tower.holder_id" in e}
-            assert {site for site,t in towers.items() if t=="tower_archer_3"}=={"1","3","4"}
-            assert {site for site,t in towers.items() if t=="tower_elf_holder"}=={"5","7"}
+    assert set(data["modes"]) == {"2", "3"}
+    for mode in (2, 3):
+        selected=data["modes"][str(mode)]
+        assert selected["waves"]["cash"] == {2:[230,310,400,750,1000,1200,1000,1100,2000,1800,2100,1600],3:[360,275,660,1500,1500,800,1200,1200,2400,2200,2600,2800]}[mode][level_id-1]
+        assert selected["waves"]["lives"] == 1 and len(selected["waves"]["groups"]) == (6 if mode==2 else 1)
+        assert all(e.get("editor.game_mode",0) in (0,mode) for e in selected["layout"]["entities_list"])
+        assert f"kr1/generations/kr1/data/waves/level_{level_id:03d}_waves_{'heroic' if mode==2 else 'iron'}.lua" in data["source"]["inputs"]
+        for e in selected["layout"]["entities_list"]:
+            if "tower.holder_id" in e: assert e["template"] in data["templates"]
+        for group in selected["waves"]["groups"]:
+            for wave in group["waves"]:
+                assert 1 <= wave["path_index"] <= len(data["paths"]["paths"])
+                for spawn in wave["spawns"]:
+                    for key in ("creep","creep_aux"):
+                        if spawn.get(key): assert spawn[key] in data["templates"]
+    if level_id==5:
+        towers={str(e["tower.holder_id"]):e["template"] for e in data["modes"]["3"]["layout"]["entities_list"] if "tower.holder_id" in e}
+        assert {site for site,t in towers.items() if t=="tower_archer_3"}=={"1","3","4"}
+        assert {site for site,t in towers.items() if t=="tower_elf_holder"}=={"5","7"}
     atlas=read(folder/"atlas.json"); animations=read(folder/"animations.json")["animations"]
-    if level_id == 9 and not ranger_arena:
+    if level_id == 9:
         for layout in [data["layout"], *[mode["layout"] for mode in data["modes"].values()]]:
             cave = next(e for e in layout["entities_list"] if e.get("render.sprites[1].name") == "stage9_cave1")
             sprite = data["templates"][cave["template"]]["render"]["sprites"][0]
@@ -59,7 +57,7 @@ def verify(level_id=1, ranger_arena=False):
             script_states=[entry.split(":",1)[1] for entry in spec["export"].get("script_animation_starts",[]) if entry.split(":",1)[0]==template["template_name"]]
             size_states=[variant+"_"+name for variant in sprite.get("size_names",[])]
             assert key in animations or name in atlas["lookup"] or any(sprite.get("prefix","")+"_"+state in animations for state in script_states+size_states+sprite.get("size_names",[])), (template_name,key)
-            if ranger_arena or level_id >= 5:
+            if level_id >= 5:
                 for prefix in sprite.get("size_prefixes",[]):
                     for state in ("start","loop","end"): assert prefix+"_"+state in animations,(template_name,prefix,state)
                 for state in sprite.get("size_names",[]):
@@ -101,6 +99,5 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     from campaign_content import level_ids
     parser.add_argument("--level",type=int,choices=level_ids(),default=1)
-    parser.add_argument("--ranger-arena",action="store_true")
     args=parser.parse_args()
-    verify(args.level,args.ranger_arena)
+    verify(args.level)

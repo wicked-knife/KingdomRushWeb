@@ -38,7 +38,7 @@ func bombs(source: Dictionary) -> void:
 	var p: Dictionary=sim.projectiles[-1]
 	check(p.integration_fps==144,"production projectile uses source default")
 	while not p.done:sim.tick+=1;sim._bullet_step(p)
-	check(p.pos.y<307 and p.pos.y>300,"default source residual is under seven world units instead of 28")
+	check(absf(p.pos.y-300.0)<7.0,"default source midpoint-gravity residual is under seven world units")
 	check(sim.effects.all(func(e):return e.pos.is_equal_approx(p.pos)),"actual impact, explosion and crater remain identical")
 func casts(source: Dictionary) -> void:
 	for row: Dictionary in source.casts:

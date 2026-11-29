@@ -32,9 +32,14 @@ func run() -> void:
 	check(Sim.Behaviors.validate(invalid, catalog).contains("enemy_goblin"), "unknown source behavior reports owner")
 	invalid = Levels.load_definition(5); invalid.templates.erase("arrow_elf")
 	check(Sim.Behaviors.validate(invalid, catalog).contains("arrow_elf"), "missing child template rejected")
+	var isolated := Levels.load_definition(5)
+	check(isolated.templates.has("arrow_elf") and isolated.behaviors.enemy_goblin != "unknown.enemy.update", "cached definition isolates caller mutations")
+	Levels.clear_cache()
+	check(not Levels.load_definition(5).is_empty(), "cache clear reloads definition cleanly")
 	check(Sim.Behaviors.canonical("game_scripts.arrow_missile.update", catalog) == "scripts.arrow_missile.update", "verified source alias resolves")
 	check(Sim.Behaviors.canonical("unknown.arrow_missile.update", catalog) == "unknown.arrow_missile.update", "unverified suffix never aliases")
 	shaman_binding()
+	level01_basics()
 	for id in range(1, 6):
 		for mode in [1, 2, 3]:
 			var data := Levels.load_definition(id, mode)
@@ -137,3 +142,23 @@ func shaman_binding() -> void:
 	sim.damage(shaman, 9999, 1); var before: float = ally.hp
 	sim.tick += 241; sim._enemy_step(shaman)
 	check(ally.hp == before, "dead registered healer cannot heal")
+
+func level01_basics() -> void:
+	var def1 := Levels.load_definition(1)
+	var sim = Sim.new(def1, 42)
+	check(not sim.command("build", {"id": "1", "type": "archer"}), "tutorial blocks battlefield commands")
+	dismiss(sim)
+	sim.command("wave")
+	var frozen_tick: int = sim.tick
+	sim.command("pause"); sim.advance(4)
+	check(sim.tick == frozen_tick, "pause does not advance")
+	var normal = Sim.new(def1, 42); var fast = Sim.new(def1, 42)
+	dismiss(normal); dismiss(fast); normal.command("wave"); fast.command("wave"); fast.command("speed")
+	for i in range(300): normal.advance(1.0 / 60.0)
+	for i in range(150): fast.advance(1.0 / 60.0)
+	check(normal.tick == fast.tick and normal.enemies == fast.enemies, "1x/2x deterministic equivalence")
+	var lose = Sim.new(def1, 42); dismiss(lose); lose.command("wave")
+	for i in range(12000):
+		dismiss(lose); lose.step()
+		if lose.result != "": break
+	check(lose.result == "defeat" and lose.lives == 0, "empty defense defeat")

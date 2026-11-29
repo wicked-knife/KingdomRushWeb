@@ -14,7 +14,6 @@ def run():
     catalog = json.loads((ROOT / 'data/campaign_content.json').read_text(encoding='utf-8'))
     assert catalog['source'] == SOURCE, 'campaign_content.json source mismatch'
     registered = ['data/' + row['folder'] + '/definition.json' for row in catalog['levels'].values()]
-    registered += ['data/' + row['folder'] + '/definition.json' for row in catalog.get('arenas', {}).values()]
     registered += ['data/heroes/definition.json', 'data/map_kr1/definition.json',
                    'data/upgrades/definition.json', 'data/save/definition.json',
                    'data/difficulty/definition.json', 'data/kr1_end/definition.json']

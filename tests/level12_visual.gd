@@ -1,5 +1,85 @@
-extends "res://tests/level11_visual.gd"
+extends SceneTree
 ## Native render/input and constructed end-to-map persistence, no played victory.
+const AppScene = preload("res://scenes/app_root.tscn")
+const Fixture = preload("res://tests/slot_fixture.gd")
+const Anim = preload("res://scripts/battle/dove_animation.gd")
+var app: Control
+var battle: Control
+var failures: Array[String] = []
+var checks := 0
+var captures: Array = []
+var suffix := ""
+var layout_only := false
+
+func _init() -> void: call_deferred("_run")
+func check(value: bool, label: String) -> void:
+	checks += 1
+	if not value: failures.append(label); push_error(label)
+func draw_frame() -> void:
+	battle.queue_redraw(); await process_frame; await RenderingServer.frame_post_draw
+func click(point: Vector2) -> void:
+	var screen: Vector2 = root.get_screen_transform() * battle.get_global_transform_with_canvas() * (point * battle.zoom)
+	for pressed in [true, false]:
+		var input := InputEventMouseButton.new()
+		input.position = screen; input.global_position = screen
+		input.pressed = pressed; input.button_index = MOUSE_BUTTON_LEFT
+		Input.parse_input_event(input); await process_frame
+	if is_instance_valid(battle): await draw_frame()
+func hit(action_name: String, args: Dictionary = {}) -> Dictionary:
+	for entry: Dictionary in battle.hits:
+		if entry.action == action_name and (args.is_empty() or args == entry.args): return entry
+	return {}
+func action(action_name: String, args: Dictionary = {}) -> void:
+	await create_timer(0.15).timeout; await draw_frame()
+	var entry := hit(action_name, args)
+	check(not entry.is_empty() and entry.get("enabled", false), "native enabled " + action_name + str(args))
+	if not entry.is_empty(): await click(entry.rect.get_center())
+func menu(id: String = "1") -> void:
+	var tower: Dictionary = battle.sim.tower_by_id(id)
+	await draw_frame(); await click(battle.world(tower.pos + Vector2(0, 32 if tower.type != "" else 0)))
+	await create_timer(0.15).timeout; await draw_frame()
+	check(battle.selected == id, "native tower selection " + id)
+func dismiss() -> void:
+	while not battle.sim.notices.is_empty(): await action("confirm")
+func map_draw() -> void:
+	app.campaign_map.queue_redraw(); await process_frame; await RenderingServer.frame_post_draw
+func map_action(kind: String, args: Dictionary = {}) -> void:
+	await map_draw()
+	var map: Control = app.campaign_map
+	for entry: Dictionary in map.hits:
+		if entry.action != kind or not entry.enabled: continue
+		if not args.is_empty() and entry.args != args: continue
+		var point: Vector2 = root.get_screen_transform() * map.get_global_transform_with_canvas() * (entry.rect.get_center() * map.zoom)
+		for pressed in [true, false]:
+			var input := InputEventMouseButton.new()
+			input.position = point; input.global_position = point
+			input.pressed = pressed; input.button_index = MOUSE_BUTTON_LEFT
+			Input.parse_input_event(input); await process_frame
+		return
+	check(false, "native map hit " + kind + str(args))
+func map_capture(label: String) -> void:
+	await map_draw()
+	var path := "res://reports/challenges_%s_%s.png" % [label, suffix]
+	check(root.get_texture().get_image().save_png(path) == OK, "map capture " + label)
+	check(app.campaign_map.paint.audit.all(func(row): return row.fits), "native map text fits " + label)
+	captures.append({"state": label, "path": path})
+func capture(label: String) -> void:
+	await draw_frame()
+	var path := "res://reports/towers_%s_%s.png" % [label, suffix]
+	check(root.get_texture().get_image().save_png(path) == OK, "capture " + label)
+	var invalid: Array = battle.hits.filter(func(entry): return entry.rect.position.x < 0 or entry.rect.end.x > battle.view_width or entry.rect.position.y < 0 or entry.rect.end.y > (769 if entry.action in ["unit_info", "hero_select"] else 768))
+	check(invalid.is_empty(), "visible hit regions " + label + str(invalid))
+	check(battle.draw_list.all(func(d): return not battle._frame(d.frame).is_empty()), "all rendered frames resolve " + label)
+	captures.append({"state": label, "path": path, "gold": battle.sim.gold, "tick": battle.sim.tick})
+func enter(id: int, mode: int) -> void:
+	app.campaign_map.camera_offset = Vector2.ZERO
+	await map_action("level", {"id": id})
+	await map_action("mode", {"mode": mode, "reason": "战役获得三星后开放挑战"})
+	await map_capture("level%d_mode%d" % [id, mode])
+	await map_action("battle")
+	battle = app.battle
+	check(battle != null and battle.sim.data.level.id == id and battle.sim.data.level.mode == mode, "native actual identity")
+	battle.set_process(false); await dismiss()
 func shot12(label:String) -> void:
 	await process_frame;await RenderingServer.frame_post_draw
 	var path:="res://reports/level12_%s_%s.png"%[label,suffix]

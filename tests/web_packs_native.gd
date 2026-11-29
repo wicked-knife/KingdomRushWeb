@@ -76,7 +76,7 @@ func _run() -> void:
 	check(app.audio.music_player.playing and app.audio.music_player.get_playback_position() > 0, "native music playback advances")
 	app._return_to_map()
 	if not await wait_for(func(): return app.campaign_map != null): check(false, "return to map"); quit(1); return
-	app.campaign.data.levels[3] = {1: 2, "stars": 3}
+	app.campaign.levels[3] = {1: 2, "stars": 3}
 	app.packs.base_url = url + "missing/"
 	app._start_level(3, 1, 2)
 	check(await wait_for(func(): return app.retry.visible), "download error exposes retry")
@@ -93,7 +93,7 @@ func _run() -> void:
 	for number: int in [7, 11]:
 		app._return_to_map()
 		await wait_for(func(): return app.campaign_map != null)
-		app.campaign.data.levels[number] = {1: 2, "stars": 3}
+		app.campaign.levels[number] = {1: 2, "stars": 3}
 		app.campaign.data.heroes.selected = ["hero_malik"]
 		app._start_level(number, 1, 2)
 		if not await wait_for(func(): return app.battle != null): check(false, "representative level %d loads" % number); quit(1); return

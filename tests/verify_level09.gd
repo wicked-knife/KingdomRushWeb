@@ -1,6 +1,7 @@
 extends "res://tests/verify_level08.gd"
 ## Bounded source programs and lifecycle checks, without a victory search.
 const Anim9=preload("res://scripts/battle/dove_animation.gd")
+const Info9=preload("res://scripts/battle/dove_unit_info.gd")
 
 func fresh(mode:int=1):
 	var data:=Levels.load_definition(9,mode)
@@ -28,7 +29,7 @@ func run() -> void:
 			for kind:String in Sim.TYPES:check(sim.tower_locked("tower_build_"+kind)==(kind!="mage"),"iron ban "+kind)
 		timeline(mode)
 	for scenario:String in source.towers:tower9(scenario)
-	freeze9();cast9();death9();spawns9();polymorph9();elemental9();enemies9();frozen_branches9();dependencies9();progression9()
+	freeze9();cast9();death9();spawns9();polymorph9();elemental9();enemies9();frozen_branches9();dependencies9();sorcerer_trail9();presentation9();progression9()
 	var paths:Array=["scripts/battle/dove_jt.gd","scripts/battle/dove_sunray.gd","scripts/battle/dove_sorcerer.gd","scripts/battle/controllers/level09.gd","scripts/battle/dove_behaviors.gd","scripts/battle/level01_sim.gd","scripts/battle/dove_modifiers.gd","scripts/battle/dove_enemy_melee.gd","scripts/battle/dove_advanced_barrack.gd","data/campaign_content.json","data/level09/definition.json","tests/fixtures/level09_source.json","tests/verify_level09.gd"]
 	var hashes:Dictionary={}
 	for path:String in paths:hashes[path]=FileAccess.get_sha256("res://"+path)
@@ -178,3 +179,50 @@ func progression9() -> void:
 	var p=Progress.new();p.initialize("user://level09_logic_%d.json"%Time.get_ticks_usec())
 	for id in range(1,9):preload("res://tests/slot_fixture.gd").complete(p,{"generation":1,"level_id":id,"mode":1,"difficulty":2,"result":"victory","lives":20})
 	check(p.is_playable(9) and not p.is_playable(10),"ninth entry unlock and tenth preview")
+
+func sorcerer_trail9() -> void:
+	var sim = fresh()
+	sim.snow.particles.clear()
+	var p: Dictionary = {"from": Vector2.ZERO, "pos": Vector2.ZERO, "at": 0, "rotation": 0.7}
+	for tick in range(1, 16):
+		sim.tick = tick; p.pos = Vector2(tick * 10, 0)
+		sim.snow.emit_trail(sim, p, "ps_bolt_sorcerer")
+	check(sim.snow.particles.size() == 30, "60 Hz trail emits two particles per 30 Hz tick")
+	check(sim.snow.particles.all(func(row): return is_equal_approx(float(row.duration), 12.5)), "source trail mean lifetime")
+	check(sim.snow.particles.all(func(row): return row.scale >= 0.6 and row.scale <= 0.8), "source trail scale range")
+	check(sim.snow.particles.all(func(row): return is_equal_approx(float(row.rotation), 0.7)), "source trail rotation")
+	check(sim.snow.particles[0].pos.x < 4 and sim.snow.particles[1].pos.x > 1 and sim.snow.particles[1].pos.x < 9, "tracked trail interpolates positions")
+	check(is_equal_approx(sim.snow._phase([1, 0.3], 0.5), 0.65), "particle scale phase interpolates")
+	var before: int = sim.snow.particles.size()
+	sim.snow.emit_trail(sim, p, "ps_bolt_sorcerer")
+	check(sim.snow.particles.size() == before, "repeated frame does not double emit")
+	sim.snow.emitters.clear(); sim.snow.tunnels.clear(); sim.enemies.clear()
+	sim.tick = 40; sim.snow.step(sim)
+	check(sim.snow.particles.is_empty(), "trail particles finish naturally")
+	var target: Dictionary = sim._spawn_enemy("enemy_marauder", 0); target.pos = Vector2(500, 300)
+	sim._projectile("bolt_sorcerer", target.id, Vector2(100, 300), target.pos, 1)
+	var bolt: Dictionary = sim.projectiles[-1]
+	for i in 4: sim.tick += 1; sim._bullet_step(bolt)
+	check(not sim.snow.particles.is_empty(), "live sorcerer bolt emits trail")
+	bolt.pos = bolt.to; sim._bullet_step(bolt); check(bolt.done, "sorcerer bolt stops on impact")
+
+func presentation9() -> void:
+	check(Info9.armor_text(0) == "无" and Info9.armor_text(0.5) == "50" and Info9.armor_text(0.5, true) == "免疫", "armor source formatting")
+	for length: int in [20, 100]:
+		var sim = fresh()
+		sim.enemies.clear(); sim.soldiers.clear(); sim.spawn_queue.clear(); sim.pending_entities.clear(); sim.spawners.clear()
+		sim.wave = sim.data.waves.groups.size()
+		var enemy: Dictionary = sim._spawn_enemy("enemy_marauder", 0)
+		var key: String = sim.SpriteAnimation.key(sim.templates[enemy.template].render.sprites[0], "death")
+		sim.animations = sim.animations.duplicate(true)
+		sim.animations[key].frames.resize(length)
+		sim.damage(enemy, enemy.hp, 1)
+		var death_tick: int = sim.tick
+		var deadline: int = maxi(death_tick + 61, death_tick + length)
+		while sim.tick < deadline - 1:
+			sim.step()
+			check(sim.result == "", "victory waits through final death tick %d/%d" % [sim.tick, length])
+		sim.step()
+		check(sim.result == "victory" and sim.tick >= death_tick + length, "victory follows source delay and completed death %d" % length)
+		sim.reset()
+		check(sim.victory_ready_at == -1 and sim.victory_animation_end == -1, "restart clears pending settlement")

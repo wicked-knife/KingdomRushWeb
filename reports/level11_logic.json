@@ -6,14 +6,14 @@
 	"independent_modes": 3,
 	"passed": true,
 	"source_hashes": {
-		"data/campaign_content.json": "0b3f78ea48339558393370539d666734c79d6ad9fc4eba39cfd921e45ae6685a",
+		"data/campaign_content.json": "3bb98a4fd5c6602d1075642c4d7eb12babed018dc005da47da42a87c9d113514",
 		"data/level11/definition.json": "26cd620d7a7b5b1a0f0bfb2dd52f19d99f994beb89c6f88ce8e765f89e831977",
-		"scripts/battle/dove_behaviors.gd": "4cb98a6abe6dc40f5095d910ff382c9046ed2b00d9752bc2fe02fc69284d6c5a",
+		"scripts/battle/dove_behaviors.gd": "161ad998c005c12239167d0e19e64eb92fe2c106156c60856ed5d671eed4d946",
 		"scripts/battle/dove_enemy_melee.gd": "dbd761b72b9d54871ae097b32d78a92783e018f162a216ca4bef4a1cdb23ad8f",
 		"scripts/battle/dove_enemy_projectiles.gd": "b2f25efbfad154a3d5b07d88a6e3b5f629c15076328f15efcd088e9809b07a85",
 		"scripts/battle/dove_necromancer.gd": "126392bfdd5adc570b6ec4dd88bb989467bde587eb59179aa188f1d63d8e3982",
 		"scripts/battle/dove_spawner.gd": "6263f6da1530752cc9dcf73377933cc6ac567af96cc66c1f2a0856438876a17d",
-		"scripts/battle/level01_sim.gd": "fa83e374b6737b009c369fd87deac2a4adcf7fbe686026fd35d5d158bfb0652b",
+		"scripts/battle/level01_sim.gd": "0771c6aa619b1b6e75ad3b4d896278a244f8f9a7681bef88b97758a5a9595476",
 		"tests/fixtures/level11_source.json": "f0a0be4583e45b4e05ea6137c225cb6aa13d8011e8edf5eb0c971743484c40a9",
 		"tests/verify_level11.gd": "774f654393092c0964180a6e4d6a9329ce253d69f346cdcba77fd821f04e595f"
 	},

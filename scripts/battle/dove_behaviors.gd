@@ -87,15 +87,26 @@ static func validate(definition: Dictionary, content_catalog: Dictionary) -> Str
 	return ""
 
 static func validate_callbacks(node: Variant, content_catalog: Dictionary, path: String) -> String:
+	var allowed := {}
+	for item in content_catalog.get("callbacks", []): allowed[item] = true
+	var err := _validate_callbacks(node, allowed)
+	return "" if err.is_empty() else path + err
+
+static func _validate_callbacks(node: Variant, allowed: Dictionary) -> String:
 	if node is Dictionary:
-		for key: String in node:
-			if key.begins_with("fn_") and node[key] not in content_catalog.get("callbacks", []): return "%s.%s -> unsupported callback '%s'" % [path, key, node[key]]
-			var error := validate_callbacks(node[key], content_catalog, path + "." + key)
-			if not error.is_empty(): return error
+		for key in node:
+			var value: Variant = node[key]
+			if key is String and key.begins_with("fn_") and not allowed.has(value):
+				return ".%s -> unsupported callback '%s'" % [key, value]
+			if value is Dictionary or value is Array:
+				var err := _validate_callbacks(value, allowed)
+				if not err.is_empty(): return ".%s%s" % [key, err]
 	elif node is Array:
 		for index in node.size():
-			var error := validate_callbacks(node[index], content_catalog, path + "[%d]" % index)
-			if not error.is_empty(): return error
+			var value: Variant = node[index]
+			if value is Dictionary or value is Array:
+				var err := _validate_callbacks(value, allowed)
+				if not err.is_empty(): return "[%d]%s" % [index, err]
 	return ""
 
 func role(template: String) -> String:

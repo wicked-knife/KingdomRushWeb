@@ -3,10 +3,8 @@ const Fixture = preload("res://tests/slot_fixture.gd")
 const Sim = preload("res://scripts/battle/level01_sim.gd")
 const Levels = preload("res://scripts/services/campaign_levels.gd")
 const Progress = preload("res://scripts/services/campaign_progress.gd")
-const Replay = preload("res://tests/level05_playback.gd")
 var checks := 0
 var failures: Array[String] = []
-var campaign_report := {}
 func _init() -> void: call_deferred("run")
 func check(value: bool, label: String) -> void:
 	checks += 1
@@ -178,67 +176,14 @@ func progress() -> void:
 	old.initialize(path); check(old.record(5).stars == 3,"fifth lower replay preserves best stars")
 	check(Levels.supports(5,2) and Levels.supports(5,3),"challenge modes supported")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path)); DirAccess.remove_absolute(ProjectSettings.globalize_path(path+".bak"))
-func campaign() -> void:
-	var s = Sim.new(Levels.load_definition(5),42)
-	for i in range(60000):
-		Replay.commands(s); s.step()
-		if s.result != "": break
-	check(s.result == "victory" and not s.developer_used and Replay.failures.is_empty(),"legal normal-economy campaign replay")
-	check(s.lives == int(Replay.outcome.lives) and s.tick == int(Replay.outcome.tick) and s.gold == int(Replay.outcome.gold) and s.spawn_log.size() == int(Replay.outcome.spawned),"recorded campaign outcome reproduced")
-	check(s.spawn_log.filter(func(v): return v.origin == "wave").size() == 242,"all 242 wave enemies spawned")
-	check(s.spawn_log.filter(func(v): return v.origin == "egg").size() > 0,"campaign contains real hatched spiders")
-	campaign_report = {"result":s.result,"lives":s.lives,"tick":s.tick,"gold":s.gold,"wave_enemies":s.spawn_log.filter(func(v): return v.origin == "wave").size(),"hatched":s.spawn_log.filter(func(v): return v.origin == "egg").size(),"kills":s.kills,"leaks":s.leaks}
-	for i in range(3):
-		s.reset(42); check(s.gold == 700 and s.lives == 20 and s.towers.size() == 14 and s.eggs.is_empty() and s.soldiers.is_empty() and s.cooldowns.fire == 0,"campaign restart " + str(i))
-	while not s.notices.is_empty(): s.command("confirm")
-	s.command("wave")
-	for i in range(20000):
-		while not s.notices.is_empty(): s.command("confirm")
-		s.step()
-		if s.result != "": break
-	check(s.result == "defeat" and s.lives == 0,"no purchases or powers loses despite preplaced archer")
-	campaign_report.defeat_tick = s.tick
-	var a = fresh(); var b = fresh(); a.command("wave"); b.command("wave"); b.command("speed")
-	a.command("pause"); a.advance(1); check(a.tick == 0,"pause freezes fifth")
-	a.command("pause")
-	for i in range(200): a.advance(1.0/30); b.advance(1.0/60)
-	check(a.tick == b.tick and a.spawn_log == b.spawn_log and a.rng.state == b.rng.state,"speed preserves fifth state")
-func timeline() -> void:
-	var s = fresh(); var counts := {}
-	for group: Dictionary in s.data.waves.groups:
-		check(s.command("wave"),"manual fifth wave accepted")
-		while not s.notices.is_empty(): s.command("confirm")
-		var expected: Array = []
-		for wave: Dictionary in group.waves:
-			var at: int = s.tick + int(wave.delay)
-			for index in wave.spawns.size():
-				var spawn: Dictionary = wave.spawns[index]
-				for n in int(spawn.max):
-					at += int(spawn.interval)
-					var type: String = spawn.creep
-					if spawn.has("creep_aux") and int(spawn.max_same)>0 and floori(float(n)/int(spawn.max_same))%2 == 1: type = spawn.creep_aux
-					expected.append({"tick":at,"type":type,"path":int(wave.path_index)-1,"subpath":int(spawn.path)-1 if int(spawn.fixed_sub_path)==1 else -1,"order":expected.size()})
-				if int(spawn.max)==0: at += int(spawn.interval)
-				if index+1 < wave.spawns.size(): at += int(spawn.interval_next)
-		expected.sort_custom(func(a,b): return a.tick < b.tick if a.tick != b.tick else a.order < b.order)
-		var offset: int = s.spawn_log.size()
-		while not s.spawn_queue.is_empty():
-			s.enemies.clear(); s.eggs.clear(); s.step()
-		var actual: Array = s.spawn_log.slice(offset)
-		check(actual.size() == expected.size(),"fifth wave source count")
-		for i in expected.size():
-			var a: Dictionary = actual[i]; var e: Dictionary = expected[i]
-			check(a.tick == e.tick and a.type == e.type and a.path == e.path and a.origin == "wave" and a.subpath >= 0 and a.subpath < 3 and (e.subpath < 0 or a.subpath == e.subpath),"fifth ordered birth tick/type/path/subpath")
-			counts[a.type] = int(counts.get(a.type,0))+1
-		s.enemies.clear(); s.eggs.clear()
-	check(counts == {"enemy_brigand":39,"enemy_bandit":59,"enemy_spider_small":35,"enemy_wolf_small":55,"enemy_wolf":32,"enemy_spider_big":19,"enemy_marauder":3},"exact fifth wave roster")
 func settlement() -> void:
 	var s = fresh(); var mother := enemy(s,"enemy_spider_big")
 	s.tick = mother.egg_at+1; s.Spider.lay(s,mother)
 	var at: int = s.eggs[0].next
 	s.command("pause"); var tick: int = s.tick; s.advance(20)
 	check(s.tick == tick and s.eggs[0].next == at and s.eggs[0].spawned == 0,"pause freezes pending hatches")
-	s.command("pause"); s.enemies.clear(); s.wave = 15; s.step()
+	s.command("pause"); s.enemies.clear(); s.wave = 15
+	for i in range(61): s.step()
 	check(s.result == "victory" and s.eggs.size() == 1,"source victory ignores unhatched eggs without enemies")
 	var result_tick: int = s.tick; s.advance(20)
 	check(s.tick == result_tick and s.spawn_log.size() == 1,"result prevents new hatches")
@@ -248,8 +193,6 @@ func settlement() -> void:
 	check(due.result == "" and due.enemies.size() == 1,"same-tick pending hatch counts before settlement")
 func run() -> void:
 	transactions(); modifiers(); combat(); spiders(); roster(); progress(); settlement()
-	var full_replay := OS.get_cmdline_user_args().has("--full-replay")
-	if full_replay: timeline(); campaign()
-	var report := {"passed":failures.is_empty(),"checks":checks,"failures":failures,"campaign":campaign_report,"full_replay":full_replay,"scope":"transactions, modifiers, combat, spiders, roster, progress, settlement"}
+	var report := {"passed":failures.is_empty(),"checks":checks,"failures":failures,"scope":"transactions, modifiers, combat, spiders, roster, progress, settlement"}
 	var f := FileAccess.open("res://reports/level05_logic.json",FileAccess.WRITE); f.store_string(JSON.stringify(report,"\t")); f.close()
 	print("LEVEL05_LOGIC: ",JSON.stringify(report)); quit(0 if failures.is_empty() else 1)

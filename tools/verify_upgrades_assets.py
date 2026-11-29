@@ -13,7 +13,7 @@ def read(path): return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 def verify():
     from campaign_content import level_ids
-    definitions = [f"level{i:02}" for i in level_ids()] + ["ranger_arena"]
+    definitions = [f"level{i:02}" for i in level_ids()]
     hashes, rows, probes = {}, [], []
     for name in definitions:
         data, animations, atlas, sounds = [read(f"data/{name}/{part}.json") for part in ("definition", "animations", "atlas", "sounds")]

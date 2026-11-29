@@ -1,23 +1,23 @@
 {
 	"births": 1110,
-	"checks": 1195,
+	"checks": 1230,
 	"failures": [],
 	"full_replays": false,
 	"independent_modes": 3,
 	"passed": true,
 	"source_hashes": {
-		"data/campaign_content.json": "0b3f78ea48339558393370539d666734c79d6ad9fc4eba39cfd921e45ae6685a",
+		"data/campaign_content.json": "3bb98a4fd5c6602d1075642c4d7eb12babed018dc005da47da42a87c9d113514",
 		"data/level12/definition.json": "934e02046f8fc647dd391bb76f0ca0024bafd03beefd2f776200c6e376d5d555",
 		"scripts/app_root.gd": "874347ff5632ee076bf7d05d045d666b3cf24c540fde679575fa589921eb4b8e",
 		"scripts/battle/battle_view.gd": "2cd0653c31cd010fe87673659f772f67567f9995725fbb7516eb16761a80805b",
 		"scripts/battle/controllers/level12.gd": "854e401c8a49274062aa9987354d57b148a037aa8bb18ca775b074b4d55caa14",
-		"scripts/battle/dove_behaviors.gd": "4cb98a6abe6dc40f5095d910ff382c9046ed2b00d9752bc2fe02fc69284d6c5a",
+		"scripts/battle/dove_behaviors.gd": "161ad998c005c12239167d0e19e64eb92fe2c106156c60856ed5d671eed4d946",
 		"scripts/battle/dove_unit_info.gd": "c3f1a9870f11030cbf81216a327a097af716dd00ee17f5cd60afab6ad7961704",
 		"scripts/battle/dove_veznan.gd": "c0112919f801fe65df3d8a6816c4ecca37582a2c0bbd1608ca48eb89a88838dd",
-		"scripts/battle/level01_sim.gd": "fa83e374b6737b009c369fd87deac2a4adcf7fbe686026fd35d5d158bfb0652b",
+		"scripts/battle/level01_sim.gd": "0771c6aa619b1b6e75ad3b4d896278a244f8f9a7681bef88b97758a5a9595476",
 		"scripts/ui/kr1_ending.gd": "ac2688288d907e8bb38280a518d83280628807ed688cdcc6ed02a5e3e54ad6e0",
 		"tests/fixtures/level12_source.json": "2b0b9792321c71150853e30c360c38a8de25ce15865450ae9a89d68c52688c1a",
-		"tests/verify_level12.gd": "9e77ba643bb17d508bc7997b98fd3c0da1748af66727141ed706cddfb17a5105"
+		"tests/verify_level12.gd": "7fdd05f9ef1ce666d01ece85ed1d324140533da5675ab37c8485baaf0eb1ca75"
 	},
 	"source_scenarios": 12,
 	"timeline_waves": 22

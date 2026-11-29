@@ -60,11 +60,6 @@
       "content": "level12",
       "templates": 199,
       "closed": true
-    },
-    {
-      "content": "ranger_arena",
-      "templates": 100,
-      "closed": true
     }
   ],
   "failure_probes": [
@@ -370,25 +365,10 @@
     "data/level12/definition.json": "934e02046f8fc647dd391bb76f0ca0024bafd03beefd2f776200c6e376d5d555",
     "data/level12/manifest.json": "a2924cc0f1403726522e10897b87f198fa64196aa3c5b8cd7617797bfdcb8b13",
     "data/level12/sounds.json": "de51e72d49966b9cb27db892a52ffeec5f192692d0f81cfa54f0bb3dfa704158",
-    "data/ranger_arena/animations.json": "9545f13e6947f29e8f323a870733f023bb9d9de5306b1c3b1ff7a266518807b9",
-    "data/ranger_arena/atlas.json": "276c15ae3d75671117ed76d5024b803896f8bd7cfdf6a04d2e9d5bdcd9258ed7",
-    "data/ranger_arena/atlas_0.png": "27262b3fcc0058d5af086e9b1ac9a6d9f98a5ca2c952122eb66c93b37f5743b0",
-    "data/ranger_arena/atlas_1.png": "e5baebdb2b56f660bb1bc10cf3005c48ca9a9a163642277da37c8c40bba5c2e8",
-    "data/ranger_arena/atlas_2.png": "c9f3e58fba20a89637eab03903d7823ab8801259c5df1ca120b2547cceee12f9",
-    "data/ranger_arena/atlas_3.png": "ef3e043f2f26637d0ddc65fa7d181694d5f7c4e25d663ab238ada4d0ba3d617b",
-    "data/ranger_arena/atlas_4.png": "c423fca24480c9c8d4ad9f7f07fe61c3a9a356d587976984b9e5711ee860cec1",
-    "data/ranger_arena/atlas_5.png": "da2150303f7db38d0f40c44227bc1f560e13b5b7d92dd599344360b8a2da8193",
-    "data/ranger_arena/atlas_6.png": "eb30182fda371c747ab99606892dbfea0f9d13074074acce63d1a0eaa77c5272",
-    "data/ranger_arena/atlas_7.png": "0795822253d13e0b0c86fdd9f2318e2d081975773d92fc0d1f00c752cc87adbb",
-    "data/ranger_arena/atlas_8.png": "0ec974ccba7a21202dd1ebfb38ea42c2f5af7aaa54c74fd9e75d00bf362a48cc",
-    "data/ranger_arena/catalog.json": "f210a3327eae9f94d76a01eb426644c370fe7fe271efee9b8ed2e5ac0d8a9cfc",
-    "data/ranger_arena/definition.json": "db484359ea3700219d3d8bbbfe3787d0982ef5c126ae43000a6ffbd2cecd756b",
-    "data/ranger_arena/manifest.json": "dc0ad905fd717a61998fca2ac17cfd7d0f3755288bea40e18fc49d38598d5571",
-    "data/ranger_arena/sounds.json": "8039f365ad0d6f9a7183390daccf1cc7cb2ab25bd89fd8baa51a2e565b456832",
-    "data/upgrades/definition.json": "6143e41bed2828771e97ec2aa545d5023774bb612c14580c50057582ff958ea0",
+    "data/upgrades/definition.json": "378763dbad1a6d87949d3397e59cb96d9717f33088854e520c73b93b918f8052",
     "tools/upgrades_contract.py": "69e1c004c77b657a9ff102526ced1252b234dd5bc651fe70d509a228a832706a",
     "tools/prepare_upgrades.py": "c3eb06d49d6acd55be51a4e3fb53add729961442961b209b6c797771e31d670f",
-    "tools/prepare_level01.py": "b831523633b4f9f6d39843febc1eadeb758c56fd31e2e1ead4b9847790d4a271",
-    "tools/level01_export/main.lua": "cd6d6af6a3d1f7a93e25f802c4344698064001f7db8d303c7a6c75729c7f7bbd"
+    "tools/prepare_level01.py": "9074cff9390c094a59d64490c143c80b63ddd647089a21e6e3018d78d851ac66",
+    "tools/level01_export/main.lua": "6879a4ac46577ddc3a0227eb8ac7234ab7ae07e0a4f4e05ed4e7adb799430ab1"
   }
 }

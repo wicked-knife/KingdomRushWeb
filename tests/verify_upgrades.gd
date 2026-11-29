@@ -66,6 +66,7 @@ func run() -> void:
 	source_behavior_cases(reference.behaviors)
 	scorch_rank_cases(reference.behaviors.scorch_ranks)
 	bloodless_cases()
+	level11_cases()
 	var file := FileAccess.open("res://reports/upgrades_source_comparison.json", FileAccess.WRITE)
 	assert(file!=null,"Cannot write technology comparison: "+str(FileAccess.get_open_error()))
 	file.store_string(JSON.stringify(comparisons)); file.close()
@@ -409,3 +410,26 @@ func bloodless_cases() -> void:
 		check(enemy.hp<hp and sim.modifiers.active.is_empty(),"blood color does not change damage or cleanup %s"%color)
 		check(sim.effects.any(func(e):return e.template=="fx_bleeding")==(color!=null),"bloodless unit suppresses blood FX %s"%color)
 		behavior_scenarios+=1
+
+func level11_cases() -> void:
+	var reference := Levels.read_json("res://tests/fixtures/level11_upgrades_source.json")
+	check(reference.get("reference_level", 0) == 11, "eleventh source technology reference")
+	var base := Levels.load_definition(11)
+	for mode: int in [1, 2, 3]:
+		var active = Sim.new(Setup.create(Levels.load_definition(11, mode), {"heroes": {"selected": ["hero_malik"]}, "upgrades": {"archers": 6, "barracks": 6, "mages": 6, "engineers": 6, "rain": 6, "reinforcements": 6}}), 42)
+		check(active.soldiers.any(func(s): return s.template == "hero_malik"), "Malik active in level 11 mode %d" % mode)
+		for branch: String in active.upgrades.effective:
+			check(active.upgrades.effective[branch] == 6, "level 11 effective technology six %d/%s" % [mode, branch])
+	for row: Dictionary in reference.cases:
+		var data := Setup.create(base, {"upgrades": row.levels})
+		data.layout.level_mode_overrides[0].max_upgrade_level = row.limit
+		var tech := Tech.new()
+		tech.apply(data)
+		var actual: Dictionary = {}
+		for name: String in row.templates: actual[name] = project(data.templates[name], row.templates[name])
+		var difference := first_difference(row.templates, actual, "templates")
+		check(difference == "", "source eleventh patch " + row.name + ": " + difference)
+		comparisons["level11_" + row.name] = {"expected": row.templates, "actual": actual, "first_difference": difference}
+		source_rows += row.templates.size()
+		for name: String in ["tower_tesla", "ray_tesla", "mod_ray_tesla"]:
+			check(row.templates.has(name), "real eleventh technology target " + name)

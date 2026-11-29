@@ -55,9 +55,9 @@ func _run() -> void:
 	check(restored.total_stars() == 3 and not restored.notice.is_empty(), "save failure retains session progress")
 	# Fixtures exercise source branch heads without exposing a player unlock shortcut.
 	for id in range(2, 13): check(Fixture.complete(p, outcome(id, 20)), "campaign progression %d" % id)
-	for id in [13, 14, 15, 16, 18, 20, 22, 23, 1000]: check(p.is_unlocked(id), "post campaign branch %d" % id)
+	for id in [13, 14, 15, 16, 18, 20, 22, 23, 27]: check(p.is_unlocked(id), "post campaign branch %d" % id)
 	for id in [17, 19, 21, 24, 25, 26]: check(not p.is_unlocked(id), "branch continuation stays locked %d" % id)
-	for id in [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 1000]: Fixture.complete(p, outcome(id, 20))
+	for id in [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]: Fixture.complete(p, outcome(id, 20))
 	check(p.unlocked.size() == 27 and p.total_stars() == 81, "all 27 source nodes supported")
 	var definition: Dictionary = p.definition
 	var atlas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_kr1/atlas.json"))

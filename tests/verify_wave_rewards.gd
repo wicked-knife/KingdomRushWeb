@@ -16,6 +16,7 @@ func check(ok: bool, label: String) -> void:
 func prepare(seconds: float, fire: int = 900, reinforcements: int = 150) -> void:
 	battle._action("restart"); battle.sim.notices.clear()
 	battle.sim.wave = 1; battle.sim.next_wave_tick = roundi(seconds * 30)
+	battle.sim.unlocked = {"fire": true, "reinforcements": true}
 	battle.sim.cooldowns = {"fire": fire, "reinforcements": reinforcements}
 	battle.message = ""; battle.message_time = 0
 

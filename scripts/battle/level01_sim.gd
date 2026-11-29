@@ -85,21 +85,36 @@ var enemy_cells := {}
 var cell_for_enemy := {}
 var spatial_tick := -1
 
+static var _anim_cache: Dictionary = {}
+
+static func _load_animations(root: String, bundles: Array) -> Dictionary:
+	var key := root if bundles.is_empty() else root + "|" + ",".join(bundles)
+	if _anim_cache.has(key): return _anim_cache[key]
+	if not _anim_cache.has(root):
+		_anim_cache[root] = Content.read_json(root + "animations.json").get("animations", {})
+	var merged: Dictionary = _anim_cache[root]
+	if not bundles.is_empty():
+		merged = merged.duplicate(false)
+		for base: String in bundles:
+			if not _anim_cache.has(base):
+				_anim_cache[base] = Content.read_json(base + "animations.json").get("animations", {})
+			merged.merge(_anim_cache[base], false)
+		_anim_cache[key] = merged
+	return merged
+
 func _init(definition: Dictionary = {}, seed_value: int = 1, allow_developer: bool = false) -> void:
 	developer_enabled = allow_developer and OS.is_debug_build()
 	data = definition.duplicate(true) if not definition.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/definition.json"))
-	base_templates = data.templates.duplicate(true)
-	base_rules = data.rules.duplicate(true)
-	templates = data.templates
+	base_templates = data.templates
+	base_rules = data.rules
+	templates = base_templates
 	var catalog := Content.catalog()
 	controller = Controller.create(data.level.get("controller", "default"), catalog)
 	assert(controller != null, "Missing controller for " + str(data.level))
 	var behavior_error := Behaviors.validate(data, catalog)
 	assert(behavior_error.is_empty(), behavior_error)
 	behaviors = Behaviors.new(data, catalog)
-	animations = JSON.parse_string(FileAccess.get_file_as_string(data.get("level", {}).get("root", "res://data/level01/") + "animations.json")).animations
-	for base: String in data.get("combat_bundles",[]):
-		animations.merge(Content.read_json(base+"animations.json").animations,false)
+	animations = _load_animations(data.get("level", {}).get("root", "res://data/level01/"), data.get("combat_bundles", []))
 	for template_name: String in templates:
 		if behaviors.role(template_name) != "arcane": continue
 		var animation_error := Behaviors.Arcane.animation_error(templates[template_name], animations)

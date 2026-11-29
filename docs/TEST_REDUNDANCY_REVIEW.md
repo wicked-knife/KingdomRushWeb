@@ -16,6 +16,27 @@
 
 默认科技验证范围与当前计数见 [默认科技](DEFAULT_UPGRADES.md) 和 `reports/upgrades_logic.json`。配置数、模板数据条数与独立行为场景分别计数。完整比较及截图留在本地报告目录。
 
+## 测试体系精简与提速（2026-11-29）
+
+- **运行时缓存与校验优化（无语义变更）**：
+  - `scripts/services/campaign_levels.gd` 增加按关卡缓存 `_base_cache` 与已校验资源集 `_verified_resources`（提供 `clear_cache()`，并在 `verify_content_unification.gd` 中验证调用方深拷贝隔离与缓存清除），避免单次测试进程内重复解码数百张 PNG/OGG。
+  - `scripts/battle/level01_sim.gd` 增加 `animations.json` 缓存 `_anim_cache` 并去除 `_init()` 中多余的 `base_templates`/`base_rules` 二次深拷贝；`scripts/battle/dove_behaviors.gd` 的 `validate_callbacks()` 跳过标量叶子与无错误路径字符串分配。
+  - `tests/verify_level07.gd` 移除已由 `verify_upgrades.gd` 覆盖的全关卡循环。
+- **消除独立假测试场、子集封装与过时视觉/回放脚本**：
+  - 新建 `tests/verify_tower_transactions.gd`（在真实第 2/4/5 关上运行，738 项校验，7.4 s）承接原二/三级防御塔与游侠塔独有事务、驻军替换、弹丸和毒/藤条断言；彻底移除 `data/ranger_arena/`、3 套独立测试场（`tower_upgrade_arena.*`、`tier3_upgrade_arena.*`、`ranger_arena.*`）及 `campaign_content.json` 中的 `arenas` 注册。
+  - 合并 `verify_level11_upgrades.gd` → `verify_upgrades.gd`（并按 Dove 2.1.1.5 刷新 `level11_upgrades_source.json`）、`verify_level12_flow.gd` → `verify_level12.gd`、`verify_advanced_barrack_cooldown.gd` → `verify_level08.gd`、`verify_sorcerer_trail.gd` & `verify_misc_presentation.gd` → `verify_level09.gd`、`verify_tesla_animation.gd` → `verify_level10.gd`、`verify_level01.gd` 独有断言 → `verify_content_unification.gd`；删除 `verify_level11_shared.gd`、`verify_level11_ranged_shared.gd`、`verify_campaign_levels.gd`、`verify_challenges.gd`、`verify_godot_assets.gd`。
+  - 解耦 `tests/level12_visual.gd` 为独立脚本，删除 25 个早期逐关/重复视觉脚本与整关胜利回放脚本（`level04..11_visual.gd`、`campaign_playback.gd`、`challenge_playback.gd`、`level05_playback.gd`、`dove_saves_native.gd` 等）。
+  - 删除已失效的 `tools/verify_level11_delivery.py`、`tools/verify_level12_delivery.py` 及 6 份无人消费/过期夹具，并更新 `tools/web_bootstrap.py` 导出前校验改用现行 `verify_dove_update.py` + `verify_content_catalog.py` + `verify_upgrades_assets.py`；同步修复 `tests/web_packs_native.gd` 中的旧版 v1 `data.levels` 引用。
+  - 全面排查并按 Dove 2.1.1.5 刷新保留的专项回归（`dove_death_source.json`、`dove_spider_source.json`、`feedback_source.json`、`followup_source.json`、`verify_campaign_map.gd`、`verify_wave_rewards.gd`、`verify_skill_placement.gd`、`verify_level05.gd`）。
+- **数量与耗时对比**：
+  - `tests/` 非 `.uid` 文件数：**101 → 53**（减少 **47.5%**）；`tests/fixtures/`：**26 → 21**；共移除 115 项冗余文件/目录。
+  - 统一并发入口 `tools/run_tests.py`（默认 4 路并发）：
+    - `--assets`（10 项 Python 资产/目录/单元测试）：**3.94 s**（10/10 PASS）
+    - `--quick`（6 项核心共用机制）：**21.73 s**（6/6 PASS）
+    - `--logic`（17 项核心无头逻辑，含所有合并项）：**45.80 s**（优化前串行 **~689 s / 11.5 min**，提速 **15.0x**，17/17 PASS）
+    - `--extended`（21 项保留专项回归）：**32.92 s**（21/21 PASS）
+    - `--all`（48 项全量无头）：**~82.7 s**（48/48 PASS）
+
 ## 测试与报告整理（2026-11-25）
 
 - 拆除 7 层历史兼容倒推链（`level07..10_compatibility.py`、`dove_2106_compatibility.py`、`feedback_compatibility.py`、`upgrades_compatibility.py` 及 11.1 MB `*_additions.json` / `dove_2106_delta.json`），改为由 `verify_dove_update.py` 直接校验 Dove 2.1.0.6 源提交与输入哈希，由 `level11_compatibility.json` 保护现状。

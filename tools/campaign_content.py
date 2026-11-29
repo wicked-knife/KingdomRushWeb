@@ -37,14 +37,11 @@ def read_catalog():
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     if catalog.get("schema_version") != 1:
         raise ValueError("Unsupported campaign content catalog")
-    for key, entry in {**catalog["levels"], **catalog["arenas"]}.items():
-        if (key in catalog["levels"] and int(key) != entry["id"]) or not entry["modes"] or not entry["difficulties"]:
+    for key, entry in catalog["levels"].items():
+        if int(key) != entry["id"] or not entry["modes"] or not entry["difficulties"]:
             raise ValueError(f"Invalid campaign registration: {key}")
-        if key in catalog["levels"]:
-            if entry["difficulties"] != [1, 2, 3, 4]:
-                raise ValueError(f"{key}: campaign levels must declare difficulties [1, 2, 3, 4]")
-        elif entry["difficulties"] != [2]:
-            raise ValueError(f"{key}: arena supports difficulty 2 only")
+        if entry["difficulties"] != [1, 2, 3, 4]:
+            raise ValueError(f"{key}: campaign levels must declare difficulties [1, 2, 3, 4]")
         for feature in entry["features"]:
             if feature not in catalog["features"]:
                 raise ValueError(f"Unknown content feature: {key}/{feature}")
@@ -63,9 +60,9 @@ def combinations():
             for mode in row["modes"] for difficulty in row["difficulties"]]
 
 
-def export_spec(level_id=1, ranger_arena=False):
+def export_spec(level_id=1):
     catalog = read_catalog()
-    entry = copy.deepcopy(catalog["arenas"]["ranger_arena"] if ranger_arena else catalog["levels"][str(level_id)])
+    entry = copy.deepcopy(catalog["levels"][str(level_id)])
     merged = {}
     for feature in entry["features"]:
         for key, values in catalog["features"][feature].items():

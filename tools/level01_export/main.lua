@@ -6,7 +6,6 @@ end
 local source = assert(os.getenv("DOVE_SOURCE_DIR"))
 local destination = assert(os.getenv("DOVE_EXPORT_PATH"))
 local level_id = tonumber(os.getenv("DOVE_LEVEL_ID") or "1")
-local ranger_arena = os.getenv("DOVE_RANGER_ARENA") == "1"
 local level_name = string.format("level_%03d", level_id)
 package.path = source .. "/?.lua;" .. source .. "/all/?.lua;" .. source .. "/kr1/?.lua;" .. package.path
 local spec_file = assert(io.open(assert(os.getenv("DOVE_CONTENT_SPEC")), "rb"))
@@ -85,15 +84,13 @@ local function run()
     local f=assert(loadstring(read(pair[2]),"@"..pair[2]));setfenv(f,{v=V.v})
     source_tables[pair[1]]=f();loaded_inputs[pair[2]]=true
   end
-  if not ranger_arena then
-    source_tables.modes={}
-    for _,mode in ipairs(spec.modes) do
-      if mode ~= 1 then
-        local name=assert(({[2]="heroic",[3]="iron"})[mode],spec.folder..": unsupported mode "..tostring(mode))
-        local path="kr1/generations/kr1/data/waves/"..level_name.."_waves_"..name..".lua"
-        local f=assert(loadstring(read(path),"@"..path));setfenv(f,{v=V.v})
-        source_tables.modes[tostring(mode)]={waves=f()};loaded_inputs[path]=true
-      end
+  source_tables.modes={}
+  for _,mode in ipairs(spec.modes) do
+    if mode ~= 1 then
+      local name=assert(({[2]="heroic",[3]="iron"})[mode],spec.folder..": unsupported mode "..tostring(mode))
+      local path="kr1/generations/kr1/data/waves/"..level_name.."_waves_"..name..".lua"
+      local f=assert(loadstring(read(path),"@"..path));setfenv(f,{v=V.v})
+      source_tables.modes[tostring(mode)]={waves=f()};loaded_inputs[path]=true
     end
   end
   local foundation=read("kr1/foundamental_towers.lua")

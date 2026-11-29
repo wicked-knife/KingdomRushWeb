@@ -55,6 +55,7 @@ func run() -> void:
 	chief_target_filters()
 	tunnel_rage_lifecycle()
 	sasquash()
+	barrack_cooldown8()
 	progression8()
 	var source_scenarios:int=0
 	for key:String in ["towers","powers","clusters","missiles","melee","melee_interrupts","ranged","enemy_melee","enemy_ranged","chieftains"]:source_scenarios+=source[key].size()
@@ -419,3 +420,54 @@ func progression8() -> void:
 		check(sim.soldiers.any(func(s):return s.has("hero"))==(mode==1),"eighth source hero restrictions %d"%mode)
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(progress.path+suffix):DirAccess.remove_absolute(progress.path+suffix)
+
+func _exercise_cooldown8(label: String, name: String, powers: Array, index: int, animation: String, first_tick: int, probe: String = "") -> void:
+	var sim = fresh()
+	sim.alerts.clear(); sim.towers.clear()
+	var enemy: Dictionary = sim._spawn_enemy("enemy_goblin", 0)
+	enemy.node = 40; enemy.pos = sim.vec(sim.data.paths.paths[0][0][40])
+	enemy.hp = 100000; enemy.max_hp = enemy.hp; enemy.stun_count = 1
+	var soldier: Dictionary = sim._soldier(name, "", 0, enemy.pos, enemy.pos)
+	for power: String in powers: Sim.Behaviors.AdvancedBarrack._apply_power(sim, soldier, power, 1)
+	var template: Dictionary = soldier.combat_template
+	if name == "soldier_barbarian":
+		check(not template.melee.attacks[1].has("cooldown"), label + ": real twister has no individual cooldown")
+		if index == 1: template.melee.attacks[1].chance = 1.0
+		else: check(template.melee.attacks[1].disabled, label + ": twister remains locked")
+	if probe == "own_only": template.melee.erase("cooldown")
+	elif probe == "not_shared": template.melee.attacks[0].shared_cooldown = false
+	elif probe == "no_cooldown":
+		template.melee.erase("cooldown"); template.melee.attacks[0].erase("cooldown")
+	soldier.target = enemy.id; enemy.blockers = [soldier.id]; enemy.blocker = soldier.id
+	soldier.pos = sim.melee_slot(soldier, enemy); soldier.dest = soldier.pos; soldier.rallying = false
+	var attacks: Array = []
+	sim.event.connect(func(kind: String, payload: Dictionary):
+		if kind == "advanced_barrack_attack": attacks.append(payload.duplicate(true)))
+	sim.tick = maxi(0, first_tick - 2)
+	if first_tick > 1:
+		sim.step()
+		check(attacks.is_empty(), label + ": no attack at source cooldown boundary")
+	sim.step()
+	check(not attacks.is_empty(), label + ": normal soldier update starts attack after cooldown")
+	if attacks.is_empty(): return
+	check(attacks[0].tick == first_tick and attacks[0].index == index and attacks[0].state == animation, label + ": source attack choice and first tick")
+	var hp: float = enemy.hp
+	while enemy.hp == hp and sim.tick < first_tick + 30: sim.step()
+	check(enemy.hp < hp and soldier.melee_ts[index] == first_tick, label + ": hit commits attack start timestamp")
+	if template.melee.attacks[index].get("shared_cooldown", false):
+		check(soldier.melee_ts[0] == soldier.melee_ts[1], label + ": shared attacks commit same cooldown")
+	if first_tick > 1:
+		while sim.tick < first_tick * 2 - 1: sim.step()
+		check(attacks.size() == 1, label + ": cooldown blocks early second attack")
+		sim.step()
+		check(attacks.size() == 2 and attacks[1].tick == first_tick * 2, label + ": second attack at boundary")
+
+func barrack_cooldown8() -> void:
+	_exercise_cooldown8("locked twister", "soldier_barbarian", [], 0, "attack", 42)
+	_exercise_cooldown8("dual axes", "soldier_barbarian", ["dual"], 0, "attack2", 42)
+	_exercise_cooldown8("twister", "soldier_barbarian", ["twister"], 1, "twister", 42)
+	_exercise_cooldown8("dual twister", "soldier_barbarian", ["dual", "twister"], 1, "twister2", 42)
+	_exercise_cooldown8("Sasquatch own cooldown", "soldier_sasquash", [], 0, "attack", 76)
+	_exercise_cooldown8("missing parent cooldown", "soldier_barbarian", [], 0, "attack", 31, "own_only")
+	_exercise_cooldown8("non-shared cooldown", "soldier_barbarian", [], 0, "attack", 31, "not_shared")
+	_exercise_cooldown8("source zero fallback", "soldier_barbarian", [], 0, "attack", 1, "no_cooldown")

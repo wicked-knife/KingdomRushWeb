@@ -24,8 +24,8 @@ def gameplay_projection(value):
     value.get("level", {}).pop("controller", None)
     return value
 
-def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False):
-    spec = export_spec(level_id, ranger_arena)
+def prepare(source, love, level_id=1, reuse_resources=False):
+    spec = export_spec(level_id)
     level_id = spec["id"]
     features = set(spec["features"])
     advanced = "ranger" in features
@@ -36,7 +36,7 @@ def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False)
     folder=ROOT/f"output/{level_name}_export";folder.mkdir(parents=True,exist_ok=True)
     write(folder/"content_spec.json", spec)
     evaluated=folder/"evaluated.json"
-    env=os.environ.copy();env.update(DOVE_SOURCE_DIR=str(source),DOVE_EXPORT_PATH=str(evaluated),DOVE_LEVEL_ID=str(level_id),DOVE_RANGER_ARENA="1" if ranger_arena else "0",DOVE_CONTENT_SPEC=str(folder/"content_spec.json"))
+    env=os.environ.copy();env.update(DOVE_SOURCE_DIR=str(source),DOVE_EXPORT_PATH=str(evaluated),DOVE_LEVEL_ID=str(level_id),DOVE_CONTENT_SPEC=str(folder/"content_spec.json"))
     run=subprocess.run([str(love),str(ROOT/"tools/level01_export")],env=env,capture_output=True,timeout=60)
     if run.returncode:
         error=evaluated.with_suffix(".json.error")
@@ -100,13 +100,12 @@ def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False)
         data["templates"].pop(name, None)
         data["behaviors"].pop(name, None)
         data["dependencies"].pop(name, None)
-    if not ranger_arena:
-        for mode, variant in data["modes"].items():
-            variant["layout"]=copy.deepcopy(data["layout"])
-            variant["layout"]["entities_list"]=[e for e in variant["layout"]["entities_list"] if e.get("editor.game_mode",0) in (0,int(mode))]
-            assert variant["waves"]["lives"] == 1
-            assert len(variant["waves"]["groups"]) == (6 if mode == "2" else 1)
-        data["layout"]["entities_list"]=[e for e in data["layout"]["entities_list"] if e.get("editor.game_mode",0) in (0,1)]
+    for mode, variant in data["modes"].items():
+        variant["layout"]=copy.deepcopy(data["layout"])
+        variant["layout"]["entities_list"]=[e for e in variant["layout"]["entities_list"] if e.get("editor.game_mode",0) in (0,int(mode))]
+        assert variant["waves"]["lives"] == 1
+        assert len(variant["waves"]["groups"]) == (6 if mode == "2" else 1)
+    data["layout"]["entities_list"]=[e for e in data["layout"]["entities_list"] if e.get("editor.game_mode",0) in (0,1)]
     settings=(source/"kr1/game_settings.lua").read_text(encoding="utf-8")
     def scalar(key): return float(re.search(r"GS\."+key+r"\s*=\s*([\d.]+)",settings)[1])
     def normal(key): return float(re.search(r"GS\."+key+r"\s*=\s*\{([^}]+)",settings)[1].split(",")[1])
@@ -133,13 +132,6 @@ def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False)
             text.replace(f"{chance:.2f}%", f"{round(chance * 100)}%")
             for text, chance in zip(data["ui"]["power_descriptions"]["holystrike"], (0.12, 0.18, 0.24))
         ]
-    if ranger_arena:
-        data["upgrade_targets"]={"tower_archer_3":"tower_ranger"}
-        data["waves"]={"cash":10000,"lives":100,"groups":[{"interval":0,"waves":[]}]}
-        data["seen_notifications"]=list(data["templates"])
-        data["ui"]["notifications"]={}
-        data["ui"]["slides"]={}
-        data["ui"]["power_descriptions"]["poison"]=[s.replace("减速0.1%","减速10%").replace("可叠加3层","同级毒素最多叠加4层") for s in data["ui"]["power_descriptions"]["poison"]]
     data["dependencies"]={name:template_dependencies(template, spec["export"].get("reference_fields", [])) for name,template in data["templates"].items()}
     validate_definition(data, spec)
     # Runtime insert chooses one of these three visual variants; numbers remain source values.
@@ -371,8 +363,7 @@ if __name__=="__main__":
     selection=parser.add_mutually_exclusive_group()
     selection.add_argument("--level",type=int,choices=level_ids(),default=1)
     selection.add_argument("--all",action="store_true",help="Export all registered campaigns")
-    selection.add_argument("--ranger-arena",action="store_true")
     parser.add_argument("--reuse-resources",action="store_true",help="Update bindings only; reject changed gameplay, source or missing resources")
     args=parser.parse_args()
     for level_id in level_ids() if args.all else [args.level]:
-        prepare(args.source,args.love,level_id,args.ranger_arena,args.reuse_resources)
+        prepare(args.source,args.love,level_id,args.reuse_resources)

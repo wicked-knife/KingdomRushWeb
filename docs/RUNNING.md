@@ -18,7 +18,6 @@ python tools/prepare_difficulty.py
 python tools/prepare_upgrades.py
 python tools/prepare_level01.py --all
 python tools/prepare_ending.py
-python tools/prepare_level01.py --ranger-arena
 python tools/prepare_map.py
 python tools/prepare_heroes.py
 python tools/prepare_hero_combat.py --all
@@ -30,24 +29,37 @@ python tools/prepare_difficulty_reference.py
 
 Python 依赖见 `tools/requirements.txt`。导出脚本默认使用本机源码和 LÖVE 路径，可通过 `--source`、`--love` 指定；每份产物保留源提交和输入文件哈希。媒体与源元数据合并方式见 [素材说明](ASSETS.md)。
 
-## 专项检查
+## 专项检查与统一测试入口
 
-当前第十二关交付使用 [第十二关专项](LEVEL12.md) 的逻辑、原生、结尾、像素与共享回归，生成 `reports/level12_delivery.json`；导出检查当前实现与报告哈希。第七至十一关文档保留历史实现记录，旧多分辨率报告不冒充当前验收。
-
-只运行与改动相关的检查，范围见 [验证约定](TEST_REDUNDANCY_REVIEW.md)。共用战斗变更的代表命令：
+日常开发优先使用统一并发入口 `tools/run_tests.py` 按改动范围分层运行，避免不必要的全量回放（约定见 [验证约定](TEST_REDUNDANCY_REVIEW.md)）：
 
 ```powershell
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/verify_current_dove.gd
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/verify_content_unification.gd
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/verify_level06.gd
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/verify_dove_saves.gd
-python tools/verify_content_catalog.py
-python tools/verify_level01_assets.py --level 6
+# 1. 快速共用机制烟雾（6 项核心，约 22 s）
+python tools/run_tests.py --quick
+
+# 2. 核心逻辑回归（17 项，含存档/科技/英雄/四难度/塔交易/1-12 关机制，约 46 s）
+python tools/run_tests.py --logic
+
+# 3. Python 资产与目录契约检查（10 项，约 4 s）
+python tools/run_tests.py --assets
+
+# 4. 专项单点回归（21 项，含蜘蛛/死亡动画/技能落点/UI 对齐/分包下载等，约 33 s）
+python tools/run_tests.py --extended
+
+# 5. 全量无头（--assets + --logic + --extended，共 48 项，约 83 s）
+python tools/run_tests.py --all
+
+# 6. 原生窗口画面/输入/音频检查（9 项代表性脚本，1280x720 顺序执行）
+python tools/run_tests.py --native
+
+# 按关键词过滤单项测试或检查 1-12 关逐像素资源
+python tools/run_tests.py --logic --only level12
+python tools/run_tests.py --level-assets
 ```
 
 重新采集当前源协程样本：设置 `DOVE_SOURCE_DIR` 为源码绝对路径、`DOVE_CATALOG` 为项目目录清单绝对路径、`DOVE_REFERENCE_OUTPUT` 为 `tests/fixtures/dove_current_source.json` 的绝对路径，然后用 LÖVE 运行 `tools/current_reference`。
 
-原生专项脚本位于 `tests/*visual*.gd`，截图及临时日志写入忽略目录。画面、输入、音频优先用 Godot 原生窗口；不为日常检查反复导出 Web。
+原生专项脚本包括 `hero_room_visual.gd`、`upgrades_native.gd`、`dual_heroes_native.gd`、`difficulty_native.gd`、`loading_screen_visual.gd`、`verify_technology_slot_entry.gd`、`level12_visual.gd`、`verify_spider.gd`、`verify_death_animation.gd`，截图及临时日志写入忽略目录。画面、输入、音频优先用 Godot 原生窗口；不为日常检查反复导出 Web。
 
 蜘蛛产卵／孵化专项：`python tools/prepare_spider_reference.py` 生成源样本；使用 Godot 的 `--headless --path . --script tests/verify_spider.gd` 检查逻辑，去掉 `--headless` 并加 `--resolution 1280x720` 检查实际画面。两种运行分别保留完整逐帧比较，原生运行另外生成 `reports/spider_native_frames.png`。
 
@@ -85,6 +97,6 @@ python tools/web_bootstrap.py serve
 
 交付时集中导出一次。发布包在 `build/KingdomRush-KR1-Levels01-12-Web.zip`，目录在 `build/web`；使用 HTTP 服务访问，不能直接打开 HTML 文件。导出默认 release，开发者入口关闭；需要调试包时显式加 `--debug`。隔离 PCK 检查验证菜单、地图、英雄房间和全部 36 个组合的资源，不代替浏览器验收。浏览器由用户手动检查输入、声音解锁、后台标签页和持久化。
 
-当前发布包要求 `python tools/verify_level12_delivery.py` 通过，并自动纳入最终导出；覆盖三模式、结尾、资源、前十一关内容校验及必要相邻回归。交付结果见 [第十二关交付报告](LEVEL12_DELIVERY.md)。
+导出前自动校验 `verify_dove_update.py`、`verify_content_catalog.py` 与 `verify_upgrades_assets.py`；交付前可运行 `python tools/run_tests.py --all` 与 `python tools/run_tests.py --native` 完成全量回归。
 
 历史战斗快照的当前基准由 `tests/verify_content_unification.gd` 维护。

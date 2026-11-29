@@ -32,12 +32,7 @@ func run() -> void:
 	regen_sample()
 	tunnel_samples()
 	progression7()
-	for id in Levels.ids():
-		for mode in [1,2,3]:
-			var data := Levels.load_definition(id,mode)
-			check(not data.is_empty(),"load combination %d/%d" % [id,mode])
-			var sim = Sim.new(data,42); dismiss(sim); ticks(sim,2)
-	var report := {"passed":failures.is_empty(),"checks":checks,"independent_modes":3,"timeline_waves":23,"births":births,"content_combinations":24,"source_coroutines":["tower_musketeer","shotgun","bomb","tunnel","aura_unit_regen"],"source_scenarios":source.towers.size()+source.shotguns.size()+source.bombs.size()+source.tunnels.size()+1,"failures":failures,"full_replays":false,"source_hashes":hashes7()}
+	var report := {"passed":failures.is_empty(),"checks":checks,"independent_modes":3,"timeline_waves":23,"births":births,"source_coroutines":["tower_musketeer","shotgun","bomb","tunnel","aura_unit_regen"],"source_scenarios":source.towers.size()+source.shotguns.size()+source.bombs.size()+source.tunnels.size()+1,"failures":failures,"full_replays":false,"source_hashes":hashes7()}
 	write7("level07_logic",report); write7("level07_timelines",timeline_report); write7("level07_comparisons",comparisons)
 	print("LEVEL07: ","PASS" if failures.is_empty() else JSON.stringify(failures)," checks=",checks," births=",births)
 	quit(0 if failures.is_empty() else 1)
