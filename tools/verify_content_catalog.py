@@ -4,6 +4,7 @@ import json
 from campaign_content import ROOT, read_catalog, export_spec, validate_definition, combinations, level_ids
 from upgrades_contract import validate_technology_resources
 from web_bootstrap import resource_paths, validate_runtime_resources
+from battle_shared_atlases import load_merged_level_atlas
 
 
 def verify():
@@ -13,7 +14,7 @@ def verify():
     for level_id, name in targets:
         definition = json.loads((ROOT / f"data/{name}/definition.json").read_text(encoding="utf-8"))
         animations = json.loads((ROOT / f"data/{name}/animations.json").read_text(encoding="utf-8"))["animations"]
-        atlas = json.loads((ROOT / f"data/{name}/atlas.json").read_text(encoding="utf-8"))
+        atlas = load_merged_level_atlas(ROOT / f"data/{name}")
         sounds = json.loads((ROOT / f"data/{name}/sounds.json").read_text(encoding="utf-8"))
         spec = export_spec(level_id)
         try:

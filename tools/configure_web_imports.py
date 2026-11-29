@@ -20,13 +20,10 @@ def target_textures_and_fonts() -> tuple[list[Path], list[Path]]:
             textures.append(local)
         elif res.endswith((".ttf", ".otf", ".ttc")):
             fonts.append(local)
-    # Also ensure generated menu/map/hero/level atlases outside manifest edge cases are covered.
-    for folder in (ROOT / "data").iterdir():
-        if not folder.is_dir():
-            continue
-        for png in folder.glob("*.png"):
-            if png not in textures:
-                textures.append(png)
+    # Also ensure generated menu/map/hero/shared/level atlases outside manifest edge cases are covered.
+    for png in (ROOT / "data").rglob("*.png"):
+        if png not in textures:
+            textures.append(png)
     return sorted(set(textures)), sorted(set(fonts))
 
 

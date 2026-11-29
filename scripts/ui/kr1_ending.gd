@@ -21,10 +21,10 @@ var margin:=0.0
 
 func initialize(boot:Node,sound:Node) -> bool:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var parsed:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/kr1_end/definition.json"))
-	if not parsed is Dictionary or not parsed.get("comics") is Array or parsed.comics.size()!=2:return false
-	var manifest:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/kr1_end/manifest.json"))
-	if not manifest is Dictionary:return false
+	var parsed:Dictionary=Catalog.read_json("res://data/kr1_end/definition.json")
+	if parsed.is_empty() or not parsed.get("comics") is Array or parsed.comics.size()!=2:return false
+	var manifest:Dictionary=Catalog.read_json("res://data/kr1_end/manifest.json")
+	if manifest.is_empty():return false
 	for path:String in manifest.get("resources",[]):
 		if not ResourceLoader.exists(path):return false
 	definition=parsed

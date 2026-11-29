@@ -39,15 +39,16 @@ func _run() -> void:
 	var ui: RefCounted = battle.interface
 	# The three bundles share this composition and must all supply the sprite digits.
 	for id in [1, 2, 3]:
-		var atlas := Levels.read_json("res://data/level%02d/atlas.json" % id)
+		var group := "level%02d" % id
+		var art = load("res://scripts/dove_asset_catalog.gd").new("res://data/%s/catalog.json" % group)
 		var complete := true
-		for n in range(14): complete = complete and atlas.lookup.has("nextwave_coin_%04d" % (n + 1))
+		for n in range(14): complete = complete and art.has_frame(group, "nextwave_coin_%04d" % (n + 1))
 		for n in range(12):
-			if n != 10: complete = complete and atlas.lookup.has("waveReward_%04d" % n)
+			if n != 10: complete = complete and art.has_frame(group, "waveReward_%04d" % n)
 		for n in range(13):
-			if n != 10: complete = complete and atlas.lookup.has("waveRewardTimer_%04d" % n)
+			if n != 10: complete = complete and art.has_frame(group, "waveRewardTimer_%04d" % n)
 		check(complete, "reward artwork complete level %d" % id)
-		check(Levels.read_json("res://data/level%02d/sounds.json" % id).has("GUICoins"), "coin sound present level %d" % id)
+		check(Levels.read_json("res://data/%s/sounds.json" % group).has("GUICoins"), "coin sound present level %d" % id)
 	prepare(10)
 	var gold: int = sim.gold
 	check(sim.command("wave"), "legal early-wave command accepted")

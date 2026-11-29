@@ -5,20 +5,14 @@
   "frames": 1912,
   "canonical_frames": 1025,
   "animations": 174,
-  "resources": 60,
+  "resources": 54,
   "sha256": {
     "animations.json": "50b38bdb6a087b1f4a7f0105ca687da4b2ca2b789a9e73d88d81bb1b9628eee8",
-    "atlas.json": "1f8f09ddd9c72ba7261f1b14771a74c4c5743903d351a926754ba016e8aef0ad",
-    "atlas_0.png": "40d8c92dffaab1e20d91e64c9b7e71809b08c58b54ad4e9b7a4add524d9cda9a",
-    "atlas_1.png": "195ba5c23580bf42f84bd8527f16d8bce5a27236a6370f9ab84d69cd7cbd7f56",
-    "atlas_2.png": "15bd8b7f9fe43cd45dabcfd1e0a93303e5a9fb55cba54605c18b00c28008a634",
-    "atlas_3.png": "271d087b91f9ba402715806923dcc976eac5181e116590a63f48308a28cab5e8",
-    "atlas_4.png": "b1ea6865bca294bc1fbfa585360f9e94e5f322c0c721513538f07e0f1e8ec876",
-    "atlas_5.png": "fbaa47e59425a9118c2b9c491ead283c032c53e77efeded506fb5e70ce413045",
-    "atlas_6.png": "0ec974ccba7a21202dd1ebfb38ea42c2f5af7aaa54c74fd9e75d00bf362a48cc",
-    "catalog.json": "2c699d7f66216c28b65473f1abbf9cb7d0c016f24d33d54767b0249b62e584c6",
+    "atlas.json": "2539760fea4024e54ab61a97a81f507b4d33a51df6454ba365c117d28fc7fa95",
+    "atlas_0.png": "bd6bec471ab1a25dcd05a5fc8bd3124e6b6dfc36243e2a05acb190e9f64daafd",
+    "catalog.json": "7030bd182a6b7f20c281eb8d5435cf686175c7340f0ef5db7357f8be933f0e51",
     "definition.json": "3f2c28c93f2f2fdb8f2691d7dcdff5f72245c203c5a968576cb609de38205c0e",
-    "manifest.json": "7bc4345db6f665280cab90943f36317cf48669600d24fa8ee8701c3797db8452",
+    "manifest.json": "515025c6eaa94322e21cdea74f8b018f42ee21e76215fbff81f049b3f72894c3",
     "sounds.json": "430e7f3302f70b50784f56fdbe8f9f9aa2014d872058b15ae7b16173ca228006"
   }
 }

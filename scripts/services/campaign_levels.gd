@@ -4,6 +4,7 @@ const CONTENT_PATH := "res://data/campaign_content.json"
 const Controller = preload("res://scripts/battle/dove_level_controller.gd")
 const Behaviors = preload("res://scripts/battle/dove_behaviors.gd")
 const Difficulty = preload("res://scripts/battle/dove_difficulty.gd")
+const Catalog = preload("res://scripts/dove_asset_catalog.gd")
 static var last_error := ""
 static var _content: Dictionary = {}
 static var _base_cache: Dictionary = {}
@@ -35,9 +36,7 @@ static func folder(id: int) -> String:
 	return "res://data/%s/" % entry.folder if entry.has("folder") else ""
 
 static func read_json(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path): return {}
-	var parsed := JSON.new()
-	return parsed.data if parsed.parse(FileAccess.get_file_as_string(path)) == OK and parsed.data is Dictionary else {}
+	return Catalog.read_json(path)
 
 static func load_definition(id: int, mode: int = 1, difficulty: int = 2) -> Dictionary:
 	last_error = ""
@@ -60,6 +59,17 @@ static func _load_base(id: int) -> Dictionary:
 		if not ResourceLoader.exists(path): return _fail("缺少关卡资源：" + path.get_file())
 		if load(path) == null: return _fail("无法加载关卡资源：" + path.get_file())
 		_verified_resources[path] = true
+	for bucket: Variant in manifest.get("shared_groups", []):
+		var shared_base := "res://data/battle_shared/%s/" % str(bucket)
+		var shared_manifest := read_json(shared_base + "manifest.json")
+		if shared_manifest.get("schema_version", 0) != 1: return _fail("缺少共享图集清单：" + str(bucket))
+		for path: String in shared_manifest.get("data", []):
+			if read_json(path).is_empty(): return _fail("无法读取共享图集数据：" + path.get_file())
+		for path: String in shared_manifest.get("resources", []):
+			if _verified_resources.has(path): continue
+			if not ResourceLoader.exists(path): return _fail("缺少共享图集资源：" + path.get_file())
+			if load(path) == null: return _fail("无法加载共享图集资源：" + path.get_file())
+			_verified_resources[path] = true
 	var content := catalog()
 	if definition.get("source", {}).get("commit", "") != content.source.commit or manifest.get("source", {}).get("commit", "") != content.source.commit: return _fail("%s: source differs from current Dove catalog" % base)
 	var registered: Dictionary = content.levels[str(id)]

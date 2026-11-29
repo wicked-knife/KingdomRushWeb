@@ -104,7 +104,7 @@ static func _load_animations(root: String, bundles: Array) -> Dictionary:
 
 func _init(definition: Dictionary = {}, seed_value: int = 1, allow_developer: bool = false) -> void:
 	developer_enabled = allow_developer and OS.is_debug_build()
-	data = definition.duplicate(true) if not definition.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/definition.json"))
+	data = definition.duplicate(true) if not definition.is_empty() else Content.read_json("res://data/level01/definition.json")
 	base_templates = data.templates
 	base_rules = data.rules
 	templates = base_templates

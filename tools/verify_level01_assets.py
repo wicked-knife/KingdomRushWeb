@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse, hashlib, json, math
 from PIL import Image
 from campaign_content import export_spec
+from battle_shared_atlases import load_merged_level_atlas, shared_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,6 +18,11 @@ def verify(level_id=1):
     for name,digest in data["source"]["inputs"].items(): assert sha(source/name)==digest, name
     for name,digest in manifest["source_texture_hashes"].items(): assert sha(ROOT/name)==digest, name
     for resource in manifest["data"]+manifest["resources"]: assert (ROOT/resource.removeprefix("res://")).is_file(),resource
+    for bucket in manifest.get("shared_groups", []):
+        sdir=shared_dir(bucket); sman=read(sdir/"manifest.json")
+        assert sman["source"]["commit"] == data["source"]["commit"], bucket
+        for name,digest in sman["source_texture_hashes"].items(): assert sha(ROOT/name)==digest, (bucket, name)
+        for resource in sman["data"]+sman["resources"]: assert (ROOT/resource.removeprefix("res://")).is_file(), (bucket, resource)
     assert set(data["modes"]) == {"2", "3"}
     for mode in (2, 3):
         selected=data["modes"][str(mode)]
@@ -36,7 +42,7 @@ def verify(level_id=1):
         towers={str(e["tower.holder_id"]):e["template"] for e in data["modes"]["3"]["layout"]["entities_list"] if "tower.holder_id" in e}
         assert {site for site,t in towers.items() if t=="tower_archer_3"}=={"1","3","4"}
         assert {site for site,t in towers.items() if t=="tower_elf_holder"}=={"5","7"}
-    atlas=read(folder/"atlas.json"); animations=read(folder/"animations.json")["animations"]
+    atlas=load_merged_level_atlas(folder); animations=read(folder/"animations.json")["animations"]
     if level_id == 9:
         for layout in [data["layout"], *[mode["layout"] for mode in data["modes"].values()]]:
             cave = next(e for e in layout["entities_list"] if e.get("render.sprites[1].name") == "stage9_cave1")
@@ -76,6 +82,7 @@ def verify(level_id=1):
     from upgrades_contract import validate_technology_resources
     validate_technology_resources(data, animations, atlas, read(folder/"sounds.json"))
     images={}; originals={}; original_atlases={}
+    frame_dirs=atlas["frame_dirs"]
     for name,f in atlas["frames"].items():
         group=f["source_group"]
         if group not in original_atlases: original_atlases[group]=read(ROOT/f"assets/kingdom_rush/data/atlases/{group}.json")
@@ -83,11 +90,12 @@ def verify(level_id=1):
         for field in ["logical_size","original_size","trim","ref_scale"]: assert f[field]==old[field],(name,field)
         original_path=ROOT/"assets/kingdom_rush/kr1-desktop/images/fullhd"/old["sheet"]
         if original_path not in originals: originals[original_path]=Image.open(original_path).convert("RGBA")
-        if f["sheet"] not in images: images[f["sheet"]]=Image.open(folder/f["sheet"]).convert("RGBA")
+        sheet_path=frame_dirs[name]/f["sheet"]
+        if sheet_path not in images: images[sheet_path]=Image.open(sheet_path).convert("RGBA")
         x,y,w,h=f["region"]; ox,oy,ow,oh=old["region"]
         width=math.ceil(ox+ow)-math.floor(ox); height=math.ceil(oy+oh)-math.floor(oy)
         a=originals[original_path].crop((math.floor(ox),math.floor(oy),math.floor(ox)+width,math.floor(oy)+height))
-        b=images[f["sheet"]].crop((math.floor(x),math.floor(y),math.floor(x)+width,math.floor(y)+height))
+        b=images[sheet_path].crop((math.floor(x),math.floor(y),math.floor(x)+width,math.floor(y)+height))
         assert a.tobytes()==b.tobytes(),name
     for alias,canonical in atlas["lookup"].items(): assert canonical in atlas["frames"],alias
     for im in [*images.values(),*originals.values()]: im.close()

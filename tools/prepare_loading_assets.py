@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from PIL import Image, ImageEnhance, ImageFilter
+from battle_shared_atlases import load_merged_level_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_GODOT = ROOT / "data/loading"
@@ -26,14 +27,19 @@ GOBLIN_TICKS = list(range(1, 23))
 
 
 def load_atlas(path: Path) -> tuple[dict, dict[str, Image.Image]]:
-    data = json.loads(path.read_text(encoding="utf-8"))
-    tex_dir = ROOT / str(data["texture_directory"]).removeprefix("res://")
-    sheets: dict[str, Image.Image] = {}
+    if path.name == "atlas.json" and (path.parent / "manifest.json").is_file():
+        data = load_merged_level_atlas(path.parent)
+    else:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        tex_dir = ROOT / str(data["texture_directory"]).removeprefix("res://")
+        data["frame_dirs"] = {k: tex_dir for k in data.get("frames", {})}
+    sheets: dict[Path, Image.Image] = {}
 
-    def get_sheet(name: str) -> Image.Image:
-        if name not in sheets:
-            sheets[name] = Image.open(tex_dir / name).convert("RGBA")
-        return sheets[name]
+    def get_sheet(folder: Path, name: str) -> Image.Image:
+        key = folder / name
+        if key not in sheets:
+            sheets[key] = Image.open(key).convert("RGBA")
+        return sheets[key]
 
     data["_get_sheet"] = get_sheet
     return data, sheets
@@ -43,7 +49,7 @@ def extract_frame(atlas: dict, frame_name: str) -> tuple[Image.Image, dict]:
     canonical = atlas.get("lookup", {}).get(frame_name, frame_name)
     meta = atlas["frames"][canonical]
     x, y, w, h = [int(round(v)) for v in meta["region"]]
-    sheet: Image.Image = atlas["_get_sheet"](meta["sheet"])
+    sheet: Image.Image = atlas["_get_sheet"](atlas["frame_dirs"][canonical], meta["sheet"])
     crop = sheet.crop((x, y, x + w, y + h))
     return crop, meta
 

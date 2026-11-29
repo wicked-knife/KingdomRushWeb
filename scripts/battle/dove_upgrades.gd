@@ -1,6 +1,7 @@
 extends RefCounted
 ## Explicit default-tree adapters. Values and target classifications come from Dove.
 const PATH := "res://data/upgrades/definition.json"
+const Catalog = preload("res://scripts/dove_asset_catalog.gd")
 const IDS := ["archer_salvage", "archer_eagle_eye", "archer_piercing", "archer_far_shots", "archer_precision", "archer_el_bloodletting_shoot", "barrack_survival", "barrack_better_armor", "barrack_improved_deployment", "barrack_survival_2", "barrack_barbed_armor", "barrack_el_enchanted_armor", "mage_spell_reach", "mage_arcane_shatter", "mage_hermetic_study", "mage_empowered_magic", "mage_slow_curse", "mage_brilliance", "engineer_concentrated_fire", "engineer_range_finder", "engineer_field_logistics", "engineer_industrialization", "engineer_efficiency", "engineer_gnomish_tinkering", "rain_blazing_skies", "rain_scorched_earth", "rain_bigger_and_meaner", "rain_blazing_earth", "rain_cataclysm", "rain_armaggedon", "reinforcement_level_1", "reinforcement_level_2", "reinforcement_level_3", "reinforcement_level_4", "reinforcement_level_5", "reinforcement_level_6"]
 static var _definition := {}
 var effective := {}
@@ -12,7 +13,7 @@ var auras: Array = []
 var reflected: Array = []
 
 static func definition() -> Dictionary:
-	if _definition.is_empty(): _definition = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if _definition.is_empty(): _definition = Catalog.read_json(PATH)
 	return _definition
 
 static func levels(value: Dictionary) -> Dictionary:

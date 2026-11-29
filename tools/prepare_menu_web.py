@@ -71,6 +71,149 @@ def collect_project_chars() -> set[str]:
     return {ch for ch in chars if ord(ch) >= 32}
 
 
+def _collect_strings(target: set[str], value: object) -> None:
+    if isinstance(value, str):
+        target.update(ch for ch in value if ord(ch) >= 32)
+    elif isinstance(value, list):
+        for item in value:
+            _collect_strings(target, item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _collect_strings(target, item)
+
+
+def _font_role_sets() -> tuple[set[str], set[str]]:
+    cfg = json.loads((ASSETS / "data/fonts.json").read_text(encoding="utf-8"))
+    role_to_face: dict[str, str] = {}
+    for group in ("global", "default", "zh-Hans"):
+        for entry in cfg.get(group, []):
+            role_to_face[entry[0]] = entry[1]
+    jimo_roles = {role for role, face in role_to_face.items() if face == "JIMOJW"}
+    bold_roles = {role for role, face in role_to_face.items() if face == "msyhbd"}
+    return jimo_roles, bold_roles
+
+
+def collect_role_chars() -> tuple[set[str], set[str]]:
+    """Collect targeted character sets for JIMOJW (titles/buttons) and msyhbd (bold/tooltips/taunts)."""
+    jimo_roles, bold_roles = _font_role_sets()
+    script_chars = set(EXTRA_SAFE_CHARS)
+    for pattern in ("scripts/**/*.gd", "scenes/**/*.tscn"):
+        for path in ROOT.glob(pattern):
+            if path.is_file():
+                try:
+                    script_chars.update(path.read_text(encoding="utf-8"))
+                except UnicodeDecodeError:
+                    pass
+    base = {ch for ch in script_chars if ord(ch) >= 32}
+    jimo = set(base)
+    bold = set(base)
+
+    full_locale = json.loads((ASSETS / "data/locale_zh-Hans.json").read_text(encoding="utf-8"))
+    for key in MENU_LOCALE_KEYS:
+        _collect_strings(jimo, full_locale.get(key, ""))
+        _collect_strings(bold, full_locale.get(key, ""))
+
+    heroes_path = ROOT / "data/heroes/definition.json"
+    if heroes_path.is_file():
+        heroes_def = json.loads(heroes_path.read_text(encoding="utf-8"))
+        _collect_strings(jimo, heroes_def.get("strings", {}))
+        _collect_strings(bold, heroes_def.get("strings", {}))
+        for hero in heroes_def.get("heroes", []):
+            _collect_strings(jimo, hero.get("title", ""))
+            _collect_strings(bold, hero.get("title", ""))
+            for detail in hero.get("details", []):
+                if isinstance(detail, dict):
+                    _collect_strings(jimo, detail.get("title", ""))
+            _collect_strings(bold, hero.get("available", {}))
+
+    map_path = ROOT / "data/map_kr1/definition.json"
+    if map_path.is_file():
+        map_def = json.loads(map_path.read_text(encoding="utf-8"))
+        _collect_strings(jimo, map_def.get("strings", {}))
+        _collect_strings(bold, map_def.get("strings", {}))
+        for level in map_def.get("levels", []):
+            _collect_strings(jimo, level.get("title", ""))
+            _collect_strings(bold, level.get("title", ""))
+            history = level.get("history", "")
+            if isinstance(history, str) and history:
+                jimo.add(history[0])
+            elif isinstance(history, dict):
+                for text in history.values():
+                    if isinstance(text, str) and text:
+                        jimo.add(text[0])
+
+    for path in (ROOT / "data/upgrades/definition.json", ROOT / "data/difficulty/definition.json"):
+        if not path.is_file():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        _collect_strings(jimo, data.get("title", ""))
+        _collect_strings(jimo, data.get("strings", {}))
+        _collect_strings(jimo, data.get("labels", []))
+        _collect_strings(bold, data.get("title", ""))
+        _collect_strings(bold, data.get("strings", {}))
+        _collect_strings(bold, data.get("labels", []))
+        for tech in data.get("techs", {}).values() if isinstance(data.get("techs"), dict) else []:
+            if isinstance(tech, dict):
+                _collect_strings(jimo, tech.get("title", ""))
+                _collect_strings(bold, tech.get("title", ""))
+
+    for level_path in sorted((ROOT / "data").glob("level*/definition.json")):
+        level_def = json.loads(level_path.read_text(encoding="utf-8"))
+        ui = level_def.get("ui", {})
+        strings = ui.get("strings", {})
+        for slide_list in ui.get("slides", {}).values():
+            if not isinstance(slide_list, list):
+                continue
+            for item in slide_list:
+                if not isinstance(item, dict):
+                    continue
+                role = item.get("font_name", "body")
+                resolved = strings.get(item.get("text", ""), item.get("text", ""))
+                if role in jimo_roles:
+                    _collect_strings(jimo, resolved)
+                if role in bold_roles:
+                    _collect_strings(bold, resolved)
+        for notif in ui.get("notifications", {}).values():
+            if isinstance(notif, dict) and isinstance(notif.get("prefix"), str):
+                _collect_strings(jimo, strings.get(notif["prefix"] + "_NAME", ""))
+        for menu_items in ui.get("tower_menus", {}).values():
+            if isinstance(menu_items, list):
+                for item in menu_items:
+                    if isinstance(item, dict) and isinstance(item.get("tt_title"), str):
+                        _collect_strings(bold, strings.get(item["tt_title"], item["tt_title"]))
+        for item in ui.get("upgrade_menus", {}).values():
+            if isinstance(item, dict) and isinstance(item.get("tt_title"), str):
+                _collect_strings(bold, strings.get(item["tt_title"], item["tt_title"]))
+        for item in ui.get("power_previews", {}).values():
+            if isinstance(item, dict):
+                for field in ("title", "tt_title"):
+                    val = item.get(field)
+                    if isinstance(val, str):
+                        _collect_strings(bold, strings.get(val, val))
+        for key, value in strings.items():
+            if not isinstance(value, str):
+                continue
+            upper = key.upper()
+            if (
+                upper.endswith(("_NAME", "_TITLE", "_CAPTION", "_HEADER"))
+                or any(tok in upper for tok in ("NOTIFICATION", "BUTTON", "VICTORY", "DEFEAT", "WAVE", "READY"))
+                or len(value) <= 24
+            ):
+                _collect_strings(jimo, value)
+                _collect_strings(bold, value)
+            if "TAUNT" in upper:
+                _collect_strings(bold, value)
+
+    return {ch for ch in jimo if ord(ch) >= 32}, {ch for ch in bold if ord(ch) >= 32}
+
+
+def _source_cmap(src: Path, font_number: int = -1) -> set[int]:
+    tt = TTFont(src, fontNumber=font_number) if font_number >= 0 else TTFont(src)
+    cps = set(tt.getBestCmap().keys())
+    tt.close()
+    return cps
+
+
 def subset_font(src: Path, dst: Path, text: str, font_number: int = -1) -> set[int]:
     dst.parent.mkdir(parents=True, exist_ok=True)
     tt = TTFont(src, fontNumber=font_number) if font_number >= 0 else TTFont(src)
@@ -98,12 +241,29 @@ def subset_font(src: Path, dst: Path, text: str, font_number: int = -1) -> set[i
     return covered
 
 
-def build_fonts(chars: set[str]) -> list[str]:
+def build_fonts(chars: set[str], jimo_chars: set[str], bold_chars: set[str]) -> tuple[list[str], dict[str, int]]:
     FONTS_OUT.mkdir(parents=True, exist_ok=True)
-    text = "".join(sorted(chars))
-    msyh_cps = subset_font(SOURCE_FONTS / "msyh.ttc", FONTS_OUT / "msyh.ttf", text, font_number=0)
-    subset_font(SOURCE_FONTS / "msyhbd.ttc", FONTS_OUT / "msyhbd.ttf", text, font_number=0)
-    subset_font(SOURCE_FONTS / "JIMOJW.ttf", FONTS_OUT / "JIMOJW.ttf", text)
+    full_text = "".join(sorted(chars))
+    bold_text = "".join(sorted(bold_chars))
+    jimo_text = "".join(sorted(jimo_chars))
+
+    msyh_src_cps = _source_cmap(SOURCE_FONTS / "msyh.ttc", font_number=0)
+    bold_src_cps = _source_cmap(SOURCE_FONTS / "msyhbd.ttc", font_number=0)
+    jimo_src_cps = _source_cmap(SOURCE_FONTS / "JIMOJW.ttf")
+
+    msyh_cps = subset_font(SOURCE_FONTS / "msyh.ttc", FONTS_OUT / "msyh.ttf", full_text, font_number=0)
+    bold_cps = subset_font(SOURCE_FONTS / "msyhbd.ttc", FONTS_OUT / "msyhbd.ttf", bold_text, font_number=0)
+    jimo_cps = subset_font(SOURCE_FONTS / "JIMOJW.ttf", FONTS_OUT / "JIMOJW.ttf", jimo_text)
+
+    # Audit: every requested glyph present in the source face must be retained in its web subset.
+    missing_msyh = {ord(ch) for ch in chars if ord(ch) in msyh_src_cps} - msyh_cps
+    missing_bold = {ord(ch) for ch in bold_chars if ord(ch) in bold_src_cps} - bold_cps
+    missing_jimo = {ord(ch) for ch in jimo_chars if ord(ch) in jimo_src_cps} - jimo_cps
+    if missing_msyh or missing_bold or missing_jimo:
+        raise ValueError(
+            f"Font subset coverage failure: msyh={len(missing_msyh)}, msyhbd={len(missing_bold)}, JIMOJW={len(missing_jimo)}"
+        )
+
     # NotoSansCJKkr-Regular is only used as fallback for glyphs missing from msyh.
     fallback_chars = {ch for ch in chars if ord(ch) not in msyh_cps}
     fallback_chars.update({" ", "?", "□"})
@@ -119,7 +279,7 @@ def build_fonts(chars: set[str]) -> list[str]:
         raw = src.read_bytes()
         if not dst.is_file() or dst.read_bytes() != raw:
             dst.write_bytes(raw)
-    return [
+    paths = [
         "res://data/fonts_web/msyh.ttf",
         "res://data/fonts_web/msyhbd.ttf",
         "res://data/fonts_web/JIMOJW.ttf",
@@ -127,6 +287,8 @@ def build_fonts(chars: set[str]) -> list[str]:
         "res://data/fonts_web/TOONISH.ttf",
         "res://data/fonts_web/NotoSansCJKkr-Regular.otf",
     ]
+    counts = {"msyh": len(chars), "msyhbd": len(bold_chars), "JIMOJW": len(jimo_chars)}
+    return paths, counts
 
 
 def align_up(value: int, step: int = 16) -> int:
@@ -292,7 +454,8 @@ def build_menu_assets() -> dict:
 
 def main() -> None:
     chars = collect_project_chars()
-    fonts = build_fonts(chars)
+    jimo_chars, bold_chars = collect_role_chars()
+    fonts, counts = build_fonts(chars, jimo_chars, bold_chars)
     menu_assets = build_menu_assets()
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     manifest["background"] = menu_assets["background"]
@@ -306,9 +469,15 @@ def main() -> None:
     manifest["font_source"] = {
         **manifest.get("font_source", {}),
         "subset_chars": len(chars),
+        "subset_chars_by_font": counts,
         "web_resources": {path: sha256(ROOT / path.removeprefix("res://")) for path in fonts},
     }
-    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    raw_manifest = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+    # Preserve CRLF if the existing menu_manifest.json uses CRLF.
+    if MANIFEST_PATH.is_file() and b"\r\n" in MANIFEST_PATH.read_bytes():
+        MANIFEST_PATH.write_bytes(raw_manifest.replace("\n", "\r\n").encode("utf-8"))
+    else:
+        MANIFEST_PATH.write_text(raw_manifest, encoding="utf-8")
 
     font_kb = sum((ROOT / p.removeprefix("res://")).stat().st_size for p in fonts) / 1024
     tex_kb = (
@@ -319,6 +488,7 @@ def main() -> None:
         json.dumps(
             {
                 "subset_chars": len(chars),
+                "subset_chars_by_font": counts,
                 "fonts_total_kb": round(font_kb, 1),
                 "menu_png_total_kb": round(tex_kb, 1),
                 "menu_atlas_pages": menu_assets["pages"],

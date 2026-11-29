@@ -1,13 +1,14 @@
 extends RefCounted
 ## Explicit Dove all/difficulty.lua template patcher. Values come from data/difficulty/definition.json.
 const PATH := "res://data/difficulty/definition.json"
+const Catalog = preload("res://scripts/dove_asset_catalog.gd")
 const DEFAULT_LABELS := ["休闲", "普通", "老兵", "不可能"]
 static var _definition := {}
 
 static func definition() -> Dictionary:
 	if _definition.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-		if parsed is Dictionary: _definition = parsed
+		var parsed: Dictionary = Catalog.read_json(PATH)
+		if not parsed.is_empty(): _definition = parsed
 	return _definition
 
 static func label_for(level: int) -> String:

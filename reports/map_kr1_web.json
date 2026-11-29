@@ -1,8 +1,8 @@
 {
   "package_created": true,
-  "packager_sha256": "6133d1a6c5bb3b1600c49275c71627e4e0024f29144ec73f3d4a048ff589db1a",
-  "source_commit": "4072b18bf4e418eec8b813a960c83003744cb710",
-  "content_catalog_sha256": "124b63f07c14a7fd298310da6661fbe67f1e82dfed936423d6a3ba17ab2fe400",
+  "packager_sha256": "df055a55526c37e7935705b91aa000e64915dc2c802552518decfee596fe4cb8",
+  "source_commit": "71967ce710812a066694e7abe12537518f9ec862",
+  "content_catalog_sha256": "3bb98a4fd5c6602d1075642c4d7eb12babed018dc005da47da42a87c9d113514",
   "browser_tested": false,
   "build_type": "release",
   "developer_menu": false,
@@ -30,7 +30,27 @@
     {
       "level": 1,
       "mode": 1,
+      "difficulty": 1
+    },
+    {
+      "level": 1,
+      "mode": 1,
       "difficulty": 2
+    },
+    {
+      "level": 1,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 1,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 1,
+      "mode": 2,
+      "difficulty": 1
     },
     {
       "level": 1,
@@ -39,8 +59,38 @@
     },
     {
       "level": 1,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 1,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 1,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 1,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 1,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 1,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 2,
+      "mode": 1,
+      "difficulty": 1
     },
     {
       "level": 2,
@@ -49,8 +99,38 @@
     },
     {
       "level": 2,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 2,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 2,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 2,
       "mode": 2,
       "difficulty": 2
+    },
+    {
+      "level": 2,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 2,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 2,
+      "mode": 3,
+      "difficulty": 1
     },
     {
       "level": 2,
@@ -58,9 +138,39 @@
       "difficulty": 2
     },
     {
+      "level": 2,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 2,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 3,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
       "level": 3,
       "mode": 1,
       "difficulty": 2
+    },
+    {
+      "level": 3,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 3,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 3,
+      "mode": 2,
+      "difficulty": 1
     },
     {
       "level": 3,
@@ -69,8 +179,38 @@
     },
     {
       "level": 3,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 3,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 3,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 3,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 3,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 3,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 4,
+      "mode": 1,
+      "difficulty": 1
     },
     {
       "level": 4,
@@ -79,8 +219,38 @@
     },
     {
       "level": 4,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 4,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 4,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 4,
       "mode": 2,
       "difficulty": 2
+    },
+    {
+      "level": 4,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 4,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 4,
+      "mode": 3,
+      "difficulty": 1
     },
     {
       "level": 4,
@@ -88,9 +258,39 @@
       "difficulty": 2
     },
     {
+      "level": 4,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 4,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 5,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
       "level": 5,
       "mode": 1,
       "difficulty": 2
+    },
+    {
+      "level": 5,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 5,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 5,
+      "mode": 2,
+      "difficulty": 1
     },
     {
       "level": 5,
@@ -99,8 +299,38 @@
     },
     {
       "level": 5,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 5,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 5,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 5,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 5,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 5,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 6,
+      "mode": 1,
+      "difficulty": 1
     },
     {
       "level": 6,
@@ -109,8 +339,38 @@
     },
     {
       "level": 6,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 6,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 6,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 6,
       "mode": 2,
       "difficulty": 2
+    },
+    {
+      "level": 6,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 6,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 6,
+      "mode": 3,
+      "difficulty": 1
     },
     {
       "level": 6,
@@ -118,9 +378,39 @@
       "difficulty": 2
     },
     {
+      "level": 6,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 6,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 7,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
       "level": 7,
       "mode": 1,
       "difficulty": 2
+    },
+    {
+      "level": 7,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 7,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 7,
+      "mode": 2,
+      "difficulty": 1
     },
     {
       "level": 7,
@@ -129,8 +419,38 @@
     },
     {
       "level": 7,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 7,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 7,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 7,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 7,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 7,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 8,
+      "mode": 1,
+      "difficulty": 1
     },
     {
       "level": 8,
@@ -139,8 +459,38 @@
     },
     {
       "level": 8,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 8,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 8,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 8,
       "mode": 2,
       "difficulty": 2
+    },
+    {
+      "level": 8,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 8,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 8,
+      "mode": 3,
+      "difficulty": 1
     },
     {
       "level": 8,
@@ -148,9 +498,39 @@
       "difficulty": 2
     },
     {
+      "level": 8,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 8,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 9,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
       "level": 9,
       "mode": 1,
       "difficulty": 2
+    },
+    {
+      "level": 9,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 9,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 9,
+      "mode": 2,
+      "difficulty": 1
     },
     {
       "level": 9,
@@ -159,8 +539,38 @@
     },
     {
       "level": 9,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 9,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 9,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 9,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 9,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 9,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 10,
+      "mode": 1,
+      "difficulty": 1
     },
     {
       "level": 10,
@@ -169,8 +579,38 @@
     },
     {
       "level": 10,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 10,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 10,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 10,
       "mode": 2,
       "difficulty": 2
+    },
+    {
+      "level": 10,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 10,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 10,
+      "mode": 3,
+      "difficulty": 1
     },
     {
       "level": 10,
@@ -178,9 +618,39 @@
       "difficulty": 2
     },
     {
+      "level": 10,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 10,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 11,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
       "level": 11,
       "mode": 1,
       "difficulty": 2
+    },
+    {
+      "level": 11,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 11,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 11,
+      "mode": 2,
+      "difficulty": 1
     },
     {
       "level": 11,
@@ -189,8 +659,38 @@
     },
     {
       "level": 11,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 11,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 11,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 11,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 11,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 11,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 12,
+      "mode": 1,
+      "difficulty": 1
     },
     {
       "level": 12,
@@ -199,46 +699,61 @@
     },
     {
       "level": 12,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 12,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 12,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 12,
       "mode": 2,
       "difficulty": 2
     },
     {
       "level": 12,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 12,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 12,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 12,
       "mode": 3,
       "difficulty": 2
+    },
+    {
+      "level": 12,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 12,
+      "mode": 3,
+      "difficulty": 4
     }
   ],
-  "challenge_validation_passed": true,
+  "challenge_validation_passed": false,
   "challenge_acceptance_basis": "dove_configuration_and_functionality",
   "challenge_victory_replays_required": false,
   "challenge_replays_run": false,
   "challenge_replay_files": [],
-  "challenge_pending_replays": [
-    "1/2",
-    "1/3",
-    "2/2",
-    "2/3",
-    "3/2",
-    "3/3",
-    "4/2",
-    "4/3",
-    "5/2",
-    "5/3",
-    "6/2",
-    "6/3",
-    "7/2",
-    "7/3",
-    "8/2",
-    "8/3",
-    "9/2",
-    "9/3",
-    "10/2",
-    "10/3",
-    "11/2",
-    "11/3",
-    "12/2",
-    "12/3"
-  ],
+  "challenge_pending_replays": [],
   "challenge_replays_verified": [],
   "pck_isolated_check": true,
   "pack_report": {
@@ -246,259 +761,68 @@
     "passed": true,
     "verification": {
       "passed": true,
-      "resource_paths": 1197,
-      "unique_payloads": 1046
+      "resource_paths": 925,
+      "unique_payloads": 924,
+      "json_compressed_files": 40,
+      "json_bytes_saved": 8382625
     },
-    "original_bytes": 232673204,
-    "total_bytes": 93414148,
-    "saved_bytes": 139259056,
-    "boot_bytes": 10195388,
-    "deferred_pack_count": 41,
+    "original_bytes": 81110292,
+    "total_bytes": 72734992,
+    "saved_bytes": 8375300,
+    "boot_bytes": 8383176,
+    "deferred_pack_count": 26,
     "deferred_limit_bytes": 25165824,
     "first_download_bytes": {
-      "map": 13039204,
-      "heroes": 6782612,
-      "kr1_end": 1022620,
-      "level01": 8550448,
-      "level02": 8901180,
-      "level03": 10089096,
-      "level04": 18081112,
-      "level05": 19754684,
-      "level06": 22720584,
-      "level07": 21556072,
-      "level08": 24510172,
-      "level09": 30108240,
-      "level10": 24595892,
-      "level11": 25875832,
-      "level12": 29457876,
-      "hero:hero_malik": 1393028
+      "map": 11682184,
+      "heroes": 7012172,
+      "kr1_end": 1020252,
+      "level01": 8093120,
+      "level02": 9533432,
+      "level03": 9471128,
+      "level04": 20873780,
+      "level05": 21205256,
+      "level06": 22448128,
+      "level07": 22863744,
+      "level08": 23292540,
+      "level09": 28266932,
+      "level10": 24209764,
+      "level11": 24148500,
+      "level12": 27381624,
+      "hero:hero_malik": 1629112,
+      "hero:hero_alleria": 1621280
     },
     "sequential_campaign_incremental_bytes": {
-      "level01": 8479040,
-      "level02": 1560840,
-      "level03": 2375616,
-      "level04": 9349116,
-      "level05": 3749812,
-      "level06": 6276332,
-      "level07": 2858048,
-      "level08": 4613488,
-      "level09": 8013724,
-      "level10": 4528480,
-      "level11": 4002348,
-      "level12": 5266932
+      "level01": 7993052,
+      "level02": 2041412,
+      "level03": 545312,
+      "level04": 11947964,
+      "level05": 952308,
+      "level06": 2195180,
+      "level07": 2610796,
+      "level08": 1149564,
+      "level09": 5396696,
+      "level10": 3956816,
+      "level11": 489024,
+      "level12": 2994888
     },
     "browser_tested": false
   },
-  "battle_ui_acceptance": {
-    "native": {
-      "passed": true,
-      "checks": 100,
-      "layout_only": false
-    }
-  },
-  "default_technology_acceptance": {
-    "source_patches": {
-      "passed": true,
-      "checks": 86,
-      "source_patch_scenarios": 16
-    }
-  },
-  "feedback_acceptance": {
-    "passed": null,
-    "reports": null,
-    "historical_baseline_preserved": null,
-    "content_combinations": null,
-    "guard_scope": null
-  },
+  "battle_ui_acceptance": {},
+  "default_technology_acceptance": {},
+  "feedback_acceptance": {},
   "feedback_report_sha256": {},
-  "seventh_acceptance": {
-    "passed": null,
-    "playable_combinations": null,
-    "reports": null,
-    "failure_probes": null,
-    "additive_audit": null
-  },
-  "eighth_acceptance": {
-    "passed": null,
-    "playable_combinations": null,
-    "reports": null,
-    "failure_probes": null
-  },
-  "tenth_acceptance": {
-    "passed": null,
-    "playable_combinations": null,
-    "reports": null,
-    "failure_probes": null,
-    "historical_scope": null
-  },
-  "eleventh_acceptance": {
-    "passed": null,
-    "playable_combinations": null,
-    "reports": null,
-    "failure_probes": null,
-    "compatibility": null,
-    "historical_scope": null
-  },
-  "twelfth_acceptance": {
-    "passed": true,
-    "playable_combinations": 36,
-    "reports": {
-      "level12_logic": {
-        "passed": true,
-        "checks": 1195,
-        "independent_modes": 3,
-        "timeline_waves": 22,
-        "births": 1110,
-        "source_scenarios": 12
-      },
-      "level12_flow": {
-        "passed": true,
-        "checks": 35
-      },
-      "level12_native_1280x720": {
-        "passed": true,
-        "checks": 100,
-        "layout_only": false
-      },
-      "level12_native_1024x768": {
-        "passed": true,
-        "checks": 19,
-        "layout_only": true
-      },
-      "level12_assets": {
-        "passed": true,
-        "frames": 7411,
-        "animations": 543
-      },
-      "kr1_end_assets": {
-        "passed": true,
-        "frames": 19
-      },
-      "level11_shared_logic": {
-        "passed": true,
-        "checks": 86,
-        "scope": "representative stage-ten graveyard, demons, skeletons and Tesla source regressions"
-      },
-      "level09_logic": {
-        "passed": true,
-        "checks": 246,
-        "independent_modes": 3,
-        "timeline_waves": 26,
-        "births": 995
-      },
-      "level11_upgrades": {
-        "passed": true,
-        "checks": 86,
-        "source_patch_scenarios": 16
-      },
-      "level11_ranged_shared": {
-        "passed": true,
-        "checks": 18,
-        "scope": "six source axe-thrower ranged timing and interruption regressions"
-      },
-      "hero_combat_logic": {
-        "passed": true,
-        "checks": 161
-      }
-    },
-    "failure_probes": [
-      {
-        "missing": "eb_veznan",
-        "rejected": true,
-        "reason": "level12: behavior -> missing template eb_veznan"
-      },
-      {
-        "missing": "veznan_soul",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> missing runtime dependency veznan_soul"
-      },
-      {
-        "missing": "veznan_souls_aura",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> missing runtime dependency veznan_souls_aura"
-      },
-      {
-        "missing": "veznan_portal",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> missing runtime dependency veznan_portal"
-      },
-      {
-        "missing": "mod_veznan_tower",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> missing runtime dependency mod_veznan_tower"
-      },
-      {
-        "missing": "decal_eb_veznan_white_circle",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> missing runtime dependency decal_eb_veznan_white_circle"
-      },
-      {
-        "missing": "decal_s12_shoutbox",
-        "rejected": true,
-        "reason": "level12: missing template dependency: eb_veznan -> decal_s12_shoutbox"
-      },
-      {
-        "missing": "boss behavior",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> unsupported.missing: Unsupported Dove behavior: unsupported.missing"
-      },
-      {
-        "missing": "boss lethal callback",
-        "rejected": true,
-        "reason": "level12: eb_veznan -> missing required runtime field ['health', 'on_damage']"
-      },
-      {
-        "missing": "boss runtime module",
-        "rejected": true,
-        "reason": "Runtime dependency missing from export manifest: res://scripts/battle/dove_behaviors.gd -> res://scripts/battle/dove_veznan.gd"
-      },
-      {
-        "missing": "comic frames",
-        "rejected": true,
-        "reason": "endComic_box1"
-      },
-      {
-        "missing": "comic drawing order",
-        "rejected": true,
-        "reason": ""
-      },
-      {
-        "missing": "epilogue audio",
-        "rejected": true,
-        "reason": ""
-      }
-    ],
-    "compatibility": {
-      "base_commit": "00d09eaba3ba7eade8c1864cc87780af3c27d40a",
-      "exact_files": 257
-    },
-    "credits_data": false
-  },
-  "ninth_acceptance": {
-    "passed": null,
-    "playable_combinations": null,
-    "reports": null,
-    "failure_probes": null
-  },
-  "validation_report_sha256": {
-    "reports/level12_logic.json": "592eff09d04f5e1984b510aaec84e7880fcc767f2245f49bc4e876c9af3255df",
-    "reports/level12_flow.json": "897ed92f327b5438d1c14383f0bb122bbfe80acb6dfc89b67b7d7c3af6c4fb3f",
-    "reports/level12_native_1280x720.json": "a1b1904c833544977c6574ab95f65de06386ce8aa0c550ecf2242834684fb29b",
-    "reports/level12_native_1024x768.json": "a31505403cda48cd4b8d9dcf458a0ac290547f0f113f95ab3ee246c1ff8196c8",
-    "reports/level12_assets.json": "990818db7a630f92262e2b313090acf8e2a13fc61ca89299339976e8b2375bac",
-    "reports/kr1_end_assets.json": "c2de0571449a00750cd514606dbf4f0291ce1b2936e2da12776b3cb5868d02d0",
-    "reports/level11_shared_logic.json": "ec5c193d061a7da87a60e71d3429ceca3696273a01736870a1d9d7090adce55e",
-    "reports/level09_logic.json": "0b38ad4bfb4a04cb8946a601bbcafc048ca1fd3a6ab36362eec1532830475340",
-    "reports/level11_upgrades.json": "539d760e463da537f083889ef7485e205317f40b16355dcb27fe6efa37d5a7a3",
-    "reports/level11_ranged_shared.json": "ee2da59973a60923edbb95ebe7f8933cecbaabf3b78dc4c2e2bae4b5f02a4ff4",
-    "reports/hero_combat_logic.json": "128940d9dd95f387a7632d0d343804f0e3e7e2f288ac3279496cec7b1819fce5",
-    "reports/level12_delivery.json": "6fdda9e43db56b27e9fe24e3367ff67939c5692a9f40b5f7f54127ccd8d21a1b"
-  },
+  "seventh_acceptance": {},
+  "eighth_acceptance": {},
+  "tenth_acceptance": {},
+  "eleventh_acceptance": {},
+  "twelfth_acceptance": {},
+  "ninth_acceptance": {},
+  "validation_report_sha256": {},
   "technology_scheme": "1",
-  "pck_files": 1198,
+  "pck_files": 926,
   "bundle": "build\\KingdomRush-KR1-Levels01-12-Web.zip",
-  "bytes": 83002801,
-  "sha256": "632cb092dd3ec3f5e4635b3493bb65414ae85f35c012b3bf03cbe1134bd4c708",
+  "bytes": 81447554,
+  "sha256": "2f2f905ffc607b09a917953f6cfa8dddd928c5f110f4dfe586a19b949b31aa9b",
   "web_files": {
     "index.apple-touch-icon.png": {
       "bytes": 11939,
@@ -513,8 +837,8 @@
       "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
     },
     "index.html": {
-      "bytes": 3612,
-      "sha256": "29db7fb2bded3ab63e46cd79434a9a14eb93896870b95abb6eae8449e7782707"
+      "bytes": 18855,
+      "sha256": "2443c73be763f17ec80a03e4be8a2030d36c6feab60e08735842bcb833ff5701"
     },
     "index.icon.png": {
       "bytes": 5765,
@@ -525,8 +849,8 @@
       "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
     },
     "index.pck": {
-      "bytes": 10195388,
-      "sha256": "b17a49c01a44bd80f6a1fd102a8885f8a992beb0e33900d635111a444a3c667b"
+      "bytes": 8383176,
+      "sha256": "9f5becf6bd7221dceda2ea66fa4edae77fa5750e4dadd807661220f14817cd35"
     },
     "index.png": {
       "bytes": 21443,
@@ -536,193 +860,145 @@
       "bytes": 39514754,
       "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
     },
+    "loading_bg.jpg": {
+      "bytes": 17536,
+      "sha256": "b3823d948d4878322568fd3e2dd3b5f48fe9900f1f966177856b200b099358c5"
+    },
+    "loading_logo.png": {
+      "bytes": 33206,
+      "sha256": "03a0372acd828dc7dcafd2c37a956618086a276585595b3a1e0ba26d0a888fdb"
+    },
+    "loading_march.png": {
+      "bytes": 19563,
+      "sha256": "b993845785724be5971af0e85be119e96819c68dd8bd064745c6f1d7201cd09d"
+    },
     "export_receipt.json": {
-      "bytes": 92853,
-      "sha256": "72cda6dc1a5ea75e64d0d8c74ead7c5a47035adfe9c8778e911d9d3a67dfca09"
+      "bytes": 13285,
+      "sha256": "e83c897433654de75dc0cc1ffefc2d173d8879753fab300742f1893ffb7d0c8a"
     },
     "README.txt": {
-      "bytes": 7909,
-      "sha256": "ab4f5e87e00eaa2fb3733cbcd8eb6a0cf16729d209c71cbe7a08e7b4f06d90da"
+      "bytes": 7822,
+      "sha256": "3a83b55f5b0a5afb0f96efa814703e513660b8a551f9a9b18755dab59b3eb46e"
     },
     "start_server.cmd": {
       "bytes": 180,
       "sha256": "8f021ad5511504a288354fec02c4bf8514f054a2457cc229710e1d6069558b32"
     },
     "web_packs.json": {
-      "bytes": 21028,
-      "sha256": "e7a8c5a88727e16b8064bb7fa00f3be70157a451e84e7c56f9136f05729408b1"
+      "bytes": 13674,
+      "sha256": "64b7fdc2f7e861c186f69b3fcfe14875c1c49ee2af8bdf1d504d6d48fc6202ab"
     },
     "pack_report.json": {
-      "bytes": 872,
-      "sha256": "5d5a9876107e2ebebfda5a2d3bafc4f897b7878f0b5baae4cf38327564f353c2"
+      "bytes": 945,
+      "sha256": "ed71564fd6ed8cf4e3487c3daf09d290293efa5d746b0ee42da395b5c6cf8f27"
     },
-    "packs/0559dbc7be658456b1064fcac7bf018aa41fdf956800cc2b02ec118bd617177b.pck": {
-      "bytes": 71408,
-      "sha256": "0559dbc7be658456b1064fcac7bf018aa41fdf956800cc2b02ec118bd617177b"
+    "packs/0b2102f57daf5e825e17605ab5f3b9bd81956c7f6d8c17be5b6c05abf1f0c7bd.pck": {
+      "bytes": 1299388,
+      "sha256": "0b2102f57daf5e825e17605ab5f3b9bd81956c7f6d8c17be5b6c05abf1f0c7bd"
     },
-    "packs/05d9564193a040f8940eab4c5bbf6b7c39b533156beec4de5b93ef20eca3424b.pck": {
-      "bytes": 2590216,
-      "sha256": "05d9564193a040f8940eab4c5bbf6b7c39b533156beec4de5b93ef20eca3424b"
+    "packs/15b39eb254df7e3cc0f5fe240ac897aa28310ebf37e9d4eab44e8717176824ed.pck": {
+      "bytes": 1020252,
+      "sha256": "15b39eb254df7e3cc0f5fe240ac897aa28310ebf37e9d4eab44e8717176824ed"
     },
-    "packs/0f5c35d572ba2c78fd0830e1922c267d633d7e2e7d377f002395d8a9cd03e35c.pck": {
-      "bytes": 12939020,
-      "sha256": "0f5c35d572ba2c78fd0830e1922c267d633d7e2e7d377f002395d8a9cd03e35c"
+    "packs/1b6cfd7e80bdbaebf2898dacf6bf5b6f11ca2fb7b9386f86f75b33b6a03b4ba2.pck": {
+      "bytes": 3406528,
+      "sha256": "1b6cfd7e80bdbaebf2898dacf6bf5b6f11ca2fb7b9386f86f75b33b6a03b4ba2"
     },
-    "packs/138347b122f95b64ccd529afa510cfd5b0a52ff89639b9947cdff0647b5a6dc3.pck": {
-      "bytes": 795628,
-      "sha256": "138347b122f95b64ccd529afa510cfd5b0a52ff89639b9947cdff0647b5a6dc3"
+    "packs/1faee738c53387122d142bcbe2252767a0350e0cf31e06979644cd2263db5612.pck": {
+      "bytes": 620832,
+      "sha256": "1faee738c53387122d142bcbe2252767a0350e0cf31e06979644cd2263db5612"
     },
-    "packs/151df86d90525d4e977d6635ff97a89dd7359f8e4c2cfc03e5f6906dbc3e9e6c.pck": {
-      "bytes": 19380,
-      "sha256": "151df86d90525d4e977d6635ff97a89dd7359f8e4c2cfc03e5f6906dbc3e9e6c"
+    "packs/235537ea5c6579679b9d11e3f65bfd3a4b5c8c5c2fd610652f89864376003e57.pck": {
+      "bytes": 1149564,
+      "sha256": "235537ea5c6579679b9d11e3f65bfd3a4b5c8c5c2fd610652f89864376003e57"
     },
-    "packs/23d56924f755b85c7fed37a8135cd6601c49621cc25ed863fb1adcf6f085b818.pck": {
-      "bytes": 1474264,
-      "sha256": "23d56924f755b85c7fed37a8135cd6601c49621cc25ed863fb1adcf6f085b818"
+    "packs/294203df7c45099fa8271033c39d79b5b7f837cf1715a066c8f4647974e7ce11.pck": {
+      "bytes": 6785424,
+      "sha256": "294203df7c45099fa8271033c39d79b5b7f837cf1715a066c8f4647974e7ce11"
     },
-    "packs/265daff4d0c90a0898a3a90019b97074079ff0e5038c8ada28869cdd1d9183df.pck": {
-      "bytes": 30920,
-      "sha256": "265daff4d0c90a0898a3a90019b97074079ff0e5038c8ada28869cdd1d9183df"
+    "packs/29f12693861c794b67c90d1e40da4125642722943abb98e5d6b35fb04403021d.pck": {
+      "bytes": 1433796,
+      "sha256": "29f12693861c794b67c90d1e40da4125642722943abb98e5d6b35fb04403021d"
     },
-    "packs/2b7cc33965a823f55569393366467e8a8b2aa85097906fae21d20b3735febd06.pck": {
-      "bytes": 2534416,
-      "sha256": "2b7cc33965a823f55569393366467e8a8b2aa85097906fae21d20b3735febd06"
+    "packs/4657ff0e41621bd333d3515dc34bcb756189959622894d1b017eeec22fce3f7d.pck": {
+      "bytes": 607616,
+      "sha256": "4657ff0e41621bd333d3515dc34bcb756189959622894d1b017eeec22fce3f7d"
     },
-    "packs/311909b26909fe4eb37549055e296dd95fc5f09bc327910b475703e67904870d.pck": {
-      "bytes": 3139224,
-      "sha256": "311909b26909fe4eb37549055e296dd95fc5f09bc327910b475703e67904870d"
+    "packs/591044591e055e820ba7ba57dab1fef0f9cfc0fd082b96dedb55497601e9939f.pck": {
+      "bytes": 1890028,
+      "sha256": "591044591e055e820ba7ba57dab1fef0f9cfc0fd082b96dedb55497601e9939f"
     },
-    "packs/32882ed2d7ad4f75982d973786af5425c6d6a0538aefb2285618c1eb05be2021.pck": {
-      "bytes": 2514804,
-      "sha256": "32882ed2d7ad4f75982d973786af5425c6d6a0538aefb2285618c1eb05be2021"
+    "packs/5fd6622b126092f44c04a3b15bb70ae9a0cda18c876070401bda99ec40875294.pck": {
+      "bytes": 2994888,
+      "sha256": "5fd6622b126092f44c04a3b15bb70ae9a0cda18c876070401bda99ec40875294"
     },
-    "packs/33d2e26f489f1def658558fe6f0b20228b8743b813a7491ee9af00ab6ca8c51c.pck": {
-      "bytes": 1069532,
-      "sha256": "33d2e26f489f1def658558fe6f0b20228b8743b813a7491ee9af00ab6ca8c51c"
+    "packs/6a6d68b05017716745d9e7241f3cf20713540d54810ea009adfff1adf02b9677.pck": {
+      "bytes": 1291556,
+      "sha256": "6a6d68b05017716745d9e7241f3cf20713540d54810ea009adfff1adf02b9677"
     },
-    "packs/480b9cadfa409cadfd35a078c2e22242547afaeac742025cfcdd23eb94b5d196.pck": {
-      "bytes": 10604,
-      "sha256": "480b9cadfa409cadfd35a078c2e22242547afaeac742025cfcdd23eb94b5d196"
-    },
-    "packs/4a8d8efded912085ce9eb5d4dafae7d294025db9bb6e1a905929c5faf803191b.pck": {
-      "bytes": 1357800,
-      "sha256": "4a8d8efded912085ce9eb5d4dafae7d294025db9bb6e1a905929c5faf803191b"
-    },
-    "packs/5c2f4761ed84555be51d64ed06cedea7869d76d4d556e0352bd392e2e3b37222.pck": {
-      "bytes": 1022620,
-      "sha256": "5c2f4761ed84555be51d64ed06cedea7869d76d4d556e0352bd392e2e3b37222"
-    },
-    "packs/64730dd2bb7f71cfe716ed814c0ec9af684f9d9216db2e08bcdb9c593ae68818.pck": {
-      "bytes": 1179408,
-      "sha256": "64730dd2bb7f71cfe716ed814c0ec9af684f9d9216db2e08bcdb9c593ae68818"
-    },
-    "packs/708c775833046844b33d67439fe5f164582d59704fc0291ffe1ddd9e8363e0c1.pck": {
-      "bytes": 9924,
-      "sha256": "708c775833046844b33d67439fe5f164582d59704fc0291ffe1ddd9e8363e0c1"
-    },
-    "packs/709801c64fb01a72b71c141bc078590cc9abb225c7ae4a7550e1f27e1be539cd.pck": {
-      "bytes": 1984140,
-      "sha256": "709801c64fb01a72b71c141bc078590cc9abb225c7ae4a7550e1f27e1be539cd"
+    "packs/6cc62665578f4688525ca57914150a4283209518f282ccbe643af8cf5bcf33ca.pck": {
+      "bytes": 100068,
+      "sha256": "6cc62665578f4688525ca57914150a4283209518f282ccbe643af8cf5bcf33ca"
     },
     "packs/7283545d01d3a47d21ab9f769eb29b35f9498447c5e6cc2bff9419dacdd217bf.pck": {
       "bytes": 727260,
       "sha256": "7283545d01d3a47d21ab9f769eb29b35f9498447c5e6cc2bff9419dacdd217bf"
     },
-    "packs/7d9fde58c362784cfe8a5a68e9ceb5cbdedb2ff96e5a70bab5df54583f7d3a7f.pck": {
-      "bytes": 7439964,
-      "sha256": "7d9fde58c362784cfe8a5a68e9ceb5cbdedb2ff96e5a70bab5df54583f7d3a7f"
+    "packs/8060ecc52303da743cf69eca0a601667bc23348f3fa09f930a3f3b6d7ee7f60a.pck": {
+      "bytes": 5396696,
+      "sha256": "8060ecc52303da743cf69eca0a601667bc23348f3fa09f930a3f3b6d7ee7f60a"
     },
-    "packs/8823dbc08c9c644d9af7c957942ece53b20e884f1ce612c282d5a7609dc81ae5.pck": {
-      "bytes": 28476,
-      "sha256": "8823dbc08c9c644d9af7c957942ece53b20e884f1ce612c282d5a7609dc81ae5"
+    "packs/9cba9a9eb4f1adfbff0119fcd1feecbcb33ee61f232c819e7c4c689aa90a6e3f.pck": {
+      "bytes": 489024,
+      "sha256": "9cba9a9eb4f1adfbff0119fcd1feecbcb33ee61f232c819e7c4c689aa90a6e3f"
     },
-    "packs/948d4c97cc5387e9079badacec70ec42cced7af24ba66972aa09b92227431129.pck": {
-      "bytes": 187992,
-      "sha256": "948d4c97cc5387e9079badacec70ec42cced7af24ba66972aa09b92227431129"
+    "packs/9ef56ece3faa6a6e2d350d5ba9fa6a395e092a2a98f9c179cfb62664886a4b56.pck": {
+      "bytes": 952308,
+      "sha256": "9ef56ece3faa6a6e2d350d5ba9fa6a395e092a2a98f9c179cfb62664886a4b56"
     },
-    "packs/9588869bfb7349a072f15968cec868c7f291a0389cece869ad713d95112d51e9.pck": {
-      "bytes": 3295300,
-      "sha256": "9588869bfb7349a072f15968cec868c7f291a0389cece869ad713d95112d51e9"
+    "packs/c15304a7e3395f77ac981360b3fe08bb73607bdd9de3c0a9997bc8fead8b9a95.pck": {
+      "bytes": 601100,
+      "sha256": "c15304a7e3395f77ac981360b3fe08bb73607bdd9de3c0a9997bc8fead8b9a95"
     },
-    "packs/a66e444e4b4efd7f29e971ef418c8bd3f6f19eda09cb693d0489605b28221975.pck": {
-      "bytes": 30700,
-      "sha256": "a66e444e4b4efd7f29e971ef418c8bd3f6f19eda09cb693d0489605b28221975"
+    "packs/cc897feb24152cb3bbee2787f5b61e3bdbf4f20d9ab03e61939f4c10c4378feb.pck": {
+      "bytes": 203044,
+      "sha256": "cc897feb24152cb3bbee2787f5b61e3bdbf4f20d9ab03e61939f4c10c4378feb"
     },
-    "packs/b0e5a1f84fdc68b8b1e5566d3695d5a3a5e9e847c68c5d328f33cff1f8356a08.pck": {
-      "bytes": 7288892,
-      "sha256": "b0e5a1f84fdc68b8b1e5566d3695d5a3a5e9e847c68c5d328f33cff1f8356a08"
+    "packs/d3d4efc13359e716ac34f885ea8229861f603b77e4ee9b7a0f95b8a3d3fefbc1.pck": {
+      "bytes": 545312,
+      "sha256": "d3d4efc13359e716ac34f885ea8229861f603b77e4ee9b7a0f95b8a3d3fefbc1"
     },
-    "packs/b5ae50cee6c2c343fa05dad3d42e273bbeaffb7fe1f59d8980d9453c98b1c09b.pck": {
-      "bytes": 5266932,
-      "sha256": "b5ae50cee6c2c343fa05dad3d42e273bbeaffb7fe1f59d8980d9453c98b1c09b"
+    "packs/d5f2ef49840e2b4ca76a2b6efd42396cb288c6e7606948206ceedf183504589a.pck": {
+      "bytes": 1467920,
+      "sha256": "d5f2ef49840e2b4ca76a2b6efd42396cb288c6e7606948206ceedf183504589a"
     },
-    "packs/c3c6951fda72bf67672118d7e5829ae9e7ffbb65b891c1ce4dcdb57129bd8ff7.pck": {
-      "bytes": 439380,
-      "sha256": "c3c6951fda72bf67672118d7e5829ae9e7ffbb65b891c1ce4dcdb57129bd8ff7"
+    "packs/d890d64b18942ed7ea369b95216d1cc2c8692da9b0d9b3bf7acda2c3a6ec5035.pck": {
+      "bytes": 7062228,
+      "sha256": "d890d64b18942ed7ea369b95216d1cc2c8692da9b0d9b3bf7acda2c3a6ec5035"
     },
-    "packs/ce55e4c2805bdd7d66fceecd47710b6fd24b5914b1e771ec812c15fdaebb0efe.pck": {
-      "bytes": 385768,
-      "sha256": "ce55e4c2805bdd7d66fceecd47710b6fd24b5914b1e771ec812c15fdaebb0efe"
+    "packs/e6400ff4c3c9cacbf3f7273c0251ef2ccafb2bc55ee47a681ad0b920ae334b7a.pck": {
+      "bytes": 126680,
+      "sha256": "e6400ff4c3c9cacbf3f7273c0251ef2ccafb2bc55ee47a681ad0b920ae334b7a"
     },
-    "packs/ce840256defa636b19be1864b99a79550d738166af100139a4ae9afd82a9ce06.pck": {
-      "bytes": 28776,
-      "sha256": "ce840256defa636b19be1864b99a79550d738166af100139a4ae9afd82a9ce06"
+    "packs/e8c57b533d4e34fd7e42985f0ba16d172911cb677c6de31ea9f1302a6d3fc9d4.pck": {
+      "bytes": 11327132,
+      "sha256": "e8c57b533d4e34fd7e42985f0ba16d172911cb677c6de31ea9f1302a6d3fc9d4"
     },
-    "packs/d0d7bbb35c83581c56e9f5d2e0d604e84fd40d2071a677ab6e1fbd341e2feac7.pck": {
-      "bytes": 342440,
-      "sha256": "d0d7bbb35c83581c56e9f5d2e0d604e84fd40d2071a677ab6e1fbd341e2feac7"
+    "packs/eb9342bf821935b69f0c38ff83194f5159aa962569366adc6f026791416f291c.pck": {
+      "bytes": 11582116,
+      "sha256": "eb9342bf821935b69f0c38ff83194f5159aa962569366adc6f026791416f291c"
     },
-    "packs/d15ab4dc0c4d167fee9f2c33e07c87fc425fb45b467fd1a06118dfcab5e8e505.pck": {
-      "bytes": 1218400,
-      "sha256": "d15ab4dc0c4d167fee9f2c33e07c87fc425fb45b467fd1a06118dfcab5e8e505"
+    "packs/fa1d80a57e2a5798eb4f6d4c131876a2e65220002e7eca54f7785fc0b94834fd.pck": {
+      "bytes": 720768,
+      "sha256": "fa1d80a57e2a5798eb4f6d4c131876a2e65220002e7eca54f7785fc0b94834fd"
     },
-    "packs/e466f94309045f387ffc3a794bbf168a43596f2eee02187b399e68230c5da809.pck": {
-      "bytes": 6705980,
-      "sha256": "e466f94309045f387ffc3a794bbf168a43596f2eee02187b399e68230c5da809"
-    },
-    "packs/e4f099ce157e55636799005f4c19b563b709134a58a624ecdfe779d1c5d7afb9.pck": {
-      "bytes": 399340,
-      "sha256": "e4f099ce157e55636799005f4c19b563b709134a58a624ecdfe779d1c5d7afb9"
-    },
-    "packs/e88206de79fec7909f3c48398b1ababb0bc9b9ae361edfc5fec51d8fa8823549.pck": {
-      "bytes": 7188276,
-      "sha256": "e88206de79fec7909f3c48398b1ababb0bc9b9ae361edfc5fec51d8fa8823549"
-    },
-    "packs/ee2fd2b809471aa8b8ce375134ba96b9f4135029896718d267672a034bdaf809.pck": {
-      "bytes": 1412132,
-      "sha256": "ee2fd2b809471aa8b8ce375134ba96b9f4135029896718d267672a034bdaf809"
-    },
-    "packs/eec934e4d498120bd9c0be3277f067c0546222d18197672680638227a79544cf.pck": {
-      "bytes": 3692,
-      "sha256": "eec934e4d498120bd9c0be3277f067c0546222d18197672680638227a79544cf"
-    },
-    "packs/ef81e2f10c0ba8a62af264d5505e7964109cf506a11e4f1954ee9d078bf17d7b.pck": {
-      "bytes": 5412,
-      "sha256": "ef81e2f10c0ba8a62af264d5505e7964109cf506a11e4f1954ee9d078bf17d7b"
-    },
-    "packs/f0f39d5683ec993e2efdbcac1f3db5d51f687ad8ab69476e7ecb372ff0837fae.pck": {
-      "bytes": 2060224,
-      "sha256": "f0f39d5683ec993e2efdbcac1f3db5d51f687ad8ab69476e7ecb372ff0837fae"
-    },
-    "packs/f5989719b0c02bc28512c219e31b7decc4a7ff0764fdfa98faea87ef5db6a276.pck": {
-      "bytes": 2455016,
-      "sha256": "f5989719b0c02bc28512c219e31b7decc4a7ff0764fdfa98faea87ef5db6a276"
-    },
-    "packs/fd758a8f95b43f1c3092a744588a69172601a3fd3bfdc83d9dde616b935e0b95.pck": {
-      "bytes": 2253772,
-      "sha256": "fd758a8f95b43f1c3092a744588a69172601a3fd3bfdc83d9dde616b935e0b95"
-    },
-    "packs/fe3015dda900f5223c37cf6313264ea770057eb05992e3f2fbd77128bfb4800d.pck": {
-      "bytes": 15848,
-      "sha256": "fe3015dda900f5223c37cf6313264ea770057eb05992e3f2fbd77128bfb4800d"
-    },
-    "packs/ffa631d2f85c8b54762310ea8ce50be8dea1bbc167bcaffb9618287ba433f5fb.pck": {
-      "bytes": 1295480,
-      "sha256": "ffa631d2f85c8b54762310ea8ce50be8dea1bbc167bcaffb9618287ba433f5fb"
+    "packs/fcfaa4629a89499247ef37defd3e19beac5e33c0065711c84978d2c811d7d85e.pck": {
+      "bytes": 550288,
+      "sha256": "fcfaa4629a89499247ef37defd3e19beac5e33c0065711c84978d2c811d7d85e"
     },
     "pack_files.json": {
-      "bytes": 82959,
-      "sha256": "9af7a6fbf6336c0397b14d36d76cdbded9d30dcc8ce008913c40cd5c7062aa86"
+      "bytes": 67297,
+      "sha256": "ffeabb285bf7670c6c789cb07c7911758f428266935095ae621673c4d32c39b5"
     }
   }
 }

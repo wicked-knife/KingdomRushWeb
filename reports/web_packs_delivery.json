@@ -1,13 +1,13 @@
 {
   "passed": true,
-  "original_pck_bytes": 232673204,
-  "startup_pck_bytes": 10195388,
+  "original_pck_bytes": 81110292,
+  "startup_pck_bytes": 8383176,
   "startup_wasm_bytes": 39514754,
-  "total_pck_bytes": 93414148,
-  "saved_bytes": 139259056,
-  "startup_reduction_percent": 95.62,
-  "deferred_packs": 41,
-  "resource_paths_compared": 1197,
+  "total_pck_bytes": 72734992,
+  "saved_bytes": 8375300,
+  "startup_reduction_percent": 89.66,
+  "deferred_packs": 26,
+  "resource_paths_compared": 925,
   "complete_union_check": {
     "passed": true,
     "mode_configurations": 36
@@ -26,31 +26,31 @@
   },
   "cloudflare_check": {
     "passed": true,
-    "immutable_packs": 41,
+    "immutable_packs": 26,
     "streamed_files": 1
   },
-  "boot_sha256": "b17a49c01a44bd80f6a1fd102a8885f8a992beb0e33900d635111a444a3c667b",
-  "manifest_sha256": "e7a8c5a88727e16b8064bb7fa00f3be70157a451e84e7c56f9136f05729408b1",
+  "boot_sha256": "9f5becf6bd7221dceda2ea66fa4edae77fa5750e4dadd807661220f14817cd35",
+  "manifest_sha256": "64b7fdc2f7e861c186f69b3fcfe14875c1c49ee2af8bdf1d504d6d48fc6202ab",
   "package": {
     "path": "build/KingdomRush-KR1-Levels01-12-Web.zip",
-    "bytes": 83002801,
-    "sha256": "632cb092dd3ec3f5e4635b3493bb65414ae85f35c012b3bf03cbe1134bd4c708"
+    "bytes": 81447554,
+    "sha256": "2f2f905ffc607b09a917953f6cfa8dddd928c5f110f4dfe586a19b949b31aa9b"
   },
   "source_hashes": {
-    "scripts/app_root.gd": "253ce1da3f4f956348959dfe1241639f143e64499cbb512463b0144c95666679",
+    "scripts/app_root.gd": "874347ff5632ee076bf7d05d045d666b3cf24c540fde679575fa589921eb4b8e",
     "scripts/services/content_packs.gd": "23886c3cf1758e8ce8f3b5922b490106b267fe6d1160e1442b5f9f91b466e25d",
-    "scripts/services/hero_loader.gd": "9286acebdccaa3b8c18df426c5419246bc8d0c1e1723c4097cefb2373fb30461",
-    "tests/test_web_packs.py": "7a9afbabb074de25de271263e3d0e72694447e50a389f80cf6863e5534135d85",
+    "scripts/services/hero_loader.gd": "7260e3b698610bfc02bb605e89e8f7f42ffb7f5bc449648f833feb3e84a6d883",
+    "tests/test_web_packs.py": "1853d91afbcf45d992671e3dde8c5de4326324684584a2c2a5dce953328fe15c",
     "tests/verify_content_downloads.gd": "24f844f0bd0f71a48e278f7656839c04966b620803112e1b862bbfad4a001521",
     "tools/check_content_downloads.py": "393bd559f4e8984d1bb729d86ec86f01f64711797d4143e6b3a45deb5adc9d34",
     "tools/check_web_packs_native.py": "ff316f29bdc2e03a609b1437c41a56a8c8def547723197c45e8e4ae5fcaf8d36",
-    "tools/package_level01.py": "6133d1a6c5bb3b1600c49275c71627e4e0024f29144ec73f3d4a048ff589db1a",
-    "tools/prepare_cloudflare.py": "afe25f58e7d219000424a84252e51700d9059a7556cc6b7de07523d43cec7d1c",
+    "tools/package_level01.py": "df055a55526c37e7935705b91aa000e64915dc2c802552518decfee596fe4cb8",
+    "tools/prepare_cloudflare.py": "6eb90a656272d93b0ea95abf6243a24f87c5137906d48becfa43803ca92afdfd",
     "tools/verify_cloudflare.mjs": "808c6abd431be5e005b4d5d730228f097c036adb5a6b1f66ea332fb7d1ee21ab",
-    "tools/verify_web_packs_delivery.py": "a4315fefa77a420ab24f4ed6451d982f4a6c98774bb7c439ddf441a0f6923d36",
-    "tools/web_bootstrap.py": "e68b4724981d875bbf0b739aac4646655498ef81e278b992dcdc46350bdcb4b8",
-    "tools/web_packs.py": "133bde46dd6e52846ac0e6647a909f4d2de55b494b4b0bb92daa38a1c7c0be7a",
-    "web/shell.html": "87269f80ac8684b323e82d5e106db1d0a372de8e80911879aa926c9670241de7"
+    "tools/verify_web_packs_delivery.py": "62e8717c03af93da50ac835019bd7c96d2f8709c5b0165ad08d05f9f59f8c18e",
+    "tools/web_bootstrap.py": "99b6d3457bfda82644870bd6ba9574104e90fa377746c62382c28b7501abdc1d",
+    "tools/web_packs.py": "ed1172f12b87587bf03a9b01f1c87858683c41562bf7465de5c538f37bc912ee",
+    "web/shell.html": "25ef629460b68a0dad4addaf17f401317ea258287de89845f89f35196cac0781"
   },
   "browser_tested": false,
   "deployed": false,

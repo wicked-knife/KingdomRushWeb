@@ -115,12 +115,7 @@ func _valid_frame(frame: Dictionary, atlas: Dictionary) -> bool:
 
 
 func _read_dictionary(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return {}
-	var parsed := JSON.new()
-	if parsed.parse(FileAccess.get_file_as_string(path)) != OK or not parsed.data is Dictionary:
-		return {}
-	return parsed.data
+	return Catalog.read_json(path)
 
 
 func _fail(message: String) -> void:

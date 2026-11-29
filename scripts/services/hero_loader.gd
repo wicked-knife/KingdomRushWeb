@@ -19,13 +19,13 @@ func initialize(manifest_path: String = MANIFEST) -> bool:
 		if not ready: return _fail(packs.error_message)
 	if catalog != null: catalog.clear_cache()
 	catalog = Catalog.new("res://data/heroes/catalog.json")
-	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(manifest_path)) if FileAccess.file_exists(manifest_path) else null
-	if not manifest is Dictionary or manifest.get("schema_version", 0) != 1 or not manifest.get("resources") is Array:
+	var manifest: Dictionary = Catalog.read_json(manifest_path)
+	if manifest.is_empty() or manifest.get("schema_version", 0) != 1 or not manifest.get("resources") is Array:
 		return _fail("英雄资源清单无效")
 	var definition_path := "res://data/heroes/definition.json"
-	if not FileAccess.file_exists(definition_path): return _fail("英雄目录缺失")
-	var definition: Variant = JSON.parse_string(FileAccess.get_file_as_string(definition_path))
-	if not definition is Dictionary or definition.get("schema_version", 0) != 1 or not definition.get("heroes") is Array or definition.heroes.is_empty():
+	if not Catalog.json_exists(definition_path): return _fail("英雄目录缺失")
+	var definition: Dictionary = Catalog.read_json(definition_path)
+	if definition.is_empty() or definition.get("schema_version", 0) != 1 or not definition.get("heroes") is Array or definition.heroes.is_empty():
 		return _fail("英雄目录无效")
 	var ids: Array = []
 	for row: Dictionary in definition.heroes:

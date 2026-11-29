@@ -12,6 +12,9 @@ func check(value: bool, message: String) -> void:
 	checks += 1
 	if not value: failures.append(message); push_error(message)
 
+func _has_json(path: String) -> bool:
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path + ".gz")
+
 func wait_for(condition: Callable, seconds: float = 30.0) -> bool:
 	var until := Time.get_ticks_msec() + int(seconds * 1000)
 	while not condition.call() and Time.get_ticks_msec() < until: await process_frame
@@ -35,9 +38,9 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	url = args[1]; captures = args[2]
 	check(ProjectSettings.load_resource_pack(args[0]), "boot PCK mounts")
-	check(not FileAccess.file_exists("res://data/level01/manifest.json"), "boot excludes first-level data")
-	check(not FileAccess.file_exists("res://data/map_kr1/atlas.json"), "boot excludes map artwork")
-	check(FileAccess.file_exists("res://data/map_kr1/definition.json") and FileAccess.file_exists("res://data/heroes/definition.json"), "save preview definitions remain in boot")
+	check(not _has_json("res://data/level01/manifest.json"), "boot excludes first-level data")
+	check(not _has_json("res://data/map_kr1/atlas.json"), "boot excludes map artwork")
+	check(_has_json("res://data/map_kr1/definition.json") and _has_json("res://data/heroes/definition.json"), "save preview definitions remain in boot")
 	app = load("res://scenes/app_root.tscn").instantiate()
 	app.settings_path = "user://pack_acceptance_%d/settings.json" % Time.get_ticks_usec()
 	app.slots_path = app.settings_path + ".slots"
@@ -48,7 +51,7 @@ func _run() -> void:
 	app.menu.start_button.pressed.emit()
 	app.menu._select_slot(1)
 	if not await wait_for(func(): return app.campaign_map != null): check(false, "downloaded map opens"); quit(1); return
-	check(not FileAccess.file_exists("res://data/heroes/atlas.json"), "map does not load hero room artwork")
+	check(not _has_json("res://data/heroes/atlas.json"), "map does not load hero room artwork")
 	await capture("map")
 	app.campaign_map._action("heroes")
 	var room: Control = app.campaign_map.hero_room
@@ -72,7 +75,7 @@ func _run() -> void:
 	await capture("level01")
 	await create_timer(3.6).timeout
 	check(not background_transfers.is_empty(), "next-level prefetch starts after three seconds")
-	check(not FileAccess.file_exists("res://data/level02/manifest.json"), "prefetch does not mount the next level")
+	check(not _has_json("res://data/level02/manifest.json"), "prefetch does not mount the next level")
 	check(app.audio.music_player.playing and app.audio.music_player.get_playback_position() > 0, "native music playback advances")
 	app._return_to_map()
 	if not await wait_for(func(): return app.campaign_map != null): check(false, "return to map"); quit(1); return

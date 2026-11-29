@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 from upgrades_contract import validate_technology_dependencies, validate_technology_resources
+from battle_shared_atlases import load_merged_level_atlas, SHARED_ROOT
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,13 +17,19 @@ def verify():
     definitions = [f"level{i:02}" for i in level_ids()]
     hashes, rows, probes = {}, [], []
     for name in definitions:
-        data, animations, atlas, sounds = [read(f"data/{name}/{part}.json") for part in ("definition", "animations", "atlas", "sounds")]
+        data, animations, sounds = [read(f"data/{name}/{part}.json") for part in ("definition", "animations", "sounds")]
+        atlas = load_merged_level_atlas(ROOT / f"data/{name}")
         validate_technology_dependencies(data)
         validate_technology_resources(data, animations["animations"], atlas, sounds)
         rows.append({"content":name,"templates":len(data["templates"]),"closed":True})
         for file in (ROOT / f"data/{name}").iterdir():
             if file.suffix in (".json", ".png"): hashes[file.relative_to(ROOT).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
-    data, animations, atlas, sounds = [read(f"data/level06/{part}.json") for part in ("definition", "animations", "atlas", "sounds")]
+    if SHARED_ROOT.is_dir():
+        for file in sorted(SHARED_ROOT.rglob("*")):
+            if file.is_file() and file.suffix in (".json", ".png"):
+                hashes[file.relative_to(ROOT).as_posix()] = hashlib.sha256(file.read_bytes()).hexdigest()
+    data, animations, sounds = [read(f"data/level06/{part}.json") for part in ("definition", "animations", "sounds")]
+    atlas = load_merged_level_atlas(ROOT / "data/level06")
     for kind, missing in [("template","mod_blood_elves"),("template","re_legionnaire_ranged"),("template","fx_bleeding"),("template","spear_legionnaire"),("animation","re_legionnaire_ranged_1_ranged_attack"),("frame","decal_spear"),("sound","AxeSound")]:
         d,a,f,s = copy.deepcopy((data, animations["animations"], atlas, sounds))
         owner = {"template":d["templates"],"animation":a,"frame":f["lookup"],"sound":s}[kind]

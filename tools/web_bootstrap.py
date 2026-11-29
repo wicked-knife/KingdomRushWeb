@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from campaign_content import read_catalog, level_ids, combinations, export_spec, validate_definition
 from upgrades_contract import validate_technology_resources
+from battle_shared_atlases import load_merged_level_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data/menu_manifest.json"
@@ -52,10 +53,14 @@ def resource_paths():
         validate_definition(definition, export_spec(level_id))
         validate_technology_resources(definition,
             json.loads((ROOT / f"data/{level_name}/animations.json").read_text(encoding="utf-8"))["animations"],
-            json.loads((ROOT / f"data/{level_name}/atlas.json").read_text(encoding="utf-8")),
+            load_merged_level_atlas(ROOT / f"data/{level_name}"),
             json.loads((ROOT / f"data/{level_name}/sounds.json").read_text(encoding="utf-8")))
         resources += level["resources"]
         data += level["data"] + [f"res://data/{level_name}/manifest.json"]
+        for bucket in level.get("shared_groups", []):
+            shared = json.loads((ROOT / f"data/battle_shared/{bucket}/manifest.json").read_text(encoding="utf-8"))
+            resources += shared["resources"]
+            data += shared["data"] + [f"res://data/battle_shared/{bucket}/manifest.json"]
     resources += content["runtime_scripts"]
     if 12 in level_ids():
         ending = json.loads((ROOT / "data/kr1_end/manifest.json").read_text(encoding="utf-8"))

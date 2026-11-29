@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 
 from PIL import Image
+from battle_shared_atlases import load_merged_level_atlas
 from dove_source import provenance, verify
 from import_dove_assets import decode_animations
 
@@ -19,7 +20,7 @@ def run():
     templates = read(folder / "definition.json")["templates"]
     animations = decode_animations((SOURCE / "kr1/data/game_animations.bin").read_bytes())["animations"]
     exported = read(folder / "animations.json")["animations"]
-    atlas = read(folder / "atlas.json")
+    atlas = load_merged_level_atlas(folder)
     images = {}
     rows = {}
     pixels = 0
@@ -33,14 +34,15 @@ def run():
             assert animation == exported[key]
             for number in animation["frames"]:
                 frame = f"{animation['prefix']}_{number:04d}"
-                item = atlas["frames"][atlas["lookup"][frame]]
+                canon = atlas["lookup"][frame]
+                item = atlas["frames"][canon]
                 original = read(ROOT / f"assets/kingdom_rush/data/atlases/{item['source_group']}.json")["frames"][item["source_frame"]]
                 def crop(path, region):
                     if path not in images:
                         images[path] = Image.open(path).convert("RGBA")
                     x, y, width, height = region
                     return images[path].crop((math.floor(x), math.floor(y), math.ceil(x+width), math.ceil(y+height)))
-                actual = crop(folder / item["sheet"], item["region"])
+                actual = crop(atlas["frame_dirs"][canon] / item["sheet"], item["region"])
                 expected = crop(ROOT / "assets/kingdom_rush/kr1-desktop/images/fullhd" / original["sheet"], original["region"])
                 assert actual.tobytes() == expected.tobytes(), frame
                 pixels += 1

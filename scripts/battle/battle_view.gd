@@ -186,9 +186,9 @@ func _exit_tree() -> void:
 func _frame(name_value: String) -> Dictionary:
 	if not frames_cache.has(name_value):
 		var group: String=sim.data.get("level",{}).get("group","level01")
-		if not catalog.load_group(group).get("lookup",{}).has(name_value):
+		if not catalog.has_frame(group, name_value):
 			for extra: Dictionary in combat_catalogs:
-				if extra.catalog.load_group(extra.group).get("lookup",{}).has(name_value):
+				if extra.catalog.has_frame(extra.group, name_value):
 					frames_cache[name_value]=extra.catalog.get_frame(extra.group,name_value);return frames_cache[name_value]
 		frames_cache[name_value]=catalog.get_frame(group,name_value)
 	return frames_cache[name_value]

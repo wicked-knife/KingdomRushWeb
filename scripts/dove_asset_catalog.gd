@@ -43,31 +43,54 @@ func load_group(group: String) -> Dictionary:
 	return _groups[group]
 
 
+func _candidate_groups(group: String) -> Array[String]:
+	var result: Array[String] = [group]
+	var definition: Dictionary = _catalog.get("groups", {}).get(group, {})
+	for fallback: Variant in definition.get("fallbacks", []):
+		var name := str(fallback)
+		if name != "" and not name in result:
+			result.append(name)
+	return result
+
+
+func has_frame(group: String, frame_name: String) -> bool:
+	for candidate: String in _candidate_groups(group):
+		var data: Dictionary = load_group(candidate)
+		if data.is_empty():
+			continue
+		var canonical: String = str(data.get("lookup", {}).get(frame_name, frame_name))
+		if data.get("frames", {}).has(canonical):
+			return true
+	return false
+
+
 func get_frame(group: String, frame_name: String) -> Dictionary:
-	var data: Dictionary = load_group(group)
-	if data.is_empty():
-		return {}
-	var canonical: String = str(data.get("lookup", {}).get(frame_name, frame_name))
-	var definition: Dictionary = data.get("frames", {}).get(canonical, {})
-	if definition.is_empty():
-		push_error("Unknown Dove frame: %s/%s" % [group, frame_name])
-		return {}
-	var image: Texture2D = get_texture(str(data["texture_directory"]) + str(definition["sheet"]))
-	if image == null:
-		return {}
-	var texture := AtlasTexture.new()
-	texture.atlas = image
-	texture.region = _rect(definition["region"])
-	texture.filter_clip = true
-	return {"texture": texture, "name": canonical, "group": group,
-		"region": texture.region, "source_region": _rect(definition["source_region"]),
-		"logical_size": _vector(definition["logical_size"]),
-		"original_size": _vector(definition["original_size"]), "trim": _vector(definition["trim"]),
-		"ref_scale": float(definition["ref_scale"])}
+	for candidate: String in _candidate_groups(group):
+		var data: Dictionary = load_group(candidate)
+		if data.is_empty():
+			continue
+		var canonical: String = str(data.get("lookup", {}).get(frame_name, frame_name))
+		var definition: Dictionary = data.get("frames", {}).get(canonical, {})
+		if definition.is_empty():
+			continue
+		var image: Texture2D = get_texture(str(data["texture_directory"]) + str(definition["sheet"]))
+		if image == null:
+			return {}
+		var texture := AtlasTexture.new()
+		texture.atlas = image
+		texture.region = _rect(definition["region"])
+		texture.filter_clip = true
+		return {"texture": texture, "name": canonical, "group": candidate,
+			"region": texture.region, "source_region": _rect(definition.get("source_region", definition["region"])),
+			"logical_size": _vector(definition["logical_size"]),
+			"original_size": _vector(definition["original_size"]), "trim": _vector(definition["trim"]),
+			"ref_scale": float(definition["ref_scale"])}
+	push_error("Unknown Dove frame: %s/%s" % [group, frame_name])
+	return {}
 
 
 func get_texture(path: String) -> Texture2D:
-	if not (path.begins_with(ROOT) or path.begins_with(_local_root)):
+	if not (path.begins_with(ROOT) or path.begins_with(_local_root) or path.begins_with("res://data/battle_shared/")):
 		push_error("Texture path is outside the Dove asset directory: " + path)
 		return null
 	if not _textures.has(path):
@@ -141,12 +164,42 @@ static func _rect(value: Array) -> Rect2:
 	return Rect2(float(value[0]), float(value[1]), float(value[2]), float(value[3]))
 
 
-static func _read_json(path: String) -> Dictionary:
-	if path.is_empty() or not FileAccess.file_exists(path):
-		push_error("Missing Dove data file: " + path)
+static func json_exists(path: String) -> bool:
+	return not path.is_empty() and (FileAccess.file_exists(path) or FileAccess.file_exists(path + ".gz"))
+
+
+static func read_json_text(path: String) -> String:
+	if path.is_empty():
+		return ""
+	if FileAccess.file_exists(path):
+		return FileAccess.get_file_as_string(path)
+	var gz := path + ".gz"
+	if FileAccess.file_exists(gz):
+		var raw := FileAccess.get_file_as_bytes(gz)
+		if raw.is_empty():
+			return ""
+		var unpacked := raw.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+		return unpacked.get_string_from_utf8() if not unpacked.is_empty() else ""
+	return ""
+
+
+static func read_json(path: String) -> Dictionary:
+	var text := read_json_text(path)
+	if text.is_empty():
 		return {}
 	var json := JSON.new()
-	var error: Error = json.parse(FileAccess.get_file_as_string(path))
+	if json.parse(text) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+
+static func _read_json(path: String) -> Dictionary:
+	if not json_exists(path):
+		push_error("Missing Dove data file: " + path)
+		return {}
+	var text := read_json_text(path)
+	var json := JSON.new()
+	var error: Error = json.parse(text)
 	if error != OK or not json.data is Dictionary:
 		push_error("Invalid Dove JSON: %s (line %d: %s)" % [path, json.get_error_line(), json.get_error_message()])
 		return {}

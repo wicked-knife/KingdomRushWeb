@@ -4,6 +4,7 @@ import argparse, copy, hashlib, io, json, math, os, re, subprocess
 from PIL import Image
 from campaign_content import export_spec, level_ids, validate_definition, template_dependencies
 from power_preview_contract import prepare_ui
+from battle_shared_atlases import build_shared_and_delta, pack_single_level_with_shared, shared_group_name
 
 ROOT = Path(__file__).resolve().parents[1]
 from dove_source import BASE, VERSION
@@ -24,7 +25,7 @@ def gameplay_projection(value):
     value.get("level", {}).pop("controller", None)
     return value
 
-def prepare(source, love, level_id=1, reuse_resources=False):
+def prepare(source, love, level_id=1, reuse_resources=False, defer_atlas=False):
     spec = export_spec(level_id)
     level_id = spec["id"]
     features = set(spec["features"])
@@ -270,42 +271,13 @@ def prepare(source, love, level_id=1, reuse_resources=False):
     missing=sorted(wanted-lookup.keys())
     if missing: raise ValueError(f"Unresolved {level_name} frames: {missing}")
     out=ROOT/f"data/{level_name}";out.mkdir(parents=True,exist_ok=True)
-    canonical={};aliases={};source_hashes={}
+    canonical={};aliases={}
     for name in sorted(wanted):
         group=lookup[name];atlas=groups[group];key=atlas.get("lookup",{}).get(name,name)
         if key not in atlas["frames"]: key=atlas["aliases"].get(name,key)
         identity=(group,key)
         if identity not in canonical: canonical[identity]=(name,atlas["frames"][key])
         aliases[name]=canonical[identity][0]
-    pages=[];page=Image.new("RGBA",(2048,2048));x=y=row=0;frames={};last_path=None;original=None
-    for (group,key),(name,definition) in sorted(canonical.items(),key=lambda item:(item[0][0],item[1][1]["sheet"],item[0][1])):
-        path=assets/"kr1-desktop/images/fullhd"/definition["sheet"]
-        if path!=last_path:
-            if original: original.close()
-            original=Image.open(path).convert("RGBA");last_path=path
-            source_hashes[path.relative_to(ROOT).as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
-        sx,sy,w,h=definition["region"];left,top=math.floor(sx),math.floor(sy);width,height=math.ceil(sx+w)-left,math.ceil(sy+h)-top
-        assert width<=2044 and height<=2044,(name,width,height)
-        if x+width+4>2048:x=0;y+=row;row=0
-        if y+height+4>2048: pages.append(page);page=Image.new("RGBA",(2048,2048));x=y=row=0
-        tile=original.crop((left,top,left+width,top+height));page.paste(tile,(x+2,y+2));tile.close()
-        f=dict(definition);f.update(sheet=f"atlas_{len(pages)}.png",region=[x+2+sx-left,y+2+sy-top,w,h],source_group=group,source_frame=key)
-        frames[name]=f;x+=width+4;row=max(row,height+4)
-    if original:original.close()
-    pages.append(page)
-    for i,page in enumerate(pages):
-        encoded=io.BytesIO()
-        page.save(encoded,format="PNG",compress_level=6);page.close()
-        content=encoded.getvalue();encoded.close()
-        target=out/f"atlas_{i}.png"
-        if not target.exists() or content!=target.read_bytes():
-            temporary=out/f"atlas_{i}.png.tmp"
-            temporary.write_bytes(content);temporary.replace(target)
-    for stale in out.glob("atlas_*.png"):
-        if int(stale.stem.split("_")[1]) >= len(pages):
-            stale.unlink()
-            stale.with_name(stale.name+".import").unlink(missing_ok=True)
-    write(out/"atlas.json",{"schema_version":1,"group":level_name,"texture_directory":f"res://data/{level_name}/","frames":frames,"lookup":aliases,"aliases":{k:v for k,v in aliases.items() if k!=v}})
     write(out/"animations.json",{"schema_version":1,"fps":30,"animations":animations})
     sound_data=json.loads((assets/"data/sounds.json").read_text(encoding="utf-8"))
     def require_sound(value, origin):
@@ -347,14 +319,29 @@ def prepare(source, love, level_id=1, reuse_resources=False):
     sounds["BattleMusic"]=sounds["Level01Music"]
     sounds["PrepMusic"]=sounds["Level01PrepMusic"]
     write(out/"sounds.json",sounds)
-    write(out/"catalog.json",{"schema_version":1,"groups":{level_name:{"path":f"res://data/{level_name}/atlas.json"}},"animations":f"res://data/{level_name}/animations.json","exoskeletons":{},"static":{"sounds":f"res://data/{level_name}/sounds.json"},"audio_directory":"res://assets/kingdom_rush/kr1-desktop/sounds/files/"})
     write(out/"definition.json",data)
-    media=[f"res://data/{level_name}/atlas_{i}.png" for i in range(len(pages))]
     audio=sorted({"res://assets/kingdom_rush/kr1-desktop/sounds/files/"+f for s in sounds.values() for f in s.get("files",[])})
     assert all((ROOT/p.removeprefix("res://")).is_file() for p in audio)
+    plan={"level_id":level_id,"level_name":level_name,"out_dir":out,"canonical":canonical,"aliases":aliases,"source":data["source"],"audio":audio,"animations":len(animations),"templates":len(data["templates"]),"enemies":counts}
+    if not defer_atlas:
+        packed=pack_single_level_with_shared(plan, assets)
+        finalize_level(plan, packed)
+    return plan
+
+def finalize_level(plan, packed):
+    out=plan["out_dir"]; level_name=plan["level_name"]; shared_groups=packed["shared_groups"]
+    groups_map={level_name:{"path":f"res://data/{level_name}/atlas.json"}}
+    if shared_groups:
+        groups_map[level_name]["fallbacks"]=[shared_group_name(b) for b in shared_groups]
+        for b in shared_groups:
+            groups_map[shared_group_name(b)]={"path":f"res://data/battle_shared/{b}/atlas.json"}
+    write(out/"catalog.json",{"schema_version":1,"groups":groups_map,"animations":f"res://data/{level_name}/animations.json","exoskeletons":{},"static":{"sounds":f"res://data/{level_name}/sounds.json"},"audio_directory":"res://assets/kingdom_rush/kr1-desktop/sounds/files/"})
     data_files=[f"res://data/{level_name}/"+name+".json" for name in ["definition","atlas","animations","sounds","catalog"]]
-    write(out/"manifest.json",{"schema_version":1,"source":data["source"],"resources":media+audio,"data":data_files,"frames":len(aliases),"animations":len(animations),"source_texture_hashes":source_hashes})
-    print(json.dumps({"templates":len(data["templates"]),"frames":len(aliases),"animations":len(animations),"atlas_pages":len(pages),"audio":len(audio),"enemies":counts},ensure_ascii=False))
+    manifest={"schema_version":1,"source":plan["source"],"resources":packed["media"]+plan["audio"],"data":data_files,"frames":packed["total_frames"],"delta_frames":packed["delta_frames"],"animations":plan["animations"],"source_texture_hashes":packed["source_texture_hashes"]}
+    if shared_groups:
+        manifest["shared_groups"]=shared_groups
+    write(out/"manifest.json",manifest)
+    print(json.dumps({"level":level_name,"templates":plan["templates"],"frames":packed["total_frames"],"delta_frames":packed["delta_frames"],"shared_groups":shared_groups,"animations":plan["animations"],"atlas_pages":len(packed["media"]),"audio":len(plan["audio"]),"enemies":plan["enemies"]},ensure_ascii=False))
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
@@ -365,5 +352,11 @@ if __name__=="__main__":
     selection.add_argument("--all",action="store_true",help="Export all registered campaigns")
     parser.add_argument("--reuse-resources",action="store_true",help="Update bindings only; reject changed gameplay, source or missing resources")
     args=parser.parse_args()
-    for level_id in level_ids() if args.all else [args.level]:
-        prepare(args.source,args.love,level_id,args.reuse_resources)
+    if args.all and not args.reuse_resources:
+        plans=[prepare(args.source,args.love,level_id,False,defer_atlas=True) for level_id in level_ids()]
+        packed_by_level=build_shared_and_delta(plans, ROOT/"assets/kingdom_rush")
+        for plan in plans:
+            finalize_level(plan, packed_by_level[plan["level_id"]])
+    else:
+        for level_id in level_ids() if args.all else [args.level]:
+            prepare(args.source,args.love,level_id,args.reuse_resources)

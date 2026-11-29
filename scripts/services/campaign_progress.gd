@@ -11,6 +11,7 @@ const HERO_DEFINITION := "res://data/heroes/definition.json"
 const OBSOLETE_KEYS := ["unmigrated_levels", "gems", "bag", "status", "achievements", "achivements", "achievement_counters", "achievements_counters", "upgrade_line_key", "upgrade_list_id"]
 const CampaignLevels = preload("res://scripts/services/campaign_levels.gd")
 const Upgrades = preload("res://scripts/battle/dove_upgrades.gd")
+const Catalog = preload("res://scripts/dove_asset_catalog.gd")
 var data := {}
 var rules := {}
 var legacy := {}
@@ -42,6 +43,8 @@ static func stars_for(lives: int) -> int:
 	return 3 if lives >= 18 else (2 if lives >= 6 else (1 if lives > 0 else 0))
 
 static func read_json(filename: String) -> Dictionary:
+	if filename.begins_with("res://"):
+		return Catalog.read_json(filename)
 	if not FileAccess.file_exists(filename): return {}
 	var parsed := JSON.new()
 	return parsed.data if parsed.parse(FileAccess.get_file_as_string(filename)) == OK and parsed.data is Dictionary else {}

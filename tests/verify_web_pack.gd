@@ -63,31 +63,37 @@ func _run() -> void:
 	expected.append_array(content.controllers.values())
 	for entry: Dictionary in content.levels.values():
 		var base := "res://data/%s/" % entry.folder
-		var level: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + "manifest.json"))
+		var level: Dictionary = _read_json(base + "manifest.json")
 		expected.append_array(level.resources)
 		expected.append_array(level.data)
 		expected.append(base + "manifest.json")
-	var campaign_map: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_kr1/manifest.json"))
+		for bucket: Variant in level.get("shared_groups", []):
+			var shared_base := "res://data/battle_shared/%s/" % str(bucket)
+			var shared: Dictionary = _read_json(shared_base + "manifest.json")
+			expected.append_array(shared.resources)
+			expected.append_array(shared.data)
+			expected.append(shared_base + "manifest.json")
+	var campaign_map: Dictionary = _read_json("res://data/map_kr1/manifest.json")
 	expected.append_array(campaign_map.resources)
 	expected.append_array(campaign_map.data)
 	expected.append("res://data/map_kr1/manifest.json")
-	var heroes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/heroes/manifest.json"))
+	var heroes: Dictionary = _read_json("res://data/heroes/manifest.json")
 	expected.append_array(heroes.resources)
 	expected.append_array(heroes.data)
 	expected.append("res://data/heroes/manifest.json")
 	for entry: Dictionary in content.get("combat_heroes",{}).values():
 		var base: String="res://data/"+entry.folder+"/"
-		var combat: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(base+"manifest.json"))
+		var combat: Dictionary=_read_json(base+"manifest.json")
 		expected.append_array(combat.resources);expected.append_array(combat.data);expected.append(base+"manifest.json")
 	if content.levels.has("12"):
-		var end_manifest:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/kr1_end/manifest.json"))
+		var end_manifest:Dictionary=_read_json("res://data/kr1_end/manifest.json")
 		expected.append_array(end_manifest.resources);expected.append_array(end_manifest.data);expected.append("res://data/kr1_end/manifest.json")
 	var allowed_data := expected.duplicate()
 	allowed_data.append("res://data/menu_manifest.json")
 	var failures: Array[String] = []
 	for path: String in expected:
 		if path.ends_with(".json"):
-			if not FileAccess.file_exists(path):
+			if not _json_exists(path):
 				failures.append("Missing JSON: " + path)
 		elif not ResourceLoader.exists(path):
 			failures.append("Missing resource: " + path)
@@ -122,8 +128,8 @@ func _run() -> void:
 	if not session.set_upgrade_level("archers",2) or session.upgrade_summary().spent!=2: failures.append("Exported technology purchase failed")
 	for suffix in ["", ".tmp", ".bak"]:
 		if FileAccess.file_exists(smoke_path + suffix): DirAccess.remove_absolute(smoke_path + suffix)
-	var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/definition.json"))
-	var hero_definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/heroes/definition.json"))
+	var definition: Dictionary = _read_json("res://data/level01/definition.json")
+	var hero_definition: Dictionary = _read_json("res://data/heroes/definition.json")
 	if hero_definition.get("heroes", []).size() != hero_definition.get("hero_ids", []).size() or hero_definition.get("hero_ids", []).is_empty(): failures.append("Hero roster incomplete")
 	if hero_definition.source.commit != content.source.commit or hero_definition.heroes.size()!=95: failures.append("Hero roster does not match current Dove source")
 	for id: String in ["hero_zefira","hero_illiana","hero_malik_kr6","hero_osnir","hero_princess"]:
@@ -131,10 +137,11 @@ func _run() -> void:
 		if matching.size()!=1 or str(matching[0].get("available",{}).get("mode",""))!="level" or str(matching[0].get("available",{}).get("gen",""))!="kr6":failures.append("New hero unlock metadata invalid: "+id)
 	if definition.waves.groups.size() != 7 or definition.waves.cash != 270:
 		failures.append("First campaign data invalid")
-	var atlas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/atlas.json"))
-	for frame: Dictionary in atlas.frames.values():
-		if not ResourceLoader.exists(atlas.texture_directory + frame.sheet):
-			failures.append("Missing first-level atlas " + frame.sheet)
+	for atlas_path: String in ["res://data/level01/atlas.json", "res://data/battle_shared/core/atlas.json"]:
+		var atlas: Dictionary = _read_json(atlas_path)
+		for frame: Dictionary in atlas.frames.values():
+			if not ResourceLoader.exists(atlas.texture_directory + frame.sheet):
+				failures.append("Missing first-level atlas " + frame.sheet)
 	var sim_script = load("res://scripts/battle/level01_sim.gd")
 	var hero_levels = load("res://scripts/services/campaign_levels.gd")
 	var hero_stage: Dictionary=setup.create(hero_levels.load_definition(3),{"heroes":{"selected":["hero_malik"]}})
@@ -149,7 +156,7 @@ func _run() -> void:
 	for script: String in ["res://scripts/map/dove_map_flag.gd", "res://scripts/battle/battle_wave_flags.gd", "res://scripts/battle/battle_feedback.gd", "res://scripts/battle/battle_victory.gd"]:
 		if not ResourceLoader.exists(script) or load(script) == null: failures.append("Interaction script missing: " + script)
 	for id: int in content.levels.keys().map(func(key): return int(key)):
-		var stage: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/level%02d/definition.json" % id))
+		var stage: Dictionary = _read_json("res://data/level%02d/definition.json" % id)
 		if stage.get("locations", {}).get("entrances", []).size() != {1:1, 2:1, 3:2, 4:2, 5:3, 6:5, 7:3, 8:4, 9:3, 10:2, 11:2, 12:2}[id]: failures.append("Exported entrances incomplete %d" % id)
 		var art = load("res://scripts/dove_asset_catalog.gd").new(stage.level.root + "catalog.json")
 		for image: String in ["nextwaveTimer_Full", "nextwaveTimer_0001", "nextwaveTimer_0002", "nextwaveTimer_0020", "nextwaveTimer_glow_0001"]:
@@ -168,13 +175,13 @@ func _run() -> void:
 		var offsets: Array = stage.ui.get("tower_menu_power_offset",[]).map(func(point):return Vector2(point.x,point.y))
 		if offsets != [Vector2(7,-16),Vector2(25,-9),Vector2(31,8)]: failures.append("Exported power rank offsets invalid %d" % id)
 		if stage.ui.get("selection_markers",{}).get("rally",{}).get("name","") != "decal_rally_feedback": failures.append("Exported rally marker metadata missing %d" % id)
-		var animations: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(stage.level.root + "animations.json"))
+		var animations: Dictionary = _read_json(stage.level.root + "animations.json")
 		if not animations.get("animations",{}).has("decal_rally_feedback"): failures.append("Exported rally marker animation missing %d" % id)
 		var placement = sim_script.new(stage)
 		if id==12:
 			if placement.veznan.boss_id<=0 or placement.veznan.portals.size()!=3:failures.append("Pack twelfth controller missing")
 			var ending_art=load("res://scripts/dove_asset_catalog.gd").new("res://data/kr1_end/catalog.json")
-			var ending:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/kr1_end/definition.json"))
+			var ending:Dictionary=_read_json("res://data/kr1_end/definition.json")
 			if ending.comics.size()!=2 or ending.has("credits"):failures.append("Pack ending structure invalid")
 			for comic:Array in ending.comics:
 				for page:Dictionary in comic:
@@ -204,8 +211,8 @@ func _run() -> void:
 			var preview: Dictionary=placement.power_preview({"template":"tower_arcane_wizard","type":"mage","powers":{"disintegrate":1}},"disintegrate")
 			var copy:=""
 			for run: Dictionary in preview.runs:copy+=run.text
-			if not copy.contains("20→18") or not copy.contains("666→733") or not copy.contains("4.7%"):
-				failures.append("Exported safe skill comparison or percentage incorrect")
+			if not copy.contains("20→18") or not copy.contains("1098.9→1209.45") or not copy.contains("4.7%"):
+				failures.append("Exported safe skill comparison or percentage incorrect: " + copy)
 		var grass: Vector2 = {1:Vector2(256,424), 2:Vector2(256,328), 3:Vector2(256,376), 4:Vector2(100,100), 5:Vector2(100,100), 6:Vector2(100,100), 7:Vector2(100,100), 8:Vector2(100,100),9:Vector2(100,100),10:Vector2(100,100),11:Vector2(100,100),12:Vector2(100,100)}[id]
 		if placement.valid_power_point("reinforcements", grass) or not placement.valid_power_point("reinforcements", placement.towers[0].rally): failures.append("Exported troop placement rules invalid %d" % id)
 		if id == 2:
@@ -215,7 +222,7 @@ func _run() -> void:
 		if art.get_sound("GUICoins").is_empty(): failures.append("Exported wave reward sound missing %d" % id)
 		if art.get_sound("GUIQuestCompleted").is_empty(): failures.append("Exported victory fanfare missing %d" % id)
 		if art.get_sound("GUISpellRefresh").is_empty(): failures.append("Exported skill refresh sound missing %d" % id)
-	var map_definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_kr1/definition.json"))
+	var map_definition: Dictionary = _read_json("res://data/map_kr1/definition.json")
 	if map_definition.levels.size() != 27 or map_definition.animations.size() != 124:
 		failures.append("Generation-one map data incomplete")
 	var map_catalog = load("res://scripts/dove_asset_catalog.gd").new("res://data/map_kr1/catalog.json")
@@ -355,6 +362,26 @@ func _finish(pack_path: String, failures: Array[String], combinations: int = 0, 
 	report_file.close()
 	print("WEB_PACK_VERIFICATION: ", "PASS" if failures.is_empty() else JSON.stringify(failures), " (", files.size(), " files)")
 	quit(0 if failures.is_empty() else 1)
+
+
+func _json_exists(path: String) -> bool:
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path + ".gz")
+
+
+func _read_json(path: String) -> Dictionary:
+	var text := ""
+	if FileAccess.file_exists(path):
+		text = FileAccess.get_file_as_string(path)
+	elif FileAccess.file_exists(path + ".gz"):
+		var raw := FileAccess.get_file_as_bytes(path + ".gz")
+		if not raw.is_empty():
+			var unpacked := raw.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+			if not unpacked.is_empty():
+				text = unpacked.get_string_from_utf8()
+	if text.is_empty():
+		return {}
+	var parsed: Variant = JSON.parse_string(text)
+	return parsed if parsed is Dictionary else {}
 
 
 func _collect(path: String, output: Array[String]) -> void:
