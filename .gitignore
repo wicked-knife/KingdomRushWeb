@@ -25,6 +25,7 @@ __pycache__/
 !/reports/content_catalog.json
 !/reports/content_downloads.json
 !/reports/dove_2106_transition.json
+!/reports/encyclopedia_assets.json
 !/reports/hero_combat_logic.json
 !/reports/heroes_assets.json
 !/reports/kr1_end_assets.json

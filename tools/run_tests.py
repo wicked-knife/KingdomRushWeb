@@ -16,6 +16,7 @@ QUICK_LOGIC = [
     "verify_dove_saves.gd",
     "verify_technology_slot_entry.gd",
     "verify_hero_room.gd",
+    "verify_encyclopedia.gd",
     "verify_dual_heroes.gd",
     "verify_difficulty.gd",
 ]
@@ -63,6 +64,7 @@ EXTENDED_PY = [
 
 NATIVE_VISUAL = [
     "hero_room_visual.gd",
+    "encyclopedia_native.gd",
     "upgrades_native.gd",
     "dual_heroes_native.gd",
     "difficulty_native.gd",
@@ -81,6 +83,7 @@ ASSET_VERIFIERS = [
     ("verify_ending_assets.py", [sys.executable, str(ROOT / "tools/verify_ending_assets.py")]),
     ("verify_wolf_death_source.py", [sys.executable, str(ROOT / "tools/verify_wolf_death_source.py")]),
     ("verify_hero_assets.py", [sys.executable, str(ROOT / "tests/verify_hero_assets.py")]),
+    ("verify_encyclopedia_assets.py", [sys.executable, str(ROOT / "tests/verify_encyclopedia_assets.py")]),
     ("verify_map_assets.py", [sys.executable, str(ROOT / "tests/verify_map_assets.py")]),
     ("test_web_packs.py", [sys.executable, str(ROOT / "tests/test_web_packs.py")]),
     ("test_asset_conversion.py", [sys.executable, str(ROOT / "tests/test_asset_conversion.py")]),

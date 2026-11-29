@@ -74,6 +74,9 @@ def resource_paths():
     heroes = json.loads((ROOT / "data/heroes/manifest.json").read_text(encoding="utf-8"))
     resources += heroes["resources"]
     data += heroes["data"] + ["res://data/heroes/manifest.json"]
+    encyclopedia = json.loads((ROOT / "data/encyclopedia/manifest.json").read_text(encoding="utf-8"))
+    resources += encyclopedia["resources"]
+    data += encyclopedia["data"] + ["res://data/encyclopedia/manifest.json"]
     for entry in content.get("combat_heroes", {}).values():
         base = "res://data/" + entry["folder"] + "/"
         combat = json.loads((ROOT / base.removeprefix("res://") / "manifest.json").read_text(encoding="utf-8"))
@@ -200,6 +203,7 @@ def main():
             "developer_menu": args.debug,
             "includes_kr1_map": True,
             "includes_hero_room": True,
+            "includes_encyclopedia": True,
             "playable_levels": level_ids(),
             "playable_modes": sorted({row["mode"] for row in combinations()}),
             "playable_combinations": combinations(),

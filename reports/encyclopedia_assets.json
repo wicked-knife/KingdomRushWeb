@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "generations": [
+    "kr1"
+  ],
+  "towers": 10,
+  "creeps": 68,
+  "tower_variants": 48,
+  "frames_pixel_verified": 204,
+  "pages": 2,
+  "thumb_crops": 80,
+  "commit": "71967ce710812a066694e7abe12537518f9ec862"
+}

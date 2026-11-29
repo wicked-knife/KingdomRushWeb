@@ -20,6 +20,7 @@ python tools/prepare_level01.py --all
 python tools/prepare_ending.py
 python tools/prepare_map.py
 python tools/prepare_heroes.py
+python tools/prepare_encyclopedia.py
 python tools/prepare_hero_combat.py --all
 python tools/prepare_saves.py
 python tools/prepare_menu_web.py

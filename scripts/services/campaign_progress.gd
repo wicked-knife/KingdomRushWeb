@@ -328,6 +328,12 @@ func mark_seen(id: String) -> bool:
 	if id.is_empty() or data.seen.get(id, false): return false
 	data.seen[id] = true; return true
 
+func is_enemy_seen(template_name: String) -> bool:
+	return bool(data.get("seen", {}).get(template_name, false))
+
+func is_tower_unlocked(tower_name: String) -> bool:
+	return tower_name not in data.get("locked_towers", [])
+
 func flush_seen(seen: Dictionary) -> void:
 	var dirty := false
 	for id: String in seen:

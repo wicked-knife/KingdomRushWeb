@@ -157,6 +157,25 @@ def collect_role_chars() -> tuple[set[str], set[str]]:
                 _collect_strings(jimo, tech.get("title", ""))
                 _collect_strings(bold, tech.get("title", ""))
 
+    enc_path = ROOT / "data/encyclopedia/definition.json"
+    if enc_path.is_file():
+        enc_def = json.loads(enc_path.read_text(encoding="utf-8"))
+        _collect_strings(jimo, enc_def.get("strings", {}))
+        _collect_strings(bold, enc_def.get("strings", {}))
+        for tower in enc_def.get("towers", []):
+            _collect_strings(jimo, tower.get("title", ""))
+            _collect_strings(bold, tower.get("title", ""))
+            for variant in tower.get("variants", []):
+                for skill in variant.get("skills", []):
+                    _collect_strings(jimo, skill.get("title", ""))
+                    _collect_strings(bold, skill.get("title", ""))
+                    for lv in skill.get("levels", []):
+                        _collect_strings(jimo, lv.get("header", ""))
+                        _collect_strings(bold, lv.get("header", ""))
+        for creep in enc_def.get("creeps", []):
+            _collect_strings(jimo, creep.get("title", ""))
+            _collect_strings(bold, creep.get("title", ""))
+
     for level_path in sorted((ROOT / "data").glob("level*/definition.json")):
         level_def = json.loads(level_path.read_text(encoding="utf-8"))
         ui = level_def.get("ui", {})

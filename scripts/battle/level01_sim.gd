@@ -600,8 +600,12 @@ func _spawn_enemy(type: String, subpath: int = -1, path: int = 0, origin: String
 	next_id += 1; enemies.append(e)
 	spawn_log.append({"tick": tick, "type": type, "path": path, "subpath": subpath, "wave": wave, "origin":origin})
 	behaviors.enemy_inserted(self,e)
+	var ignore_seen: bool = bool(t.get("ignore_seen_tracker", false)) or bool(e.get("ignore_seen_tracker", false))
+	var in_encyclopedia: bool = not str(t.get("info", {}).get("encyclopedia_portrait", "")).is_empty()
 	if data.ui.notifications.has(type) and not seen_enemies.has(type):
 		seen_enemies[type] = true; alerts.append(type)
+	if in_encyclopedia and not ignore_seen and not seen_enemies.has(type):
+		seen_enemies[type] = true
 	return e
 
 func _tower_step(tower: Dictionary) -> void:

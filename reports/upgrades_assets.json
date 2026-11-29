@@ -231,6 +231,6 @@
     "tools/upgrades_contract.py": "69e1c004c77b657a9ff102526ced1252b234dd5bc651fe70d509a228a832706a",
     "tools/prepare_upgrades.py": "c3eb06d49d6acd55be51a4e3fb53add729961442961b209b6c797771e31d670f",
     "tools/prepare_level01.py": "e2a751c2a0068d1c944d7bd7ebf934758277bba5799c4c2e6cd52e77bcdb6d27",
-    "tools/level01_export/main.lua": "6879a4ac46577ddc3a0227eb8ac7234ab7ae07e0a4f4e05ed4e7adb799430ab1"
+    "tools/level01_export/main.lua": "6ed07d77611d410233b682c0c3b6c90d29fa7ec5504b5c800883302008832fe9"
   }
 }

@@ -81,6 +81,10 @@ func _run() -> void:
 	expected.append_array(heroes.resources)
 	expected.append_array(heroes.data)
 	expected.append("res://data/heroes/manifest.json")
+	var encyclopedia: Dictionary = _read_json("res://data/encyclopedia/manifest.json")
+	expected.append_array(encyclopedia.resources)
+	expected.append_array(encyclopedia.data)
+	expected.append("res://data/encyclopedia/manifest.json")
 	for entry: Dictionary in content.get("combat_heroes",{}).values():
 		var base: String="res://data/"+entry.folder+"/"
 		var combat: Dictionary=_read_json(base+"manifest.json")
@@ -240,6 +244,22 @@ func _run() -> void:
 	if hero_catalog.get_frame("heroes", "portrait_notxt_0001").is_empty(): failures.append("Hero portrait unavailable")
 	for hero: Dictionary in hero_definition.get("heroes", []):
 		if not hero_atlas.lookup.has(hero.thumbnail) or not hero_atlas.lookup.has(hero.portrait) or not map_atlas.lookup.has(hero.map_icon): failures.append("Hero artwork unavailable " + hero.name)
+	var enc_definition: Dictionary = _read_json("res://data/encyclopedia/definition.json")
+	var enc_catalog = load("res://scripts/dove_asset_catalog.gd").new("res://data/encyclopedia/catalog.json")
+	var enc_atlas: Dictionary = enc_catalog.load_group("encyclopedia")
+	if enc_definition.get("towers", []).size() != 10 or enc_definition.get("creeps", []).size() != 68:
+		failures.append("Encyclopedia KR1 roster incomplete")
+	if enc_definition.get("source", {}).get("commit", "") != content.source.commit:
+		failures.append("Encyclopedia source does not match current Dove catalog")
+	for frame: Dictionary in enc_atlas.get("frames", {}).values():
+		if not ResourceLoader.exists(enc_atlas.texture_directory + frame.sheet): failures.append("Missing encyclopedia atlas " + frame.sheet)
+	for ui_frame: String in ["encyclopedia_bg", "encyclopedia_frame", "encyclopedia_pageNbr_clean", "encyclopedia_tower_thumbs_lock", "encyclopedia_creep_thumbs_lock"]:
+		if enc_catalog.get_frame("encyclopedia", ui_frame).is_empty(): failures.append("Encyclopedia UI frame unavailable: " + ui_frame)
+	if enc_catalog.get_sound("GUINotificationPaperOver").is_empty(): failures.append("Encyclopedia paper sound unavailable")
+	for tower_row: Dictionary in enc_definition.get("towers", []):
+		if not enc_atlas.lookup.has(tower_row.thumbnail) or not enc_atlas.lookup.has(tower_row.portrait): failures.append("Encyclopedia tower artwork unavailable: " + str(tower_row.name))
+	for creep_row: Dictionary in enc_definition.get("creeps", []):
+		if not enc_atlas.lookup.has(creep_row.thumbnail) or not enc_atlas.lookup.has(creep_row.portrait): failures.append("Encyclopedia creep artwork unavailable: " + str(creep_row.template_name))
 	if sim_script == null: failures.append("First-level simulation cannot be loaded")
 	else:
 		var simulation = sim_script.new(definition)

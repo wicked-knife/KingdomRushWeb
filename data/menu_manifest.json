@@ -125,17 +125,17 @@
     },
     "subset_chars": 2766,
     "web_resources": {
-      "res://data/fonts_web/msyh.ttf": "7c0687198c0be86e4ee514b2528bea693b7936e81b51a5f4b7a81bf6aab5d957",
-      "res://data/fonts_web/msyhbd.ttf": "4fb3c0f9641701730e383fffd859e87a0088fc23605cb27ce250dfe5c8e43ec9",
-      "res://data/fonts_web/JIMOJW.ttf": "1682e6bc6eeba1636e4fa7dc9a45fd95d2c5f72dfbab4439fea31f601a5b121a",
+      "res://data/fonts_web/msyh.ttf": "bd01325a81362c93186bced37d6184c8afb7ae18ea90071132bd4e8f0d9f368a",
+      "res://data/fonts_web/msyhbd.ttf": "5d4d6e768eade5988ed91e9330cd4e141ce7f8a04a0b0b2d9b2e4104764cd5db",
+      "res://data/fonts_web/JIMOJW.ttf": "6be09a3672e8b8eecba9e568c090544f083237a3297210d969b8a844f49c781a",
       "res://data/fonts_web/Comic Book Italic.ttf": "bd7e13f8fc1fb4dca3e5b5adb0941b1f101d8fe40f7cc3dbb434fd5103a6306f",
       "res://data/fonts_web/TOONISH.ttf": "27e05f9dee922d6523892771db9a0eb011cc4881fec33d9f71728b9a7b5414fa",
-      "res://data/fonts_web/NotoSansCJKkr-Regular.otf": "8e26d88d897ddd5f0d0f0c72bf0e5291dd14f2160e9786bdbc462ff860090ba4"
+      "res://data/fonts_web/NotoSansCJKkr-Regular.otf": "ad488ecf4dfffe9ab5aa28ddd82aa77fb48ac463c8949d4fcc3b100f8e434f78"
     },
     "subset_chars_by_font": {
       "msyh": 2766,
-      "msyhbd": 1044,
-      "JIMOJW": 1360
+      "msyhbd": 1067,
+      "JIMOJW": 1377
     }
   }
 }

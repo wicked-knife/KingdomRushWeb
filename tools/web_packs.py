@@ -23,7 +23,7 @@ COALESCE_BUCKET_LIMIT = 512 * 1024
 JSON_COMPRESS_MIN_BYTES = 16 * 1024
 INDEX = "data/web_packs.json"
 HEADER_SIZE = 112
-SCREEN_SCOPES = ("map", "heroes", "kr1_end")
+SCREEN_SCOPES = ("map", "heroes", "encyclopedia", "kr1_end")
 PLAIN_JSON_PATHS = frozenset({
     "data/web_packs.json",
     "data/menu_manifest.json",
@@ -197,6 +197,7 @@ def resource_owners():
     content = json.loads((ROOT / "data/campaign_content.json").read_text(encoding="utf-8"))
     manifest("data/map_kr1", "map")
     manifest("data/heroes", "heroes")
+    manifest("data/encyclopedia", "encyclopedia")
     if "12" in content["levels"]:manifest("data/kr1_end", "kr1_end")
     for key, row in content["levels"].items():
         bundle = "level%02d" % int(key)
@@ -404,7 +405,7 @@ def split_export(source, output):
     (output / "packs").mkdir(exist_ok=True)
     entries = read_pack(source)
     groups, content = classify(source, entries)
-    bundles = {"map": [], "heroes": []}
+    bundles = {"map": [], "heroes": [], "encyclopedia": []}
     if "12" in content["levels"]:bundles["kr1_end"] = []
     bundles.update({"level%02d" % int(key): [] for key in content["levels"]})
     bundles.update({"hero:" + key: [] for key in content.get("combat_heroes", {})})

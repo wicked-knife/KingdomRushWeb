@@ -6,9 +6,11 @@ const Layout = preload("res://scripts/battle/dove_ui_layout.gd")
 const Animations = preload("res://scripts/map/map_animations.gd")
 const Interface = preload("res://scripts/map/map_interface.gd")
 const HeroRoom = preload("res://scripts/map/hero_room.gd")
+const EncyclopediaRoom = preload("res://scripts/map/encyclopedia_room.gd")
 const FlagAnimation = preload("res://scripts/map/dove_map_flag.gd")
 var hero_room: Control
 var upgrades_room: Control
+var encyclopedia_room: Control
 var catalog: RefCounted
 var progress: RefCounted
 var definition: Dictionary
@@ -309,6 +311,7 @@ func _action(action: String, args: Dictionary = {}) -> void:
 	hits.clear(); volume_drag.clear()
 	_set_hovered("")
 	if action != "upgrades" and upgrades_room != null: upgrades_room.hide()
+	if action != "encyclopedia" and encyclopedia_room != null: encyclopedia_room.hide()
 	match action:
 		"upgrades":
 			overlay = "upgrades"; touches.clear()
@@ -321,6 +324,12 @@ func _action(action: String, args: Dictionary = {}) -> void:
 			if hero_room == null:
 				hero_room = HeroRoom.new(); add_child(hero_room); hero_room.initialize(self)
 			hero_room.open()
+		"encyclopedia":
+			overlay = "encyclopedia"; touches.clear()
+			if hero_room != null: hero_room.hide()
+			if encyclopedia_room == null:
+				encyclopedia_room = EncyclopediaRoom.new(); add_child(encyclopedia_room); encyclopedia_room.initialize(self)
+			encyclopedia_room.open()
 		"level":
 			if not progress.is_unlocked(int(args.id)): return
 			selected_level = int(args.id); mode = 1; overlay = "level"
@@ -340,6 +349,7 @@ func _action(action: String, args: Dictionary = {}) -> void:
 func close_overlay() -> void:
 	if hero_room != null: hero_room.hide()
 	if upgrades_room != null: upgrades_room.hide()
+	if encyclopedia_room != null: encyclopedia_room.hide()
 	overlay = ""; pointer = Vector2(-1000, -1000); _set_hovered(""); hits.clear(); touches.clear(); volume_drag.clear(); queue_redraw()
 func show_message(value: String) -> void:
 	message = value; message_until = animation_player.time + 3; queue_redraw()

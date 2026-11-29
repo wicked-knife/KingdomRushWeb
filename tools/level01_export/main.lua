@@ -181,6 +181,7 @@ local function run()
     if not E.entities[id] and (has("arcane") or has("paladin") or has("juggernaut") or has("musketeer") or has("snow") or has("tesla") or has("wasteland")) then load_game_template(id) end
     assert(E.entities[id],spec.folder..": "..origin.." -> missing template "..id)
     local t=E:get_template(id);local filtered={};for _,key in ipairs(fields) do if t[key]~=nil then filtered[key]=clean(t[key]) end end
+    if t.ignore_seen_tracker ~= nil then filtered.ignore_seen_tracker = t.ignore_seen_tracker end
     if spec.export.validate_callbacks then
       local supported={main_script=true,editor=true,editor_script=true,nav_grid=true,nav_path=true,pos=true,tower_upgrade_persistent_data=true,idle_flip=true,tower_holder=true,user_power=true,user_selection=true}
       for _,key in ipairs(fields) do supported[key]=true end
@@ -239,8 +240,9 @@ local function run()
   for _,npath in ipairs({"kr1/data/notifications.lua","kr1/generations/kr1/notifications.lua"}) do
     for k,v in pairs(chunk(npath)) do all_notifications[k]=v end
   end
+  local enc_gen = type(spec.generation) == "string" and spec.generation or ("kr" .. tostring(spec.generation or 1))
   local encyclopedia_map={}
-  for _,entry in ipairs(chunk("kr1/generations/kr1/encyclopedia_entries.lua")) do
+  for _,entry in ipairs(chunk("kr1/generations/" .. enc_gen .. "/encyclopedia_entries.lua")) do
     encyclopedia_map[entry.template_name]=entry
   end
   for id,t in pairs(out.templates) do

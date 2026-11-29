@@ -2716,6 +2716,14 @@
       "folder": "hero_alleria_combat"
     }
   },
+  "encyclopedia": {
+    "folder": "encyclopedia",
+    "generations": [
+      "kr1"
+    ],
+    "towers_per_page": 20,
+    "creeps_per_page": 64
+  },
   "runtime_fields": {
     "eb_jt": [
       {

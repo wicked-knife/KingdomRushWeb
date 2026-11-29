@@ -21,8 +21,9 @@ func draw() -> void:
 	for item: Array in buttons:
 		var at := Vector2(float(item[3]) - 113, 898)
 		var hero_button: bool = item[2] == "英雄"
-		var available: bool = hero_button or item[2] == "科技"
-		var action: String = "heroes" if hero_button else "upgrades"
+		var enc_button: bool = item[2] == "图鉴"
+		var available: bool = hero_button or item[2] == "科技" or enc_button
+		var action: String = "heroes" if hero_button else ("encyclopedia" if enc_button else "upgrades")
 		var hovered_btn: bool = available and view.hovered == action + str({})
 		var dual_hero: bool = hero_button and view.progress.heroes.selected.size() >= 2
 		if dual_hero:

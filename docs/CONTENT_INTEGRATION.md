@@ -20,6 +20,7 @@
 | `scripts/battle/dove_heroes.gd` | 多英雄通用出生、移动、经验、死亡复活与分派；专属战斗拆分至 `dove_hero_malik.gd`、`dove_hero_alleria.gd` |
 | `tools/upgrades_contract.py` | 逐科技追踪可达模板、动画、帧与声音；缺项阻止导出 |
 | `scripts/battle/dove_behaviors.gd` | 显式源 ID 到 Godot 模块分派；只接受登记的等价名称 |
+| `tools/prepare_encyclopedia.py` | 按目录 `encyclopedia.generations` 离线求值并打包图鉴资源与动态难度／科技变体 |
 | `tools/web_bootstrap.py` | 同一目录生成发布文件清单与组合回执 |
 
 目录不手填金币、生命和波次；这些字段来自 Dove。导出沿波次与布局追踪弹丸、士兵、召唤物、状态、光环、生成器、动画与声音；能力声明补充可购买而未出现在初始布局的塔。缺少资源、模板、行为、回调或模式时，必须报告内容 ID、引用者和缺项，阻止开放。

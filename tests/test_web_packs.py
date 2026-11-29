@@ -76,6 +76,7 @@ class PackContracts(unittest.TestCase):
             memory_blob(["boot.txt"], b"boot"),
             memory_blob(["data/map_kr1/atlas.png"], b"M" * 4000),
             memory_blob(["data/heroes/atlas.png"], b"H" * 4000),
+            memory_blob(["data/encyclopedia/atlas.png"], b"E" * 4000),
             memory_blob(["data/level01/manifest.json"], b'{"schema_version":1}'),
             memory_blob(["data/level02/manifest.json"], b'{"schema_version":2}'),
             memory_blob(["data/level03/manifest.json"], b'{"schema_version":3}'),
@@ -88,6 +89,7 @@ class PackContracts(unittest.TestCase):
             "boot.txt": {"boot"},
             "data/map_kr1/atlas.png": {"map"},
             "data/heroes/atlas.png": {"heroes"},
+            "data/encyclopedia/atlas.png": {"encyclopedia"},
             "data/level01/manifest.json": {"level01"},
             "data/level02/manifest.json": {"level02"},
             "data/level03/manifest.json": {"level03"},
@@ -101,8 +103,8 @@ class PackContracts(unittest.TestCase):
              patch.object(packs, "SMALL_GROUP_LIMIT", 4096):
             index, report = packs.split_export(source, self.root / "coalesced")
         self.assertTrue(report["verification"]["passed"])
-        # Expected packs: 5 single-consumer (map, heroes, level01..03) + 1 shared core (absorbing shared_23) + 1 coalesced map SFX = 7.
-        self.assertEqual(len(index["packs"]), 7)
+        # Expected packs: 6 single-consumer (map, heroes, encyclopedia, level01..03) + 1 shared core (absorbing shared_23) + 1 coalesced map SFX = 8.
+        self.assertEqual(len(index["packs"]), 8)
         # Single-consumer manifests stay strictly private (level01 must not receive level02/manifest.json).
         l1_files = {
             e.name
@@ -112,16 +114,24 @@ class PackContracts(unittest.TestCase):
         self.assertIn("data/level01/manifest.json", l1_files)
         self.assertNotIn("data/level02/manifest.json", l1_files)
         self.assertNotIn("data/heroes/atlas.png", l1_files)
-        # Map must never pull hero artwork or battle-only core atlas.
+        self.assertNotIn("data/encyclopedia/atlas.png", l1_files)
+        # Map must never pull hero or encyclopedia artwork or battle-only core atlas.
         map_files = {
             e.name
             for sha in index["bundles"]["map"]
             for e in packs.read_pack(self.root / "coalesced" / index["packs"][sha]["url"])
         }
         self.assertNotIn("data/heroes/atlas.png", map_files)
+        self.assertNotIn("data/encyclopedia/atlas.png", map_files)
         self.assertNotIn("data/battle_shared/core/atlas_0.png", map_files)
         self.assertIn("sfx_map_heroes.ogg", map_files)
         self.assertIn("sfx_map_levels.ogg", map_files)
+        enc_files = {
+            e.name
+            for sha in index["bundles"]["encyclopedia"]
+            for e in packs.read_pack(self.root / "coalesced" / index["packs"][sha]["url"])
+        }
+        self.assertEqual(enc_files, {"data/encyclopedia/atlas.png"})
 
     def test_json_slimming_and_gzip_compression_roundtrip(self):
         source = self.root / "json_opt.pck"

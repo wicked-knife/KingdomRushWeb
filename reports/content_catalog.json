@@ -107,7 +107,7 @@
       "reason": "Runtime dependency missing from export manifest: res://scripts/battle/dove_behaviors.gd -> res://scripts/battle/dove_bfg.gd"
     }
   ],
-  "publication_resources": 400,
-  "publication_data": 121,
+  "publication_resources": 404,
+  "publication_data": 126,
   "failures": []
 }
