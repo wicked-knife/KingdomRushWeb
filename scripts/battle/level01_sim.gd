@@ -746,7 +746,8 @@ func _predict(e: Dictionary, seconds: float) -> Vector2:
 
 func _soldier(type: String, home: String, slot: int, point: Vector2, rally: Vector2) -> Dictionary:
 	var t: Dictionary = templates[type]
-	var s := {"id": next_id, "template": type, "home": home, "slot": slot, "pos": point, "dest": _formation(rally, slot, tower_by_id(home)), "hp": float(t.health.hp_max), "max_hp": float(t.health.hp_max), "target": 0, "attack_at": tick, "pending": {}, "state": "idle", "state_at": tick, "dead_at": -1, "last_hit": tick, "regen_at": tick, "born_at": tick, "expires": -1, "flip": false, "variant": rng.randi_range(1, 3)}
+	var hp_max := float(t.health.get("hp_max", 1))
+	var s := {"id": next_id, "template": type, "home": home, "slot": slot, "pos": point, "dest": _formation(rally, slot, tower_by_id(home)), "hp": hp_max, "max_hp": hp_max, "target": 0, "attack_at": tick, "pending": {}, "state": "idle", "state_at": tick, "dead_at": -1, "last_hit": tick, "regen_at": tick, "born_at": tick, "expires": -1, "flip": false, "variant": rng.randi_range(1, 3)}
 	s.rally_center = rally
 	s.attack_started_at = 0
 	s.attack_at = maxi(tick, _melee_period(t))
@@ -806,6 +807,7 @@ func _soldier_move(s: Dictionary, point: Vector2, speed_value: float) -> bool:
 
 func _soldier_step(s: Dictionary) -> void:
 	if s.has("hero"):heroes.step(self,s);return
+	if s.template == "soldier_alleria_wildcat": heroes.step_wildcat(self, s); return
 	if Behaviors.AdvancedBarrack.supports(s.template): Behaviors.AdvancedBarrack.step(self,s); return
 	if s.hp <= 0: return
 	if s.expires >= 0 and tick >= s.expires: _retire(s); return
@@ -998,7 +1000,7 @@ func _healer_step(e: Dictionary, template: Dictionary) -> bool:
 func _state(unit: Dictionary, state: String, restart: bool = false) -> void:
 	if unit.get("source_corpse",false) or unit.has("rage_job") or unit.has("mixed_melee_job"): unit.playback_loop = state in ["idle","idle2","running","running2","walkingRightLeft","walkingUp","walkingDown"]
 	if unit.state != state or restart: unit.state = state; unit.state_at = tick
-	if unit.has("hero"): unit.playback_loop = state in ["idle","running"]
+	if unit.has("hero") or unit.template == "soldier_alleria_wildcat": unit.playback_loop = state in ["idle","running"]
 
 func _unblock(unit: Dictionary) -> void:
 	if unit.has("target") and unit.target != 0:
@@ -1088,6 +1090,8 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 				victory_animation_end = maxi(victory_animation_end, int(unit.state_at) + SpriteAnimation.duration(animations, SpriteAnimation.key(sprite, unit.state)))
 			gold += int(unit_gold(unit) * float(data.rules.enemy_gold_factor)); kills += 1
 			if t.sound_events.has("death") and not unit.has("boss"): event.emit("sound", {"id": t.sound_events.death})
+		elif unit.template == "soldier_alleria_wildcat":
+			heroes.wildcat_died(self, unit, type)
 		elif unit.home != "":
 			var tower := tower_by_id(unit.home)
 			if not tower.is_empty():
@@ -1095,12 +1099,12 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 				tower.slots[unit.slot] = -(tick + frames(float(t.health.dead_lifetime)))
 	return actual
 
-func _projectile(type: String, target: int, from: Vector2, to: Vector2, flight: float, attacker: Dictionary = {}) -> void:
+func _projectile(type: String, target: int, from: Vector2, to: Vector2, flight: float, attacker: Dictionary = {}) -> Dictionary:
 	var bullet: Dictionary = templates[type].bullet
 	var duration := frames(flight)
 	var b := {"template": type, "target": target, "from": from, "to": to, "pos": from, "at": tick, "duration": duration, "done": false,
 		"velocity": Projectile.launch(from, to, duration / 30.0, bullet), "initial_rotation": rng.randf_range(-PI / 2, PI / 2) if bullet.has("rotation_speed") else 0.0,
-		"rotation": 0.0, "hidden": float(bullet.get("hide_radius", 0)) > 0}
+		"rotation": 0.0, "hidden": float(bullet.get("hide_radius", 0)) > 0 and int(bullet.get("target_num", 1)) <= 1}
 	b.source = attacker.get("id", 0)
 	if behaviors.projectile_role(templates[type]) == "bomb":
 		# Musketeer shrapnel retains its independent 30 Hz coroutine adapter.
@@ -1121,12 +1125,16 @@ func _projectile(type: String, target: int, from: Vector2, to: Vector2, flight: 
 		add_effect(str(bullet.get("start_fx","")),from,{"rotation":(to-from).angle()})
 	elif behaviors.projectile_role(templates[type]) == "arrow_missile":
 		b.last_step = tick; b.seeking = false; b.hit_distance = float(bullet.hit_distance)
+		b.target_num = int(bullet.get("target_num", 1))
+		b.hitted_targets = {}
+		if target != 0: b.hitted_targets[target] = true
 	elif behaviors.projectile_role(templates[type]) == "cluster":
 		Behaviors.Bfg.cluster_insert(self,b,bullet)
 	elif behaviors.projectile_role(templates[type]) == "missile": b.playback_state = "flying"
 	projectiles.append(b)
 	var sounds: Dictionary = templates[type].get("sound_events", {})
 	if sounds.has("insert"): event.emit("sound", {"id": sounds.insert})
+	return b
 
 func _bullet_step(p: Dictionary) -> void:
 	var b: Dictionary = templates[p.template].bullet
@@ -1157,6 +1165,7 @@ func _bullet_step(p: Dictionary) -> void:
 		p.merge(Projectile.sample_bomb(p,b,(tick-p.at)/30.0),true)
 	else:
 		p.merge(Projectile.sample(p, b, (tick - p.at) / 30.0), true)
+		if b.has("particles_name"): ArrowMissile.trail(self, p, b)
 	if behavior not in ["bolt","arrow_missile"] and ratio < 1: return
 	p.done = true
 	var did_hit := false
@@ -1190,7 +1199,10 @@ func _bullet_step(p: Dictionary) -> void:
 			did_hit = true
 			var raw: float = (rng.randi_range(int(p.get("damage_min", b.damage_min)), int(p.get("damage_max", b.damage_max))) + float(b.get("damage_inc",0)) * int(p.get("level",p.get("elf_level",0)))) * float(p.get("damage_factor",1.0))
 			# Ranged damage originates from a projectile, which has no health to reflect into.
-			damage(target, raw, int(b.damage_type), 0, float(b.get("reduce_armor", 0)))
+			var applied: float = damage(target, raw, int(b.damage_type), 0, float(b.get("reduce_armor", 0)))
+			if int(p.get("xp_dest_id", 0)) != 0 and float(b.get("xp_gain_factor", 0)) > 0:
+				var xp_owner := unit_by_id(int(p.xp_dest_id))
+				if not xp_owner.is_empty() and xp_owner.has("hero"): xp_owner.hero.xp_queued += applied * float(b.xp_gain_factor)
 			if p.get("critical", false): add_effect("pop_crit", target.pos + Vector2(0, float(templates.pop_crit.pop_y_offset)))
 			if target.hp > 0 and p.has("elf_level"):
 				if b.has("mod"): modifiers.apply(self,b.mod,target,int(p.elf_level),str(p.source),-1,float(p.damage_factor))
@@ -1202,6 +1214,20 @@ func _bullet_step(p: Dictionary) -> void:
 					modifiers.apply(self,modifier_name,target,maxi(1,int(p.get("level",b.get("level",0)))),str(p.source),-1,float(p.damage_factor), {"value":raw,"type":int(b.damage_type),"reduce_armor":float(b.get("reduce_armor",0))})
 			if behavior != "bolt": add_effect(str(b.get("hit_fx", "")), hit)
 			add_effect(str(b.get("hit_blood_fx", "")), hit, {"rotation": p.rotation})
+	if behavior == "arrow_missile":
+		if did_hit:
+			p.target_num = int(p.get("target_num", 1)) - 1
+			if int(p.target_num) > 0 and ArrowMissile.retarget_next(self, p, b):
+				p.done = false
+				p.last_step = tick - 1
+				_bullet_step(p)
+				return
+		elif not target.is_empty() and target.hp > 0 and int(p.get("target_num", 1)) > 1:
+			if ArrowMissile.retarget_miss(self, p, b):
+				p.done = false
+				p.last_step = tick - 1
+				_bullet_step(p)
+				return
 	if p.template == "spear_legionnaire" and not did_hit:
 		if (_terrain_flags(p.to) & 2) != 0: add_effect(b.miss_fx_water, p.to)
 		else: effects.append({"raw_frame":b.miss_decal,"pos":p.to,"at":tick,"duration":63,"rotation":-PI*0.5*(1+(0.5-rng.randf())*0.35),"anchor":vec(b.get("miss_decal_anchor",{"x":0.5,"y":0.5}))})

@@ -1,8 +1,9 @@
--- Source-only actor bundle. Never opens game saves, plugins or the game itself.
+-- Source-only actor bundle exporter. Never opens game saves, plugins or the game itself.
 function love.load()
   local ok,err=xpcall(function()
     local root=assert(os.getenv("DOVE_SOURCE_DIR"))
     local output=assert(os.getenv("DOVE_EXPORT_PATH"))
+    local hero_id=os.getenv("DOVE_HERO_ID") or "hero_malik"
     package.path=root.."/?.lua;"..root.."/all/?.lua;"..root.."/kr1/?.lua;"..root.."/kr1/?/init.lua;"..package.path
     require("lib.klua.table"); require("all.constants")
     local V=require("lib.klua.vector")
@@ -39,12 +40,32 @@ function love.load()
     chunk("all/components.lua"); package.loaded.components=true
     chunk("all/templates.lua"); package.loaded.templates=true
     chunk("kr1/game_templates_utils.lua"); package.loaded.game_templates_utils=true
+    if hero_id=="hero_alleria" then
+      local heroes_lua=read("kr1/heroes.lua")
+      local a=assert(heroes_lua:find('tt = RT("ps_arrow_multishot_hero_alleria")',1,true))
+      local b=assert(heroes_lua:find('\ntt = RT(',a+1,true))
+      chunk("kr1/heroes.lua",'local tt;'..heroes_lua:sub(a,b-1))
+    end
     local registry=require("heroes.registry")
-    registry:init();registry:ensure_template("hero_malik")
-    for _,path in ipairs({"kr1/heroes/registry.lua","kr1/heroes/name_style.lua","kr1/heroes/hero_malik/init.lua","kr1/heroes/hero_malik/templates.lua","kr1/heroes/hero_malik/groups.lua","kr1/heroes/hero_malik/animations.bin"}) do inputs[path]=true end
-    names[E:get_template("hero_malik").main_script.update]="game_scripts.hero_malik.update"
-    names[E:get_template("hero_malik").hero.fn_level_up]="game_scripts.hero_malik.level_up"
-    names[E:get_template("aura_malik_fissure").main_script.update]="game_scripts.aura_malik_fissure.update"
+    registry:init();registry:ensure_template(hero_id)
+    for _,path in ipairs({"kr1/heroes/registry.lua","kr1/heroes/name_style.lua","kr1/heroes/"..hero_id.."/init.lua","kr1/heroes/"..hero_id.."/templates.lua","kr1/heroes/"..hero_id.."/groups.lua","kr1/heroes/"..hero_id.."/animations.bin"}) do inputs[path]=true end
+    if hero_id=="hero_malik" then
+      names[E:get_template("hero_malik").main_script.update]="game_scripts.hero_malik.update"
+      names[E:get_template("hero_malik").hero.fn_level_up]="game_scripts.hero_malik.level_up"
+      names[E:get_template("aura_malik_fissure").main_script.update]="game_scripts.aura_malik_fissure.update"
+    elseif hero_id=="hero_alleria" then
+      inputs["kr1/heroes/hero_alleria/sounds.lua"]=true
+      names[E:get_template("hero_alleria").main_script.update]="game_scripts.hero_alleria.update"
+      names[E:get_template("hero_alleria").hero.fn_level_up]="game_scripts.hero_alleria.level_up"
+      names[E:get_template("arrow_multishot_hero_alleria").main_script.insert]="game_scripts.arrow_multishot_hero_alleria.insert"
+      local wc=E:get_template("soldier_alleria_wildcat")
+      names[wc.main_script.insert]="game_scripts.soldier_alleria_wildcat.insert"
+      names[wc.main_script.update]="game_scripts.soldier_alleria_wildcat.update"
+      names[wc.fn_level_up]="game_scripts.soldier_alleria_wildcat.level_up"
+      names[wc.info.fn]="game_scripts.soldier_alleria_wildcat.get_info"
+    else
+      error("Unsupported hero_id: "..tostring(hero_id))
+    end
     local function clean(v)
       if type(v)=="function" then return assert(names[v],"Unmapped source callback") end
       if type(v)=="number" and math.abs(v)==math.huge then return v>0 and 1e99 or -1e99 end
@@ -58,12 +79,13 @@ function love.load()
       if type(v)~="table" then return v end
       local out={}; for k,value in pairs(v) do out[k]=clean(value) end;return out
     end
-    local fields={"template_name","render","health","health_bar","motion","unit","soldier","melee","sound_events","ui","regen","tween","info","vis","hero","nav_grid","modifier","stun","aura"}
-    local refs={hit_aura=true,hit_fx=true,hit_decal=true,fx=true,mod=true,tombstone_decal=true}
+    local fields={"template_name","render","health","health_bar","motion","unit","soldier","melee","ranged","timed_attacks","sound_events","ui","regen","tween","info","vis","hero","nav_grid","modifier","stun","aura","bullet","particle_system","extra_arrows","extra_arrows_range","fn_level_up"}
+    local refs={hit_aura=true,hit_fx=true,hit_decal=true,hit_blood_fx=true,fx=true,mod=true,tombstone_decal=true,bullet=true,entity=true,particles_name=true,miss_fx=true,miss_fx_water=true}
     local out={templates={},behaviors={},dependencies={},callbacks={},inputs=inputs}
     local function export(id)
       if out.templates[id] then return end
       local t=assert(E:get_template(id),id);local row={}; for _,key in ipairs(fields) do if t[key]~=nil then row[key]=clean(t[key]) end end
+      if t.bullet and t.main_script and t.main_script.update then row.behavior=clean(t.main_script.update) end
       out.templates[id]=row
       if t.hero then row.hero_rally={immune_to=tonumber(t.nav_rally.immune_to),requires_node_nearby=t.nav_rally.requires_node_nearby} end
       if t.main_script and t.main_script.update then out.behaviors[id]=clean(t.main_script.update) end
@@ -78,20 +100,25 @@ function love.load()
       for child in pairs(found) do out.dependencies[id][#out.dependencies[id]+1]=child; export(child) end
       table.sort(out.dependencies[id])
     end
-    export("hero_malik")
+    export(hero_id)
     -- These dependencies are created by the shared hero death coroutine.
     for _,id in ipairs({"fx_soldier_desintegrate","fx_unit_explode","decal_blood_pool"}) do
-      export(id);table.insert(out.dependencies.hero_malik,id)
+      export(id);table.insert(out.dependencies[hero_id],id)
     end
     local GS=chunk("kr1/game_settings.lua")
     out.rules={hero_xp_thresholds=GS.hero_xp_thresholds,hero_xp_gain_per_difficulty_mode=GS.hero_xp_gain_per_difficulty_mode,soldier_regen_factor=GS.soldier_regen_factor}
     out.rules.death_hide_types=bit.bor(DAMAGE_DISINTEGRATE,DAMAGE_EAT,DAMAGE_HOST)
     local strings=chunk("_assets/kr1-desktop/strings/zh-Hans.lua")
     out.strings={}
-    for id,t in pairs(out.templates) do if t.info then local key=(t.info.i18n_key or string.upper(id)).."_NAME";out.strings[key]=strings[key] or key end end
+    for id,t in pairs(out.templates) do
+      if t.info then
+        local key=(t.info.i18n_key or string.upper(id)).."_NAME"
+        out.strings[key]=strings[key] or key
+      end
+    end
     inputs["kr1/hero_scripts.lua"]=true;inputs["kr1/hero_utils.lua"]=true;inputs["all/script_utils.lua"]=true
     inputs["all/level_utils.lua"]=true;inputs["all/grid_db.lua"]=true;inputs["all/systems/health.lua"]=true
-    for _,path in ipairs({"all/grid_a_star.lua","all/path_db.lua","all/utils.lua","all/systems/render.lua","all/systems/level.lua","all-desktop/game_gui.lua"})do inputs[path]=true end
+    for _,path in ipairs({"all/grid_a_star.lua","all/path_db.lua","all/utils.lua","all/systems/render.lua","all/systems/level.lua","all-desktop/game_gui.lua","all/scripts.lua"})do inputs[path]=true end
     local json=require("lib.json")
     local function encode(v)
       if type(v)=="number" then return string.format("%.17g",v) end

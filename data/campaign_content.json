@@ -2393,7 +2393,9 @@
     "game_scripts.mod_veznan_tower.update": "veznan_block",
     "game_scripts.veznan_souls_aura.update": "veznan_souls",
     "game_scripts.veznan_soul.update": "veznan_soul",
-    "kr1.level12.veznan_portal.update": "veznan_portal"
+    "kr1.level12.veznan_portal.update": "veznan_portal",
+    "game_scripts.hero_alleria.update": "hero_alleria",
+    "game_scripts.soldier_alleria_wildcat.update": "alleria_wildcat"
   },
   "behavior_aliases": {
     "game_scripts.tower_archer.update": "scripts.tower_archer.update",
@@ -2461,6 +2463,8 @@
     "res://scripts/battle/dove_snow.gd",
     "res://scripts/battle/dove_power_preview.gd",
     "res://scripts/battle/dove_heroes.gd",
+    "res://scripts/battle/dove_hero_alleria.gd",
+    "res://scripts/battle/dove_hero_malik.gd",
     "res://scripts/battle/dove_grid_path.gd",
     "res://scripts/services/hero_combat.gd",
     "res://scripts/battle/dove_bfg.gd",
@@ -2640,7 +2644,14 @@
     "game_scripts.mod_veznan_tower.update",
     "game_scripts.veznan_souls_aura.update",
     "game_scripts.veznan_soul.update",
-    "kr1.level12.veznan_portal.update"
+    "kr1.level12.veznan_portal.update",
+    "game_scripts.hero_alleria.update",
+    "game_scripts.hero_alleria.level_up",
+    "game_scripts.arrow_multishot_hero_alleria.insert",
+    "game_scripts.soldier_alleria_wildcat.insert",
+    "game_scripts.soldier_alleria_wildcat.update",
+    "game_scripts.soldier_alleria_wildcat.level_up",
+    "game_scripts.soldier_alleria_wildcat.get_info"
   ],
   "runtime_callbacks": {
     "missile_bfg": {
@@ -2743,6 +2754,9 @@
   "combat_heroes": {
     "hero_malik": {
       "folder": "hero_malik_combat"
+    },
+    "hero_alleria": {
+      "folder": "hero_alleria_combat"
     }
   },
   "runtime_fields": {

@@ -23,8 +23,13 @@ func draw() -> void:
 		var hero_button: bool = item[2] == "英雄"
 		var available: bool = hero_button or item[2] == "科技"
 		var action: String = "heroes" if hero_button else "upgrades"
-		paint.image(item[1] if available and view.hovered == action + "{}" else item[0], at, Vector2.ZERO, Color.WHITE if available else Color(0.65, 0.65, 0.65))
-		if hero_button: _hero_icon(at)
+		var hovered_btn: bool = available and view.hovered == action + str({})
+		var dual_hero: bool = hero_button and view.progress.heroes.selected.size() >= 2
+		if dual_hero:
+			_dual_hero_button(at, hovered_btn)
+		else:
+			paint.image(item[1] if hovered_btn else item[0], at, Vector2.ZERO, Color.WHITE if available else Color(0.65, 0.65, 0.65))
+			if hero_button: _hero_icon(at)
 		if item[2] == "科技":
 			var points: int = view.progress.upgrade_summary().hint_available
 			if points > 0:
@@ -35,7 +40,8 @@ func draw() -> void:
 				paint.pop()
 		paint.label(item[2], Rect2(at + Vector2(50, 121), Vector2(126, 30)), 18, Color("e4bc72"), "center", "middle", 1, 1, "", "h_map")
 		if not available: paint.label("暂未开放", Rect2(at + Vector2(50, 151), Vector2(126, 24)), 15, Color("ccb58b"), "center", "middle", 1, 1)
-		if view.overlay == "": paint.hit(Rect2(at + Vector2(40, 20), Vector2(146, 152)), action if available else "unavailable")
+		var hit_box := Rect2(at + Vector2(30, 16), Vector2(166, 156)) if dual_hero else Rect2(at + Vector2(40, 20), Vector2(146, 152))
+		if view.overlay == "": paint.hit(hit_box, action if available else "unavailable")
 	if view.overlay != "":
 		paint._apply(); view.draw_rect(Rect2(Vector2.ZERO, view.view_size), Color(0, 0, 0, 0.58))
 		# Underlying HUD is also inert while a modal is open.
@@ -50,24 +56,107 @@ func draw() -> void:
 func _hero_icon(at: Vector2) -> void:
 	var selected: Array = view.progress.heroes.selected
 	if selected.is_empty(): paint.image("mapButtons_portrait_hero_0000", at); return
-	if selected.size() == 1: paint.image(view.progress.hero(selected[0]).map_icon, at); return
-	# Clip in the original 226 x 184 canvas, then map the trimmed polygon back to
-	# the derived atlas. This preserves Dove's diagonal without sampling neighbours.
-	var w := 226.0; var h := 184.0; var d := w / 5.0
-	var halves := [PackedVector2Array([Vector2.ZERO, Vector2(w / 2 + d, 0), Vector2(w / 2 - d, h), Vector2(0, h)]), PackedVector2Array([Vector2(w / 2 + d, 0), Vector2(w, 0), Vector2(w, h), Vector2(w / 2 - d, h)])]
+	paint.image(view.progress.hero(selected[0]).map_icon, at)
+
+func _dual_hero_button(at: Vector2, hovered: bool) -> void:
+	# Twin-medallion crest redesigned for dual heroes: expands the original silver
+	# wings symmetrically around two full brushed-steel hero medallions so neither
+	# face is sliced, while keeping the original crown, nameplate, and hover glow.
+	var selected: Array = view.progress.heroes.selected
+	var frame: Dictionary = view._frame("mapButtons_notxt_0002" if hovered else "mapButtons_notxt_0001")
+	if frame.is_empty(): return
 	paint._apply()
-	for i in range(2):
-		var frame: Dictionary = view._frame(view.progress.hero(selected[i]).map_icon)
+	# 1. Expanded left & right silver wings from the source crest artwork (stop above plaque top at y=109).
+	_draw_clipped_frame(frame, at, PackedVector2Array([Vector2(0, 34), Vector2(77, 34), Vector2(77, 109), Vector2(0, 109)]), Vector2(-11, 0))
+	_draw_clipped_frame(frame, at, PackedVector2Array([Vector2(150, 34), Vector2(226, 34), Vector2(226, 109), Vector2(150, 109)]), Vector2(11, 0))
+	# 2. Recessed dark-iron backing strictly tucked behind the central junction between crown, medallions, and plaque.
+	var backing := PackedVector2Array([Vector2(113.5, 40), Vector2(132, 54), Vector2(136, 112), Vector2(91, 112), Vector2(95, 54)])
+	var backing_pts := PackedVector2Array()
+	for p: Vector2 in backing: backing_pts.append(p + at)
+	view.draw_colored_polygon(backing_pts, Color("1d2126"))
+	# 3. Top center crown diamond (clipped tightly so unshifted wing tips never appear).
+	_draw_clipped_frame(frame, at, PackedVector2Array([Vector2(113.5, 8), Vector2(138, 36), Vector2(126, 51), Vector2(101, 51), Vector2(89, 36)]))
+	# 4. Symmetrical twin brushed-steel medallions (Hero 1 left, Hero 2 right).
+	var centers := [at + Vector2(83.5, 80.5), at + Vector2(143.5, 80.5)]
+	var outer_r := 31.0
+	if hovered:
+		for c: Vector2 in centers:
+			view.draw_circle(c, outer_r + 3.8, Color("ffcf33", 0.34))
+			view.draw_circle(c, outer_r + 2.0, Color("ffea70", 0.92))
+	_draw_hero_medallion(centers[1], outer_r, view.progress.hero(selected[1]).map_icon, hovered)
+	_draw_hero_medallion(centers[0], outer_r, view.progress.hero(selected[0]).map_icon, hovered)
+	# 5. Original wooden nameplate + bottom center diamond clasp on top so rims tuck cleanly.
+	_draw_clipped_frame(frame, at, PackedVector2Array([Vector2(0, 110), Vector2(226, 110), Vector2(226, 184), Vector2(0, 184)]))
+	_draw_clipped_frame(frame, at, PackedVector2Array([Vector2(113.5, 98), Vector2(125.5, 111), Vector2(113.5, 124), Vector2(101.5, 111)]))
+
+func _draw_clipped_frame(frame: Dictionary, at: Vector2, clip_poly: PackedVector2Array, offset: Vector2 = Vector2.ZERO) -> void:
+	var texture: AtlasTexture = frame.texture
+	var trim: Vector2 = frame.trim * frame.ref_scale
+	var dims: Vector2 = frame.logical_size * frame.ref_scale
+	var bounds := PackedVector2Array([trim, trim + Vector2(dims.x, 0), trim + dims, trim + Vector2(0, dims.y)])
+	var atlas_size: Vector2 = texture.atlas.get_size()
+	for polygon: PackedVector2Array in Geometry2D.intersect_polygons(clip_poly, bounds):
+		var points := PackedVector2Array(); var uv := PackedVector2Array()
+		for point: Vector2 in polygon:
+			points.append(point + offset + at)
+			uv.append((texture.region.position + (point - trim) / dims * texture.region.size) / atlas_size)
+		view.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, texture.atlas)
+
+func _draw_hero_medallion(center: Vector2, outer_r: float, icon_id: String, hovered: bool) -> void:
+	var bevel_out := outer_r - 2.1
+	var bevel_in := outer_r - 5.4
+	var mid_r := (bevel_out + bevel_in) * 0.52
+	var portrait_r := outer_r - 6.5
+	var segments := 48
+	# Subtle drop shadow & thick dark KR ink border.
+	view.draw_circle(center + Vector2(1.0, 2.8), outer_r, Color(0.03, 0.04, 0.05, 0.42))
+	view.draw_circle(center, outer_r, Color("161719"))
+	# Directional brushed-steel metallic bevel ring (top-left bright silver -> bottom-right deep steel).
+	var boost := 1.12 if hovered else 1.0
+	for i in range(segments):
+		var a0 := TAU * float(i) / float(segments)
+		var a1 := TAU * float(i + 1) / float(segments)
+		var d0 := Vector2(cos(a0), sin(a0)); var d1 := Vector2(cos(a1), sin(a1))
+		var c0_edge := _steel_color(a0, 0.0, boost); var c1_edge := _steel_color(a1, 0.0, boost)
+		var c0_mid := _steel_color(a0, 1.0, boost); var c1_mid := _steel_color(a1, 1.0, boost)
+		view.draw_polygon(
+			PackedVector2Array([center + d0 * bevel_in, center + d0 * mid_r, center + d1 * mid_r, center + d1 * bevel_in]),
+			PackedColorArray([c0_edge, c0_mid, c1_mid, c1_edge])
+		)
+		view.draw_polygon(
+			PackedVector2Array([center + d0 * mid_r, center + d0 * bevel_out, center + d1 * bevel_out, center + d1 * mid_r]),
+			PackedColorArray([c0_mid, c0_edge, c1_edge, c1_mid])
+		)
+	# Inner dark ink recess & warm dark backdrop.
+	view.draw_circle(center, bevel_in, Color("161719"))
+	view.draw_circle(center, portrait_r, Color("1c1712"))
+	# Complete hero portrait mapped from its 226x184 circle center (113.5, 80.0) into portrait_r.
+	var frame: Dictionary = view._frame(icon_id)
+	if not frame.is_empty():
 		var texture: AtlasTexture = frame.texture
 		var trim: Vector2 = frame.trim * frame.ref_scale
-		var dimensions: Vector2 = frame.logical_size * frame.ref_scale
-		var bounds := PackedVector2Array([trim, trim + Vector2(dimensions.x, 0), trim + dimensions, trim + Vector2(0, dimensions.y)])
-		for polygon: PackedVector2Array in Geometry2D.intersect_polygons(halves[i], bounds):
-			var points := PackedVector2Array(); var uv := PackedVector2Array()
-			for point: Vector2 in polygon:
-				points.append(point + at)
-				uv.append((texture.region.position + (point - trim) / frame.ref_scale) / texture.atlas.get_size())
-			view.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, texture.atlas)
+		var dims: Vector2 = frame.logical_size * frame.ref_scale
+		var atlas_size: Vector2 = texture.atlas.get_size()
+		var src_center := Vector2(113.5, 80.0)
+		var src_r := 32.8
+		var min_uv := (texture.region.position + Vector2(0.5, 0.5)) / atlas_size
+		var max_uv := (texture.region.position + texture.region.size - Vector2(0.5, 0.5)) / atlas_size
+		var pts := PackedVector2Array(); var uvs := PackedVector2Array()
+		for i in range(segments):
+			var a := TAU * float(i) / float(segments)
+			var dir := Vector2(cos(a), sin(a))
+			pts.append(center + dir * portrait_r)
+			var src_pt := src_center + dir * src_r
+			var uv := (texture.region.position + (src_pt - trim) / dims * texture.region.size) / atlas_size
+			uvs.append(Vector2(clampf(uv.x, min_uv.x, max_uv.x), clampf(uv.y, min_uv.y, max_uv.y)))
+		view.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, texture.atlas)
+	# Subtle recessed inner vignette border.
+	view.draw_arc(center, portrait_r - 0.6, 0.0, TAU, segments, Color(0.0, 0.0, 0.0, 0.32), 1.6, true)
+
+func _steel_color(angle: float, ridge: float, boost: float) -> Color:
+	var t := 0.5 + 0.5 * cos(angle + 2.15)
+	var v := clampf((0.18 + 0.56 * t + 0.24 * ridge) * boost, 0.0, 1.0)
+	return Color((60.0 + 162.0 * v) / 255.0, (66.0 + 165.0 * v) / 255.0, (72.0 + 166.0 * v) / 255.0, 1.0)
 
 func _button(normal: String, over: String, at: Vector2, action: String, args: Dictionary = {}, enabled: bool = true, caption: String = "") -> void:
 	var dimensions: Vector2 = paint.image_size(normal)

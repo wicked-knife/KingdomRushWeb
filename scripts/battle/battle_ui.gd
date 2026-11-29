@@ -124,7 +124,7 @@ func reward_bounds(fx: Dictionary) -> Rect2:
 		# Anchor the source coin/digits below the gold counter as requested.
 		return Rect2(Vector2(164 * 0.9 - fx.size.x / 2, 46), fx.size)
 	var button_size := _size("fire_0001" if fx.power == "fire" else "reinforcements_0001")
-	var center := Vector2(164 + (66 if fx.power == "reinforcements" else 0) + button_size.x / 2, 763 - button_size.y)
+	var center := Vector2(_powers_x() + 59.0 + (66 if fx.power == "reinforcements" else 0) + button_size.x / 2, 763 - button_size.y)
 	var ease := 1 - pow(1 - clampf(fx.age, 0, 1), 2)
 	return Rect2(center - Vector2(fx.size.x / 2, fx.size.y * (2 + ease) / 3), fx.size)
 
@@ -319,9 +319,10 @@ func hud() -> void:
 	paint.push(Vector2(view.view_width - 190, 2), 0.60)
 	paint.button("options_button_bg_0001", Vector2.ZERO, "%d×" % sim.speed, "speed", {}, true, "options", "numbers_bold")
 	paint.pop()
-	paint.image("bg_bottom_bar", Vector2(0, 769), Vector2(0, 1))
-	_hero_portraits()
-	paint.push(Vector2(105, 733))
+	var bar_size := _size("bg_bottom_bar")
+	paint.image("bg_bottom_bar", Vector2(0, 769), Vector2(0, 1), Color.WHITE, Vector2(maxf(1.0, view.view_width / maxf(1.0, bar_size.x)), 1.0))
+	paint.push(Vector2(_powers_x(), 733))
+	paint.image("bg_bottom_left", Vector2(0, 36), Vector2(0, 1))
 	paint.image("base_powers_bg", Vector2(20.5, 36), Vector2(0, 1))
 	for i in range(2):
 		var power := "fire" if i == 0 else "reinforcements"
@@ -341,6 +342,7 @@ func hud() -> void:
 	paint.pop()
 	wave_flags.draw()
 	_unit_info()
+	_hero_portraits()
 	for i in range(sim.alerts.size()):
 		var id: String = sim.alerts[i]
 		var icon: String = data.notifications[id].icon
@@ -356,38 +358,51 @@ func hud() -> void:
 	wave_flags.draw_tooltip()
 	_draw_wave_rewards()
 
+func _battle_heroes() -> Array:
+	return view.sim.soldiers.filter(func(s): return s.has("hero"))
+
+func _powers_x() -> float:
+	return 175.0 if _battle_heroes().size() >= 2 else 105.0
+
 func _hero_portraits() -> void:
-	var index := 0
-	for hero: Dictionary in view.sim.soldiers:
-		if not hero.has("hero"):continue
-		var enabled: bool=hero.hp>0 and hero.hero_phase!="respawn"
-		var tint := Color.WHITE if enabled else Color(0.7843,0.7843,0.7843)
-		paint.push(Vector2(15+index*84,667))
-		paint.image(view.sim.templates[hero.template].info.hero_portrait,Vector2.ZERO,Vector2.ZERO,tint)
-		paint.image("hero_portraits_0000",Vector2.ZERO,Vector2.ZERO,tint)
-		paint.image("heroPortrait_0001",Vector2.ZERO,Vector2.ZERO,tint)
-		paint.label(str(hero.hero.level),Rect2(66,65,16,16),14,Color.WHITE,"center","middle",1,1,"hero_level","numbers_bold")
-		paint.image("hero_portrait_bars_0001",Vector2(23,83),Vector2.ZERO,Color.WHITE,Vector2(clampf(float(hero.hp)/float(hero.max_hp),0,1),1))
-		var level: int=int(hero.hero.level)
-		var thresholds: Array=view.sim.data.hero_rules.hero_xp_thresholds
-		var base: float=float(thresholds[level-2]) if level>1 else 0.0
-		var fraction: float=1.0 if level>=10 else clampf((float(hero.hero.xp)-base)/(float(thresholds[level-1])-base),0,1)
-		paint.image("hero_portrait_bars_0002",Vector2(23,89),Vector2.ZERO,Color.WHITE,Vector2(fraction,1))
+	var heroes: Array = _battle_heroes()
+	var dual: bool = heroes.size() >= 2
+	for index in range(heroes.size()):
+		var hero: Dictionary = heroes[index]
+		var enabled: bool = hero.hp > 0 and hero.hero_phase != "respawn"
+		var tint := Color.WHITE if enabled else Color(0.7843, 0.7843, 0.7843)
+		var prefix := "heroPortrait_L" if (dual and index == 0) else ("heroPortrait_R" if (dual and index == 1) else "heroPortrait")
+		var x := 8.0 + float(index) * 84.0 if dual else 15.0
+		paint.push(Vector2(x, 668))
+		paint.image(view.sim.templates[hero.template].info.hero_portrait, Vector2.ZERO, Vector2.ZERO, tint)
+		paint.image("hero_portraits_0000", Vector2.ZERO, Vector2.ZERO, tint)
 		if not enabled:
-			var remaining: float=1-clampf(float(view.sim.tick-int(hero.get("hero_death_at",hero.dead_at)))/(float(view.sim.templates[hero.template].health.dead_lifetime)*30),0,1)
-			paint._apply();view.draw_rect(Rect2(19,78-63*remaining,63,63*remaining),Color(0,0,0,0.59))
-		elif view.selected_unit==int(hero.id):paint.image("heroPortrait_selected")
-		elif view.hovered=="hero_select"+str({"id":hero.id}):paint.image("heroPortrait_0003")
-		paint.hit(Rect2(0,0,102,101),"hero_select",{"id":hero.id},enabled and not view.sim.paused and view.sim.notices.is_empty() and view.sim.result=="")
-		paint.pop();index+=1
+			var remaining: float = 1 - clampf(float(view.sim.tick - int(hero.get("hero_death_at", hero.dead_at))) / (float(view.sim.templates[hero.template].health.dead_lifetime) * 30), 0, 1)
+			paint._apply()
+			view.draw_rect(Rect2(19, 78 - 63 * remaining, 63, 63 * remaining), Color(0, 0, 0, 0.59))
+		paint.image(prefix + "_0001", Vector2.ZERO, Vector2.ZERO, tint)
+		paint.label(str(hero.hero.level), Rect2(66, 65, 16, 16), 14, Color.WHITE, "center", "middle", 1, 1, "hero_level", "numbers_bold")
+		paint.image("hero_portrait_bars_0001", Vector2(23, 83.2), Vector2.ZERO, Color.WHITE, Vector2(clampf(float(hero.hp) / float(hero.max_hp), 0, 1), 1))
+		var level: int = int(hero.hero.level)
+		var thresholds: Array = view.sim.data.hero_rules.hero_xp_thresholds
+		var base: float = float(thresholds[level - 2]) if level > 1 else 0.0
+		var fraction: float = 1.0 if level >= 10 else clampf((float(hero.hero.xp) - base) / (float(thresholds[level - 1]) - base), 0, 1)
+		paint.image("hero_portrait_bars_0002", Vector2(23, 88.9), Vector2.ZERO, Color.WHITE, Vector2(fraction, 1))
+		if enabled and view.selected_unit == int(hero.id): paint.image("heroPortrait_selected")
+		elif enabled and view.hovered == "hero_select" + str({"id": hero.id}): paint.image(prefix + "_0003")
+		var hit_rect := Rect2(0, 0, 93, 101) if (dual and index == 0) else (Rect2(9, 0, 93, 101) if (dual and index == 1) else Rect2(0, 0, 102, 101))
+		paint.hit(hit_rect, "hero_select", {"id": hero.id}, enabled and not view.sim.paused and view.sim.notices.is_empty() and view.sim.result == "")
+		paint.pop()
+	if dual:
+		paint.image("heroPortrait_separator", Vector2(101, 671), Vector2(0.5, 0.0))
 
 func _unit_info() -> void:
 	var info: Dictionary = view.unit_info()
 	if info.is_empty(): return
-	# InfoBar source coordinates: portrait (56,32), name (97,8),
-	# stats (100,33) at 0.8 scale. Fit the whole composition between powers/waves.
+	# InfoBar source coordinates (all-desktop/game_gui.lua:2896-2988): portrait (56,32),
+	# name (97,8), stats (100,33) at 0.8 scale with 6 columns (HP, melee, ranged, armor, magic, respawn/lives).
 	var dimensions := _size("base")
-	var left := 352.0
+	var left := 422.0 if _battle_heroes().size() >= 2 else 352.0
 	var right: float = view.view_width - 178
 	var factor := minf(1, (right - left) / dimensions.x)
 	var position := Vector2((left + right - dimensions.x * factor) / 2, 769 - dimensions.y * factor)
@@ -400,20 +415,26 @@ func _unit_info() -> void:
 		paint.pop()
 	paint.label(info.name, Rect2(97, 5, 320, 21), 12, Color.WHITE, "left", "bottom", 1, 1, "unit:name", "infobar_name")
 	paint.push(Vector2(100, 33), 0.8)
+	var s_12 := 500.0 / 12.0
+	var hp_w := 3.3 * s_12
 	var health_size := _size("base_info_bar_bg")
-	paint.image("base_info_bar_bg")
+	var bar_x := (hp_w - health_size.x * 1.25) * 0.5
+	paint.image("base_info_bar_bg", Vector2(bar_x, 0), Vector2.ZERO, Color.WHITE, Vector2(1.25, 1))
 	var foreground := _size("base_info_bar")
-	paint.image("base_info_bar", (health_size - foreground) / 2, Vector2.ZERO, Color.WHITE, Vector2(clampf(info.hp / info.hp_max, 0, 1), 1))
-	paint.label("%d / %d" % [int(info.hp), int(info.hp_max)], Rect2(0, 0, health_size.x, 17), 11, Color.WHITE, "center", "middle", 1, 1, "unit:hp", "infobar_stats")
+	paint.image("base_info_bar", Vector2(bar_x + (health_size.x - foreground.x) * 0.5 * 1.25, (health_size.y - foreground.y) * 0.5), Vector2.ZERO, Color.WHITE, Vector2(1.25 * clampf(info.hp / info.hp_max, 0, 1), 1))
+	paint.label("%d / %d" % [int(info.hp), int(info.hp_max)], Rect2(0, 0, hp_w, 17), 11, Color.WHITE, "center", "middle", 1, 2, "unit:hp", "infobar_stats", Vector2(1, 1))
+	var melee_text := "%d–%d / %s秒" % [int(info.damage_min), int(info.damage_max), _number(info.cooldown)] if float(info.damage_max) > 0 else "-"
+	var ranged_text := "%d–%d / %s秒" % [int(info.get("ranged_damage_min", 0)), int(info.get("ranged_damage_max", 0)), _number(float(info.get("ranged_cooldown", 0)))] if float(info.get("ranged_damage_max", 0)) > 0 else "-"
 	var columns := [
-		["base_info_icons_sword", "%d–%d / %s秒" % [int(info.damage_min), int(info.damage_max), _number(info.cooldown)], 112.0],
-		["base_info_icons_armor", view.UnitInfo.armor_text(info.armor, info.immune == 131546), 60.0],
-		["base_info_icons_magic_armor", view.UnitInfo.armor_text(info.magic_armor, info.immune == 262180), 60.0],
-		["base_info_icons_cost" if info.enemy else "base_info_icons_lifetime", str(info.lives) if info.enemy else "%s秒" % _number(info.respawn), 60.0]]
-	var x := 145.0
+		["base_info_icons_sword", melee_text, 2.55 * s_12],
+		["base_info_icons_arrow", ranged_text, 2.55 * s_12],
+		["base_info_icons_armor", view.UnitInfo.armor_text(info.armor, info.immune == 131546), 1.2 * s_12],
+		["base_info_icons_magic_armor", view.UnitInfo.armor_text(info.magic_armor, info.immune == 262180), 1.2 * s_12],
+		["base_info_icons_cost" if info.enemy else "base_info_icons_lifetime", str(info.lives) if info.enemy else "%s秒" % _number(info.respawn), 1.2 * s_12]]
+	var x := hp_w
 	for column: Array in columns:
 		paint.image(column[0], Vector2(x, 0))
-		paint.label(column[1], Rect2(x + 19, -2, float(column[2]) - 20, 20), 12, Color.WHITE, "left", "middle", 1, 1, "unit:" + column[0], "infobar_stats")
+		paint.label(column[1], Rect2(x + 19, -2, float(column[2]) - 19, 20), 12, Color.WHITE, "left", "middle", 1, 1, "unit:" + column[0], "infobar_stats")
 		x += float(column[2])
 	paint.pop()
 	# Consume clicks on the entire bar, including empty space around its labels.

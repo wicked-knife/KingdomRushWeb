@@ -328,8 +328,11 @@ func _queue_template(template_name: String, point: Vector2, state: String = "", 
 		if sim.tick - at >= SpriteAnimation.duration(animations, SpriteAnimation.key(sprite, state)): return
 	if template.has("particle_system"):
 		var ps: Dictionary = template.particle_system
-		var alpha: float = lerpf(float(ps.alphas[0]),float(ps.alphas[1]),clampf(float(sim.tick - at) / int(runtime.duration),0,1)) / 255.0
-		draw_list.append({"scale":Vector2.ONE,"frame":ps.name,"pos":point,"sort_y":point.y,"anchor":Vector2(0.5,0.5),"z":int(ps.z),"order":draw_list.size(),"flip":false,"rotation":runtime.rotation,"tint":Color(1,1,1,alpha)})
+		var t_ratio: float = clampf(float(sim.tick - at) / maxf(1.0, float(runtime.duration)), 0.0, 1.0)
+		var alpha: float = lerpf(float(ps.alphas[0]), float(ps.alphas[1]), t_ratio) / 255.0
+		var sx: float = lerpf(float(ps.scales_x[0]), float(ps.scales_x[1]), t_ratio) if ps.has("scales_x") else 1.0
+		var sy: float = lerpf(float(ps.scales_y[0]), float(ps.scales_y[1]), t_ratio) if ps.has("scales_y") else 1.0
+		draw_list.append({"scale": Vector2(sx, sy), "frame": ps.name, "pos": point, "sort_y": point.y, "anchor": Vector2(0.5, 0.5), "z": int(ps.z), "order": draw_list.size(), "flip": false, "rotation": runtime.rotation, "tint": Color(1, 1, 1, alpha)})
 		return
 	var order := 0
 	for sprite: Dictionary in template.get("render", {}).get("sprites", []):
@@ -541,8 +544,15 @@ func _input(input: InputEvent) -> void:
 		elif not developer.opened and sim.notices.is_empty() and not sim.paused and sim.result == "":
 			if input.keycode == KEY_1: _action("target", {"power": "fire"})
 			elif input.keycode == KEY_2: _action("target", {"power": "reinforcements"})
+			elif input.keycode == KEY_A: _select_hero_slot(0)
+			elif input.keycode == KEY_D: _select_hero_slot(1)
 			elif input.keycode == KEY_SPACE: _action("wave")
 			elif input.keycode == KEY_P: _action("pause")
+
+func _select_hero_slot(slot_index: int) -> void:
+	var heroes: Array = sim.soldiers.filter(func(s): return s.has("hero"))
+	if slot_index < 0 or slot_index >= heroes.size(): return
+	_action("hero_select", {"id": heroes[slot_index].id})
 
 func _action(action: String, args: Dictionary = {}) -> void:
 	# A command can replace the entire composition before the next rendered frame.
@@ -556,9 +566,13 @@ func _action(action: String, args: Dictionary = {}) -> void:
 	if developer.opened: return
 	match action:
 		"hero_select":
-			var hero: Dictionary=sim.unit_by_id(int(args.id))
-			if hero.is_empty() or hero.hp<=0 or hero.hero_phase=="respawn":return
-			selected_unit=int(hero.id);selected="";targeting="hero";feedback.sync_cursor();return
+			var hero: Dictionary = sim.unit_by_id(int(args.id))
+			if hero.is_empty() or hero.hp <= 0 or hero.hero_phase == "respawn": return
+			if selected_unit == int(hero.id):
+				selected_unit = 0; targeting = ""
+			else:
+				selected_unit = int(hero.id); selected = ""; targeting = "hero"
+			feedback.sync_cursor(); queue_redraw(); return
 		"skip_tutorial":
 			while not sim.notices.is_empty() and str(sim.notices[0]).begins_with("TUTORIAL_"): sim.command("confirm")
 		"locked", "unit_info": return
