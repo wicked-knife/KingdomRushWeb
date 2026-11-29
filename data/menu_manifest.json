@@ -94,7 +94,12 @@
       "options_bar",
       "options_button_bg_0001",
       "options_button_bg_0002",
-      "options_sounds_0001"
+      "options_sounds_0001",
+      "options_sounds_0002",
+      "options_sounds_0003",
+      "options_sounds_0004",
+      "options_sounds_0005",
+      "options_sounds_0006"
     ]
   },
   "fonts": [
@@ -120,12 +125,12 @@
     },
     "subset_chars": 2766,
     "web_resources": {
-      "res://data/fonts_web/msyh.ttf": "ae1b611ee657be546a0add91f7d011004adfdf8ff81bfde42aa9f38a8ec5d4c5",
-      "res://data/fonts_web/msyhbd.ttf": "5c224bad50a1b87daba1d4818e50539c68b4c3889cf4194c1b13f4c72ace7d5a",
-      "res://data/fonts_web/JIMOJW.ttf": "50c89da77cdd599df0e4074936cc49377cb67d8d79c39796aa3a711566f460a7",
+      "res://data/fonts_web/msyh.ttf": "ff64cffe060d3e33d809d8626479e706761da8e0ce2e9f3d60641dad94de56f9",
+      "res://data/fonts_web/msyhbd.ttf": "14e95b217b868ce94e8a41ab592fbaa4ed4974839d914c1d47a91db905ca3bc7",
+      "res://data/fonts_web/JIMOJW.ttf": "d807114f8cf7e942dfe23cfe21a5ca85e839974019a3cc4f74f353609cf8c028",
       "res://data/fonts_web/Comic Book Italic.ttf": "bd7e13f8fc1fb4dca3e5b5adb0941b1f101d8fe40f7cc3dbb434fd5103a6306f",
       "res://data/fonts_web/TOONISH.ttf": "27e05f9dee922d6523892771db9a0eb011cc4881fec33d9f71728b9a7b5414fa",
-      "res://data/fonts_web/NotoSansCJKkr-Regular.otf": "05554b145ff77484fb054fe9df53824740e39046ac379a48198eac1570b5277d"
+      "res://data/fonts_web/NotoSansCJKkr-Regular.otf": "be5e39b57efe129178e62e76c81e88b4cde6d42334879f00b1852143280d1052"
     }
   }
 }

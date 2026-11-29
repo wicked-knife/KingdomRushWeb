@@ -2,8 +2,12 @@ extends Control
 ## Source hero_room_view.lua coordinates. All child controls share the panel transform.
 const Layout = preload("res://scripts/battle/dove_ui_layout.gd")
 const Loader = preload("res://scripts/services/hero_loader.gd")
-const Levels = preload("res://scripts/services/campaign_levels.gd")
 const GOLD := Color("e7e1b5")
+const SKILL_TAB_X := -176.0
+const SKILL_TAB_BOTTOM_Y := 648.0
+const SKILL_PANEL_RECT := Rect2(91.0, 436.0, 742.0, 213.0)
+const DETAIL_SCROLL_POS := Vector2(114.0, 496.0)
+const DETAIL_SCROLL_SIZE := Vector2(700.0, 128.0)
 var map: Control
 var progress: RefCounted
 var fonts: RefCounted
@@ -85,16 +89,22 @@ func initialize(owner_map: Control) -> void:
 	scroll.size = Vector2(355, 244); add_child(scroll)
 	grid = ThumbGrid.new(); grid.room = self; grid.custom_minimum_size = Vector2(330, ceil(progress.hero_rows.size() / 7.0) * 50 + 3)
 	grid.mouse_filter = MOUSE_FILTER_PASS; grid.paint = Layout.new(grid, fonts, 1080); scroll.add_child(grid)
-	detail_scroll = ScrollContainer.new(); detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; detail_scroll.size = Vector2(455, 210); add_child(detail_scroll)
-	detail_text = RichTextLabel.new(); detail_text.fit_content = true; detail_text.scroll_active = false; detail_text.custom_minimum_size = Vector2(435, 0)
-	detail_text.add_theme_font_override("normal_font", fonts.font_for("body")); detail_text.add_theme_font_size_override("normal_font_size", fonts.size_for("body", 15))
-	detail_text.add_theme_color_override("default_color", GOLD); detail_text.mouse_filter = MOUSE_FILTER_PASS; detail_scroll.add_child(detail_text)
+	detail_scroll = ScrollContainer.new(); detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	detail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO; detail_scroll.size = DETAIL_SCROLL_SIZE; add_child(detail_scroll)
+	detail_text = RichTextLabel.new(); detail_text.fit_content = true; detail_text.scroll_active = false; detail_text.custom_minimum_size = Vector2(DETAIL_SCROLL_SIZE.x - 24.0, 0)
+	detail_text.add_theme_font_override("normal_font", fonts.font_for("body")); detail_text.add_theme_font_size_override("normal_font_size", fonts.size_for("body", 16))
+	detail_text.add_theme_constant_override("line_separation", 5)
+	detail_text.add_theme_color_override("default_color", Color("ebe4be")); detail_text.mouse_filter = MOUSE_FILTER_PASS; detail_scroll.add_child(detail_text)
 	for container: ScrollContainer in [scroll, detail_scroll]:
 		var bar := container.get_v_scroll_bar()
-		var track := StyleBoxFlat.new(); track.bg_color = Color("281e14b4"); track.content_margin_left = 7; track.content_margin_right = 7
-		var thumb := StyleBoxFlat.new(); thumb.bg_color = Color("8c6e3cdc"); thumb.set_corner_radius_all(5)
+		var track := StyleBoxFlat.new(); track.bg_color = Color("18120cc8"); track.set_corner_radius_all(5); track.content_margin_left = 6; track.content_margin_right = 6
+		var thumb := StyleBoxFlat.new(); thumb.bg_color = Color("997944dc"); thumb.set_corner_radius_all(5)
+		var thumb_hi := StyleBoxFlat.new(); thumb_hi.bg_color = Color("cfa85bf0"); thumb_hi.set_corner_radius_all(5)
+		var thumb_press := StyleBoxFlat.new(); thumb_press.bg_color = Color("e5c16eff"); thumb_press.set_corner_radius_all(5)
 		bar.add_theme_stylebox_override("scroll", track)
-		for style in ["grabber", "grabber_highlight", "grabber_pressed"]: bar.add_theme_stylebox_override(style, thumb)
+		bar.add_theme_stylebox_override("grabber", thumb)
+		bar.add_theme_stylebox_override("grabber_highlight", thumb_hi)
+		bar.add_theme_stylebox_override("grabber_pressed", thumb_press)
 		bar.focus_mode = Control.FOCUS_NONE
 		container.gui_input.connect(_scroll_input)
 		bar.gui_input.connect(_scroll_input)
@@ -119,19 +129,27 @@ func _load() -> void:
 		catalog = loader.catalog; show_hero(shown)
 	queue_redraw()
 
+func _layout_panel() -> void:
+	zoom = size.y / 1080.0; view_size = size / maxf(0.001, zoom)
+	panel_scale = minf(1.35, minf((view_size.x - 60.0) / 920.0, (1080.0 - 40.0) / 752.0))
+	panel_at = (view_size - Vector2(920.0, 752.0) * panel_scale) * 0.5
+	if details_mode and panel_at.x + SKILL_TAB_X * panel_scale < 16.0:
+		var total_w := 920.0 - SKILL_TAB_X
+		panel_scale = minf(1.35, minf((view_size.x - 32.0) / total_w, (1080.0 - 40.0) / 752.0))
+		var left_edge := (view_size.x - total_w * panel_scale) * 0.5
+		panel_at = Vector2(left_edge - SKILL_TAB_X * panel_scale, (1080.0 - 752.0 * panel_scale) * 0.5)
+	for item: Array in [[scroll, Vector2(128, 146)], [detail_scroll, DETAIL_SCROLL_POS]]:
+		item[0].position = (panel_at + item[1] * panel_scale) * zoom
+		item[0].scale = Vector2.ONE * panel_scale * zoom
+	scroll.visible = loader.loaded
+	detail_scroll.visible = loader.loaded and details_mode
+
 func _process(delta: float) -> void:
 	if not visible: return
 	stats_time += delta
 	if not loader.loaded:
 		display_fraction = move_toward(display_fraction, load_fraction, maxf(0.35, absf(load_fraction - display_fraction) * 8.0) * delta)
-	zoom = size.y / 1080.0; view_size = size / maxf(0.001, zoom)
-	panel_scale = minf(1.35, minf((view_size.x - 60) / 920.0, (1080.0 - 40) / 752.0))
-	panel_at = (view_size - Vector2(920, 752) * panel_scale) / 2
-	for item: Array in [[scroll, Vector2(128, 146)], [detail_scroll, Vector2(317, 449)]]:
-		item[0].position = (panel_at + item[1] * panel_scale) * zoom
-		item[0].scale = Vector2.ONE * panel_scale * zoom
-	scroll.visible = loader.loaded
-	detail_scroll.visible = loader.loaded and details_mode
+	_layout_panel()
 	queue_redraw()
 
 func _frame(id: String) -> Dictionary:
@@ -149,6 +167,7 @@ func _draw() -> void:
 	if not loader.loaded:
 		_draw_loading()
 		return
+	_layout_panel()
 	paint.push(panel_at, panel_scale)
 	paint.image("heroroom_bg")
 	var row: Dictionary = progress.hero(shown)
@@ -159,16 +178,10 @@ func _draw() -> void:
 		paint.push(Vector2(602, 140), 2.0); paint.image(row.portrait); paint.pop()
 	else: paint.image(row.portrait, Vector2(585, 112), Vector2.ZERO, Color.WHITE, Vector2(0.77, 0.76))
 	paint.display_label(row.title, Rect2(562, 329, 255, 54), 30, Color("f5d98a"), "h", "hero_name", 2, Color("582600"))
-	if not details_mode: paint.image("heroroom_descriptionBox", Vector2(89, 432))
 	if details_mode:
-		var entries: Array = row.details
-		var step := minf(32, 208.0 / entries.size())
-		for i in entries.size():
-			var box := Rect2(112, 450 + i * step, 190, step - 2)
-			paint._apply(); draw_rect(box, Color("5e412d") if i == skill else Color("392b20"), true)
-			paint.label(entries[i].title, box.grow(-3), 16, GOLD, "center", "middle", 1, 0, "skill_title")
-			paint.hit(box, "skill", {"index": i})
+		_draw_skill_details(row)
 	else:
+		paint.image("heroroom_descriptionBox", Vector2(89, 432))
 		paint.label(strings.MAP_HEROROOM_BIO, Rect2(136, 442, 330, 24), 17, Color("9b4e1d"), "left", "bottom", 1, 0, "hero_bio_title", "body_bold")
 		paint.label(row.bio, Rect2(136, 468, 330, 85), 15, GOLD, "left", "top", 0, 0, "hero_bio")
 		paint.label(strings["Special abilities"], Rect2(136, 556, 330, 24), 17, Color("9b4e1d"), "left", "bottom", 1, 0, "hero_special_title", "body_bold")
@@ -187,11 +200,56 @@ func _draw() -> void:
 		_button("heroroom_selectBtn_0001" if selected else "heroroom_selectBtn_0003", Vector2(612, 400), strings.MAP_HERO_ROOM_DESELECT if selected else strings.MAP_HERO_ROOM_SELECT, "deselect" if selected else "select")
 	_button("heroroom_btnDone_large_0001", Vector2(665.5, 662.5), strings.BUTTON_DONE, "close")
 	_button("heroroom_btnDone_large_0001", Vector2(151.5, 662.5), "英雄资料" if details_mode else "技能详情", "toggle")
-	paint.label(_playable_notice(), Rect2(310, 695, 305, 25), 13, Color("ccb58b"), "center", "middle", 1, 0, "hero_preview_notice")
 	paint.image("levelSelect_closeBtn_0002" if hovered == "close_icon" + str({}) else "levelSelect_closeBtn_0001", Vector2(869, 23))
 	paint.hit(Rect2(869, 23, 40, 38), "close_icon")
 	if progress.notice != "": paint.label(progress.notice, Rect2(90, 728, 740, 24), 12, GOLD, "center", "middle", 1)
 	paint.pop()
+
+func _draw_skill_details(row: Dictionary) -> void:
+	var entries: Array = row.get("details", [])
+	var active_index := clampi(skill, 0, maxi(0, entries.size() - 1))
+	# Recessed steel-framed slate box matching heroroom_descriptionBox geometry and palette.
+	var box := SKILL_PANEL_RECT
+	paint._apply()
+	_draw_round_box(Rect2(box.position + Vector2(0.0, 5.0), box.size), 10.0, Color(0.0, 0.0, 0.0, 0.42))
+	_draw_round_box(box.grow(1.5), 11.0, Color("100c08"))
+	_draw_round_box(box, 10.0, Color("6c6e70"))
+	_draw_round_stroke(box.grow(-0.8), 9.2, Color("b4b5b4", 0.85), 1.4)
+	_draw_round_box(box.grow(-4.0), 7.5, Color("292018"))
+	_draw_round_box(box.grow(-6.0), 6.5, Color("2c241b"))
+	var body_band := Rect2(box.position.x + 6.5, box.position.y + 50.0, box.size.x - 13.0, box.size.y - 56.5)
+	_draw_round_box(body_band, 5.0, Color("221c15"))
+	_draw_round_stroke(box.grow(-6.5), 6.0, Color("5a4c38", 0.55), 1.0)
+	# Skill header title + thin antique-gold divider rule below the select/unlock overlap zone.
+	if not entries.is_empty():
+		var cx := box.position.x + 28.0
+		var cy := box.position.y + 27.0
+		var diamond := PackedVector2Array([Vector2(cx, cy - 5.5), Vector2(cx + 5.5, cy), Vector2(cx, cy + 5.5), Vector2(cx - 5.5, cy)])
+		draw_colored_polygon(diamond, Color("d8a948"))
+		draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), Color("38240c"), 1.0, true)
+		var rule_y := box.position.y + 49.0
+		draw_line(Vector2(box.position.x + 20.0, rule_y), Vector2(box.end.x - 20.0, rule_y), Color("8d7142", 0.45), 1.2, true)
+		paint.label(str(entries[active_index].title), Rect2(box.position.x + 42.0, box.position.y + 10.0, 424.0, 34.0), 22, Color("f6df8c"), "left", "middle", 1, 1, "skill_detail_title", "h")
+	# Dove-style vertical GGOptionsButton skill stack along the left side of heroroom_bg.
+	var count := entries.size()
+	var y_step := minf(78.0, 560.0 / maxf(1.0, float(count - 1)))
+	for i in count:
+		var btn_at := Vector2(SKILL_TAB_X, SKILL_TAB_BOTTOM_Y - float(count - 1 - i) * y_step)
+		var is_selected := (i == active_index)
+		var is_hovered := hovered == "skill" + str({"index": i})
+		var sprite_id := "options_button_bg_0002" if (is_selected or is_hovered) else "options_button_bg_0001"
+		var tint := Color.WHITE if (is_selected or not is_hovered) else Color(0.96, 0.94, 0.90, 1.0)
+		paint.image(sprite_id, btn_at, Vector2.ZERO, tint)
+		if is_selected:
+			paint._apply()
+			var tip_x := btn_at.x + 192.0
+			var mid_y := btn_at.y + 38.0
+			var arrow := PackedVector2Array([Vector2(tip_x - 7.5, mid_y - 7.5), Vector2(tip_x + 1.5, mid_y), Vector2(tip_x - 7.5, mid_y + 7.5)])
+			draw_colored_polygon(arrow, Color("f3cb5b"))
+			draw_polyline(PackedVector2Array([arrow[0], arrow[1], arrow[2], arrow[0]]), Color("281a08"), 1.4, true)
+		var ink := Color("fff4bc") if is_selected else (Color("f6e484") if is_hovered else GOLD)
+		paint.label(str(entries[i].title), Rect2(btn_at + Vector2(20.0, 13.0), Vector2(154.0, 48.0)), 20, ink, "center", "middle", 1, 1, "skill_title_%d" % i, "h")
+		paint.hit(Rect2(btn_at + Vector2(8.0, 6.0), Vector2(178.0, 64.0)), "skill", {"index": i})
 
 func _draw_loading() -> void:
 	var is_error: bool = not loader.loading
@@ -303,15 +361,6 @@ func _draw_round_stroke(rect: Rect2, radius: float, color: Color, width: float) 
 	pts.append(pts[0])
 	draw_polyline(pts, color, width, true)
 
-func _playable_notice() -> String:
-	var combat: Dictionary = Levels.catalog().get("combat_heroes", {})
-	var names: Array[String] = []
-	for entry: Dictionary in progress.hero_definition.heroes:
-		if combat.has(entry.name):
-			names.append(str(entry.title).split("·")[0])
-	if names.is_empty(): return "当前英雄仅可预览"
-	return "、".join(names) + "可参战，其余英雄可预览"
-
 func _button(image: String, at: Vector2, text: String, action: String) -> void:
 	var over := hovered == action + str({})
 	paint.image(image.replace("_0001", "_0002").replace("_0003", "_0004") if over else image, at)
@@ -348,7 +397,7 @@ func _action(action: String, args: Dictionary = {}) -> void:
 	match action:
 		"close", "close_icon": map.close_overlay(); return
 		"retry": _load(); return
-		"toggle": details_mode = not details_mode; _update_detail()
+		"toggle": details_mode = not details_mode; _update_detail(); _layout_panel()
 		"skill": skill = int(args.index); _update_detail()
 		"select":
 			if progress.select_hero(shown): play_sound(progress.hero(shown).get("sound", ""), true)

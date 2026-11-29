@@ -249,7 +249,9 @@ func _gui_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		if Time.get_ticks_msec() < suppress_mouse_until: accept_event(); return
 		pointer = event.position / zoom
-		if not event.pressed: volume_drag.clear(); return
+		if not event.pressed:
+			if volume_drag.get("bus", "") == "sfx": _sound("GUIButtonCommon")
+			volume_drag.clear(); queue_redraw(); return
 		accept_event()
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			if overlay != "": close_overlay()

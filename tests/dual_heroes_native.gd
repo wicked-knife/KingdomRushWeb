@@ -81,8 +81,8 @@ func run() -> void:
 	room._action("select")
 	await redraw_control(room)
 	check(app.campaign.selected_hero_ids() == ["hero_malik", "hero_alleria"], "Hero Room selects Malik + Alleria")
-	var notice_ok: bool = room.paint.audit.any(func(r): return str(r.get("id", "")) == "hero_preview_notice" and str(r.get("text", "")) == "艾莉瑞雅、马利克可参战，其余英雄可预览")
-	check(notice_ok, "Hero Room renders dynamic dual-hero notice")
+	var has_preview_notice: bool = room.paint.audit.any(func(r): return str(r.get("id", "")) == "hero_preview_notice")
+	check(not has_preview_notice, "Hero Room omits bottom preview notice")
 	audit_text("hero_room", room.paint.audit)
 	if suffix == "1280x720":
 		root.get_texture().get_image().save_png("res://reports/dual_heroes_room_" + suffix + ".png")

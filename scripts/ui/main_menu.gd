@@ -19,14 +19,15 @@ var start_button: TextureButton
 var options_button: TextureButton
 var credits_button: TextureButton
 var quit_button: TextureButton
-var music_slider: HSlider
-var sfx_slider: HSlider
+var music_slider: Control
+var sfx_slider: Control
 var modal_kind := ""
 var _previous_focus: Control
 var _logo: TextureRect
 var _logo_time := 0.0
 var _logo_frames: Array[AtlasTexture] = []
 var _design: Control
+var _modal_design: Control
 
 
 func initialize(loader: Node, preferences: Node, sound: Node, saves: RefCounted) -> void:
@@ -72,7 +73,11 @@ func initialize(loader: Node, preferences: Node, sound: Node, saves: RefCounted)
 	overlay.color = Color(0.02, 0.04, 0.03, 0.65)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.hide()
-	add_child(overlay)
+	_modal_design = Control.new()
+	_modal_design.name = "ModalDesign"
+	_modal_design.size = Vector2(1920, 1080)
+	_modal_design.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(_modal_design)
 	_design = Control.new()
 	_design.name = "MenuDesign"
 	_design.size = Vector2(1920, 1080)
@@ -82,6 +87,7 @@ func initialize(loader: Node, preferences: Node, sound: Node, saves: RefCounted)
 		if child != background and child != _design:
 			remove_child(child)
 			_design.add_child(child)
+	add_child(overlay)
 	resized.connect(_layout_design)
 	_layout_design()
 	_build_slots()
@@ -99,6 +105,9 @@ func _layout_design() -> void:
 	var factor := minf(size.x / 1920.0, size.y / 1080.0)
 	_design.scale = Vector2.ONE * factor
 	_design.position = (size - Vector2(1920, 1080) * factor) / 2
+	if _modal_design != null:
+		_modal_design.scale = _design.scale
+		_modal_design.position = _design.position
 
 
 func _process(delta: float) -> void:
@@ -154,8 +163,8 @@ func _label(value: String, at: Vector2, dimensions: Vector2, font_size: int = 30
 
 func _begin_modal(kind: String, background: String, dimensions: Vector2) -> Control:
 	_previous_focus = get_viewport().gui_get_focus_owner()
-	for child in overlay.get_children():
-		overlay.remove_child(child)
+	for child in _modal_design.get_children():
+		_modal_design.remove_child(child)
 		child.queue_free()
 	modal_kind = kind
 	for button: TextureButton in [start_button, options_button, credits_button, quit_button]:
@@ -164,7 +173,7 @@ func _begin_modal(kind: String, background: String, dimensions: Vector2) -> Cont
 	var panel := Art.image(boot.catalog, background, (Vector2(1920, 1080) - dimensions) / 2)
 	panel.name = "Dialog"
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	overlay.add_child(panel)
+	_modal_design.add_child(panel)
 	if slot_panel != null: _set_slots_focus(false)
 	overlay.show()
 	return panel
@@ -202,57 +211,152 @@ func _show_message(title: String, message: String) -> void:
 	_dialog_button(panel, _text("Done"), Vector2(263, 154), close_modal).grab_focus()
 
 
+class DoveVolumeSlider extends Control:
+	signal value_changed(value: float)
+	signal drag_ended(changed: bool)
+	signal state_changed
+
+	const PAD := Vector2(24.0, 14.0)
+	const TRACK_SIZE := Vector2(422.0, 34.0)
+	const FILL_OFFSET := Vector2(422.0 * 0.0266666667, 34.0 / 3.0)
+	const FILL_WIDTH := 396.0
+	const KNOB_SIZE := Vector2(60.0, 60.0)
+
+	var track_tex: Texture2D
+	var bar_frame: Dictionary = {}
+	var knob_normal: Texture2D
+	var knob_hover: Texture2D
+	var knob_pressed: Texture2D
+	var value := 1.0
+	var hovered := false
+	var dragging := false
+	var _drag_changed := false
+
+	func setup(catalog: RefCounted, style: String, initial_value: float) -> void:
+		track_tex = Art.texture(catalog, "options_barBg", "view_options")
+		bar_frame = catalog.get_frame("view_options", "options_bar")
+		var base := 1 if style == "music" else 4
+		knob_normal = Art.texture(catalog, "options_sounds_%04d" % base, "view_options")
+		knob_hover = Art.texture(catalog, "options_sounds_%04d" % (base + 1), "view_options")
+		knob_pressed = Art.texture(catalog, "options_sounds_%04d" % (base + 2), "view_options")
+		value = clampf(initial_value, 0.0, 1.0)
+		size = TRACK_SIZE + PAD * 2.0
+		focus_mode = Control.FOCUS_ALL
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+	func is_active() -> bool:
+		return dragging or hovered
+
+	func set_volume_value(new_value: float, emit: bool = true) -> void:
+		var clamped := snappedf(clampf(new_value, 0.0, 1.0), 0.01)
+		if is_equal_approx(clamped, value):
+			return
+		value = clamped
+		_drag_changed = true
+		queue_redraw()
+		if emit:
+			value_changed.emit(value)
+
+	func _update_from_x(local_x: float) -> void:
+		set_volume_value((local_x - (PAD.x + FILL_OFFSET.x)) / FILL_WIDTH)
+
+	func _draw() -> void:
+		if track_tex != null:
+			draw_texture_rect(track_tex, Rect2(PAD, TRACK_SIZE), false)
+		if value > 0.001 and not bar_frame.is_empty():
+			var factor := float(bar_frame.ref_scale)
+			var bar_at: Vector2 = PAD + FILL_OFFSET + bar_frame.trim * factor
+			var full_size: Vector2 = bar_frame.logical_size * factor
+			var ratio := clampf(value, 0.0, 1.0)
+			var dest := Rect2(bar_at, Vector2(full_size.x * ratio, full_size.y))
+			var tex: AtlasTexture = bar_frame.texture
+			var uv := Rect2(tex.region.position, Vector2(tex.region.size.x * ratio, tex.region.size.y))
+			draw_texture_rect_region(tex.atlas, dest, uv, Color.WHITE)
+		var active := is_active()
+		var knob_tex := knob_pressed if dragging else (knob_hover if active else knob_normal)
+		if knob_tex != null:
+			var center := PAD + Vector2(FILL_OFFSET.x + FILL_WIDTH * value, TRACK_SIZE.y * 0.5)
+			var tint := Color(0.75, 0.75, 0.75, 1.0) if (value <= 0.001 and not active) else Color.WHITE
+			draw_texture_rect(knob_tex, Rect2(center - KNOB_SIZE * 0.5, KNOB_SIZE), false, tint)
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				if event.pressed:
+					grab_focus()
+					dragging = true
+					_drag_changed = false
+					_update_from_x(event.position.x)
+					state_changed.emit()
+					queue_redraw()
+				elif dragging:
+					dragging = false
+					state_changed.emit()
+					queue_redraw()
+					drag_ended.emit(_drag_changed)
+				accept_event()
+			elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				var before := value
+				set_volume_value(value + 0.05)
+				if not is_equal_approx(before, value): drag_ended.emit(true)
+				accept_event()
+			elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				var before := value
+				set_volume_value(value - 0.05)
+				if not is_equal_approx(before, value): drag_ended.emit(true)
+				accept_event()
+		elif event is InputEventMouseMotion and dragging:
+			_update_from_x(event.position.x)
+			accept_event()
+		elif event is InputEventKey and event.pressed:
+			var before := value
+			if event.keycode == KEY_LEFT: set_volume_value(value - 0.05)
+			elif event.keycode == KEY_RIGHT: set_volume_value(value + 0.05)
+			elif event.keycode == KEY_HOME: set_volume_value(0.0)
+			elif event.keycode == KEY_END: set_volume_value(1.0)
+			else: return
+			if not is_equal_approx(before, value): drag_ended.emit(true)
+			accept_event()
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_MOUSE_ENTER:
+			hovered = true; queue_redraw(); state_changed.emit()
+		elif what == NOTIFICATION_MOUSE_EXIT:
+			hovered = false; queue_redraw(); state_changed.emit()
+		elif what in [NOTIFICATION_FOCUS_ENTER, NOTIFICATION_FOCUS_EXIT]:
+			queue_redraw(); state_changed.emit()
+		elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and dragging:
+			dragging = false; queue_redraw(); state_changed.emit()
+
+
 func show_options() -> void:
 	var panel := _begin_modal("options", "main_options_bg_notxt", Vector2(700, 370))
-	panel.add_child(_label(_text("OPTIONS"), Vector2(232, 18), Vector2(242, 45), 34))
-	panel.add_child(_label(_text("SFX"), Vector2(250, 78), Vector2(200, 32), 28))
-	panel.add_child(_label(_text("Music"), Vector2(250, 170), Vector2(200, 32), 28))
-	sfx_slider = _volume_slider(panel, "SFXSlider", Vector2(139, 118), settings.sfx_volume)
-	music_slider = _volume_slider(panel, "MusicSlider", Vector2(139, 210), settings.music_volume)
+	var header := _label(_text("OPTIONS"), Vector2(229, 18), Vector2(242, 45), 34)
+	header.add_theme_color_override("font_color", Color("fafafa"))
+	panel.add_child(header)
+	sfx_slider = _volume_slider(panel, "SFXSlider", _text("SFX"), "sfx", Vector2(139, 114), settings.sfx_volume)
+	music_slider = _volume_slider(panel, "MusicSlider", _text("Music"), "music", Vector2(139, 200), settings.music_volume)
 	sfx_slider.value_changed.connect(func(value: float): settings.set_volumes(settings.music_volume, value))
 	sfx_slider.drag_ended.connect(func(_changed: bool): audio.play_click())
 	music_slider.value_changed.connect(func(value: float): settings.set_volumes(value, settings.sfx_volume))
-	_dialog_button(panel, _text("Done"), Vector2(253, 270), close_modal)
+	_dialog_button(panel, _text("Done"), Vector2(253, 258), close_modal)
 	sfx_slider.grab_focus()
 
 
-func _volume_slider(parent: Control, id: String, at: Vector2, volume: float) -> HSlider:
-	var slider := HSlider.new()
-	slider.name = id
-	slider.position = at
-	slider.size = Vector2(422, 34)
-	slider.min_value = 0.0
-	slider.max_value = 1.0
-	slider.step = 0.01
-	slider.value = volume
-	slider.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var track := StyleBoxTexture.new()
-	track.texture = Art.texture(boot.catalog, "options_barBg", "view_options")
-	track.texture_margin_left = 15
-	track.texture_margin_right = 15
-	track.content_margin_top = 17
-	track.content_margin_bottom = 17
-	slider.add_theme_stylebox_override("slider", track)
-	var area := StyleBoxFlat.new()
-	area.bg_color = Color("c9a34b")
-	area.set_corner_radius_all(4)
-	area.content_margin_top = 4
-	area.content_margin_bottom = 4
-	slider.add_theme_stylebox_override("grabber_area", area)
-	slider.add_theme_stylebox_override("grabber_area_highlight", area)
-	var knob := GradientTexture2D.new()
-	knob.width = 28
-	knob.height = 36
-	knob.gradient = Gradient.new()
-	knob.gradient.colors = PackedColorArray([Color("f5d681"), Color("956030")])
-	knob.fill_from = Vector2(0, 0)
-	knob.fill_to = Vector2(0, 1)
-	slider.add_theme_icon_override("grabber", knob)
-	slider.add_theme_icon_override("grabber_highlight", knob)
-	parent.add_child(slider)
-	var percentage := _label("%d%%" % roundi(volume * 100), at + Vector2(430, -3), Vector2(90, 40), 24)
+func _volume_slider(parent: Control, id: String, caption: String, style: String, at: Vector2, volume: float) -> Control:
+	parent.add_child(_label(caption, Vector2(250, at.y - 36), Vector2(200, 30), 26))
+	var percentage := _label("%d%%" % roundi(volume * 100.0), Vector2(at.x + 336, at.y - 35), Vector2(86, 30), 20, "body_bold")
+	percentage.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	percentage.add_theme_color_override("font_color", Color("cbb789"))
+	percentage.add_theme_constant_override("outline_size", 2)
 	parent.add_child(percentage)
-	slider.value_changed.connect(func(value: float): percentage.text = "%d%%" % roundi(value * 100))
+	var slider := DoveVolumeSlider.new()
+	slider.name = id
+	slider.setup(boot.catalog, style, volume)
+	slider.position = at - DoveVolumeSlider.PAD
+	parent.add_child(slider)
+	slider.value_changed.connect(func(value: float): percentage.text = "%d%%" % roundi(value * 100.0))
+	slider.state_changed.connect(func(): percentage.add_theme_color_override("font_color", Color("f6e484") if slider.is_active() else Color("cbb789")))
 	return slider
 
 

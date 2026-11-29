@@ -432,7 +432,8 @@ func _gui_input(input: InputEvent) -> void:
 		_refresh_hover()
 		return
 	if input is InputEventMouseButton and not input.pressed:
-		volume_drag.clear(); return
+		if volume_drag.get("bus", "") == "sfx": _sound("GUIButtonCommon")
+		volume_drag.clear(); queue_redraw(); return
 	if not input is InputEventMouseButton or not input.pressed: return
 	accept_event()
 	if input.button_index == MOUSE_BUTTON_RIGHT:
@@ -518,7 +519,7 @@ func _refresh_hover() -> void:
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_WM_MOUSE_EXIT, NOTIFICATION_APPLICATION_FOCUS_OUT]:
-		pointer = Vector2(-1000, -1000); hovered = ""; tower_hover_id = ""; mouse_default_cursor_shape = CURSOR_ARROW
+		pointer = Vector2(-1000, -1000); hovered = ""; tower_hover_id = ""; volume_drag.clear(); mouse_default_cursor_shape = CURSOR_ARROW
 		if feedback != null:
 			if what == NOTIFICATION_WM_MOUSE_EXIT: feedback.inside = false
 			else: feedback.focused = false

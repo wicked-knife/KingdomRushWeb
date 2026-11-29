@@ -290,12 +290,19 @@ func _options() -> void:
 	paint.pop()
 
 func _volume(caption: String, y: float, bus: String, value: float, index: int) -> void:
-	paint.label(caption, Rect2(240, y, 240, 30), 25, GOLD, "center", "middle", 1, 1)
 	var track: Vector2 = paint.image_size("options_barBg")
-	var at := Vector2((720 - track.x) / 2, y + 42)
+	var at := Vector2((720.0 - track.x) * 0.5, y + 42.0)
 	var fill: Vector2 = paint.image_size("options_bar")
-	var offset := Vector2(track.x * 0.0266666667, track.y / 3)
+	var offset := Vector2(track.x * 0.0266666667, track.y / 3.0)
+	var hit_args := {"bus": bus, "track": paint.region(Rect2(at + offset, fill))}
+	var dragging: bool = view.volume_drag.get("bus", "") == bus
+	var over: bool = dragging or (view.hovered.begins_with("volume") and ('"bus": "%s"' % bus) in view.hovered)
+	paint.label(caption, Rect2(240, y, 240, 30), 25, GOLD, "center", "middle", 1, 1, "options_%s_label" % bus)
+	paint.label("%d%%" % roundi(value * 100.0), Rect2(at.x + track.x - 84.0, y + 2.0, 84.0, 28.0), 18, Color("f6e484") if over else Color("cbb789"), "right", "middle", 1, 1, "options_%s_pct" % bus, "body_bold")
 	paint.image("options_barBg", at)
-	paint.image("options_bar", at + offset, Vector2.ZERO, Color.WHITE, Vector2(value, 1))
-	paint.image("options_sounds_%04d" % index, at + Vector2(offset.x + fill.x * value, track.y / 2), Vector2(0.5, 0.5))
-	paint.hit(Rect2(at, track).grow(14), "volume", {"bus": bus, "track": paint.region(Rect2(at + offset, fill))})
+	if value > 0.001:
+		paint.image_clip("options_bar", at + offset, Rect2(at + offset, Vector2(fill.x * value, fill.y)))
+	var icon_index := index + (2 if dragging else (1 if over else 0))
+	var knob_tint := Color(0.75, 0.75, 0.75, 1.0) if (value <= 0.001 and not over) else Color.WHITE
+	paint.image("options_sounds_%04d" % icon_index, at + Vector2(offset.x + fill.x * value, track.y * 0.5), Vector2(0.5, 0.5), knob_tint)
+	paint.hit(Rect2(at.x - 22.0, at.y - 16.0, track.x + 44.0, track.y + 32.0), "volume", hit_args)
