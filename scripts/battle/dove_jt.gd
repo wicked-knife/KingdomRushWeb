@@ -85,6 +85,8 @@ static func step(sim,e:Dictionary,t:Dictionary) -> bool:
 		state.phase="breath";state.at=sim.tick
 		sim._state(e,"breath",true);e.playback_loop=true
 		sim.jt.sound(sim,a.exhausted_sound,float(a.exhausted_sound_args.get("delay",0)))
+	if e.hp <= 0:
+		e.dying = true
 	if e.get("dying",false):
 		if state.phase not in ["death","tap","death_end","done"]:
 			state.phase="death";state.at=sim.tick;sim._state(e,"death",true);e.playback_loop=false

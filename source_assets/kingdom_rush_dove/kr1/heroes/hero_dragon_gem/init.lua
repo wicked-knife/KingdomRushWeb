@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_dragon_gem",
 	room = {
-		available_level = 115,
+		available = {
+			mode = "level",
+			gen = "kr5",
+			level = 15
+		},
 		stats = {7, 6, 5, 5},
 		portrait_image = "kr5_portrait_notxt_0012",
 		thumb_image = "kr5_hero_room_thumbs_0012",
 		icon_image = "kr5_mapButtons_portrait_hero_0012"
 	},
 	room_special_order = {"BERSERKER", "BERSERKER_2", "BERSERKER_3", "BERSERKER_4", "BERSERKER_5", "BERSERKER_6"},
-	required_textures = {"go_hero_dragon_gem"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_dragon_gem"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_dragon_gem"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_dragon_gem"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_dragon_gem.templates"},
 	animations = {"heroes.hero_dragon_gem.animations"},
 	sounds = {"heroes.hero_dragon_gem.sounds"},

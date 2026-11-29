@@ -1113,9 +1113,8 @@ func _projectile(type: String, target: int, from: Vector2, to: Vector2, flight: 
 	b.damage_factor = attack_factor(attacker) * float(bullet.get("damage_factor", 1.0))
 	if upgrades.effective.values().any(func(value): return value > 0):
 		b.damage_min = float(bullet.damage_min); b.damage_max = float(bullet.damage_max)
-		var precision := upgrades.get_tech("archer_precision")
-		if attacker.get("type", "") == "archer" and behaviors.projectile_role(templates[type]) != "shotgun" and type != "bomb_musketeer" and not precision.is_empty() and rng.randf() < float(precision.chance):
-			b.damage_min *= float(precision.damage_factor); b.damage_max *= float(precision.damage_factor); b.critical = true
+		if behaviors.projectile_role(templates[type]) != "shotgun" and type != "arrow_hero_alleria":
+			upgrades.apply_arrow_precision(self, b)
 	if behaviors.projectile_role(templates[type]) == "enemy_bolt":
 		b.speed=float(bullet.min_speed);b.start_at=tick+1;b.tracked_target=0;b.playback_state="flying"
 	if behaviors.projectile_role(templates[type]) == "bolt":
@@ -1177,7 +1176,7 @@ func _bullet_step(p: Dictionary) -> void:
 				if fire_damage < 0 and behavior == "fireball" and not upgrades.get_tech("rain_blazing_skies").is_empty(): fire_damage = rng.randi_range(int(b.damage_min), int(b.damage_max))
 				var amount: float = fire_damage if fire_damage >= 0 else rng.randi_range(int(b.damage_min), int(b.damage_max))
 				if behavior == "bomb":
-					var delta: Vector2 = e.pos - p.to
+					var delta: Vector2 = e.pos - center
 					var angle := delta.angle()
 					var ellipse_radius := Vector2(cos(angle), 0.7 * sin(angle)).length() * float(b.damage_radius)
 					amount = lerpf(float(b.damage_max), float(b.damage_min), clampf(delta.length() / ellipse_radius, 0, 1))
@@ -1230,7 +1229,7 @@ func _bullet_step(p: Dictionary) -> void:
 				return
 	if p.template == "spear_legionnaire" and not did_hit:
 		if (_terrain_flags(p.to) & 2) != 0: add_effect(b.miss_fx_water, p.to)
-		else: effects.append({"raw_frame":b.miss_decal,"pos":p.to,"at":tick,"duration":63,"rotation":-PI*0.5*(1+(0.5-rng.randf())*0.35),"anchor":vec(b.get("miss_decal_anchor",{"x":0.5,"y":0.5}))})
+		else: effects.append({"raw_frame":b.miss_decal,"pos":p.to,"at":tick,"duration":63,"rotation":-PI*0.5*(1+(0.5-rng.randf())*0.35)+float(b.get("miss_decal_rotation",0.0)),"anchor":vec(b.get("miss_decal_anchor",{"x":0.5,"y":0.5}))})
 	if behavior == "bolt": add_effect(str(b.get("hit_fx", "")), p.to)
 	var sounds: Dictionary = templates[p.template].get("sound_events", {})
 	var water_impact: bool = behavior == "bomb" and (_terrain_flags(p.to) & 2) != 0 and templates.has(b.get("hit_fx_water", ""))

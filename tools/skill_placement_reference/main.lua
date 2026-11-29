@@ -47,11 +47,12 @@ function love.load()
   end
   for id=1,3 do
     local name = string.format("level%02d", id)
-    local grid = assert(loadfile(source .. "/kr1/data/levels/" .. name .. "_grid.lua"))()
+    local src_name = string.format("level_%03d", id)
+    local grid = assert(loadfile(source .. "/kr1/generations/kr1/data/levels/" .. src_name .. "_grid.lua"))()
     GR.grid, GR.ox, GR.oy = grid.grid, grid.ox, grid.oy
     GR.grid_w, GR.grid_h = #grid.grid, #grid.grid[1]
-    P:load(name, {})
-    local layout_chunk = assert(loadfile(source .. "/kr1/data/levels/" .. name .. "_data.lua"))
+    P:load_file(source .. "/kr1/generations/kr1/data/levels/" .. src_name .. "_paths.lua", {})
+    local layout_chunk = assert(loadfile(source .. "/kr1/generations/kr1/data/levels/" .. src_name .. "_data.lua"))
     setfenv(layout_chunk, {v=V.v})
     local layout = layout_chunk()
     for _, range in pairs(layout.invalid_path_ranges or {}) do

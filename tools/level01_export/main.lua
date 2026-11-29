@@ -7,7 +7,7 @@ local source = assert(os.getenv("DOVE_SOURCE_DIR"))
 local destination = assert(os.getenv("DOVE_EXPORT_PATH"))
 local level_id = tonumber(os.getenv("DOVE_LEVEL_ID") or "1")
 local ranger_arena = os.getenv("DOVE_RANGER_ARENA") == "1"
-local level_name = string.format("level%02d", level_id)
+local level_name = string.format("level_%03d", level_id)
 package.path = source .. "/?.lua;" .. source .. "/all/?.lua;" .. source .. "/kr1/?.lua;" .. package.path
 local spec_file = assert(io.open(assert(os.getenv("DOVE_CONTENT_SPEC")), "rb"))
 local spec = require("lib.json").decode(spec_file:read("*a")); spec_file:close()
@@ -81,7 +81,7 @@ local function run()
   end
   -- Source wave/layout tables are dependency roots, not hand-maintained enemy lists.
   local source_tables={}
-  for _,pair in ipairs({{"layout","kr1/data/levels/"..level_name.."_data.lua"},{"paths","kr1/data/levels/"..level_name.."_paths.lua"},{"terrain","kr1/data/levels/"..level_name.."_grid.lua"},{"waves","kr1/data/waves/"..level_name.."_waves_campaign.lua"}}) do
+  for _,pair in ipairs({{"layout","kr1/generations/kr1/data/levels/"..level_name.."_data.lua"},{"paths","kr1/generations/kr1/data/levels/"..level_name.."_paths.lua"},{"terrain","kr1/generations/kr1/data/levels/"..level_name.."_grid.lua"},{"waves","kr1/generations/kr1/data/waves/"..level_name.."_waves_campaign.lua"}}) do
     local f=assert(loadstring(read(pair[2]),"@"..pair[2]));setfenv(f,{v=V.v})
     source_tables[pair[1]]=f();loaded_inputs[pair[2]]=true
   end
@@ -90,7 +90,7 @@ local function run()
     for _,mode in ipairs(spec.modes) do
       if mode ~= 1 then
         local name=assert(({[2]="heroic",[3]="iron"})[mode],spec.folder..": unsupported mode "..tostring(mode))
-        local path="kr1/data/waves/"..level_name.."_waves_"..name..".lua"
+        local path="kr1/generations/kr1/data/waves/"..level_name.."_waves_"..name..".lua"
         local f=assert(loadstring(read(path),"@"..path));setfenv(f,{v=V.v})
         source_tables.modes[tostring(mode)]={waves=f()};loaded_inputs[path]=true
       end
@@ -149,10 +149,17 @@ local function run()
   local fields=spec.export.fields
   local out={templates={},behaviors={},dependencies={},callbacks={},inputs=loaded_inputs,constants={FPS=FPS,ASPECT=ASPECT,TERRAIN_LAND=TERRAIN_LAND,TERRAIN_NOWALK=TERRAIN_NOWALK,DAMAGE_PHYSICAL=DAMAGE_PHYSICAL,DAMAGE_MAGICAL=DAMAGE_MAGICAL,DAMAGE_EXPLOSION=DAMAGE_EXPLOSION,DAMAGE_TRUE=DAMAGE_TRUE}}
   out.constants.spatial_cell_size=SPATIAL_HASH_CELL_SIZE
-  out.constants.spatial_origin={x=IN_GAME_X_MIN,y=IN_GAME_Y_MIN}
+  local lu_src=read("all/level_utils.lua"); loaded_inputs["all/level_utils.lua"]=true
+  local margin_block=assert(lu_src:match("LU%.DEFAULT_SPATIAL_MARGIN%s*=%s*(%b{})"))
+  local margin=assert(loadstring("return "..margin_block))()
+  local default_w=REF_H * 16 / 9
+  out.constants.spatial_origin={x=math.floor((REF_W - default_w) * 0.5 - margin.left + 0.5), y=-margin.bottom}
   for _,name in ipairs(spec.export.constants or {}) do out.constants[name]=assert(_G[name]) end
   for key,value in pairs(source_tables) do out[key]=clean(value) end
-  for _,id in ipairs(out.layout.required_templates or {}) do chunk("kr1/template_groups/"..id..".lua") end
+  for _,id in ipairs(out.layout.required_templates or {}) do
+    local path=id:find("%.") and (id:gsub("%.","/")..".lua") or ("kr1/template_groups/"..id..".lua")
+    chunk(path)
+  end
   for _,binding in ipairs(spec.export.local_update_bindings or {}) do
     local id,name=binding:match("([^:]+):(.+)")
     behavior_names[assert(E.entities[id],id).main_script.update]=name
@@ -231,6 +238,18 @@ local function run()
   _G._=function(key) return key end
   for _,key in ipairs({"N_ENEMY","N_TUTORIAL","N_TIP","N_POWER","N_TOWER","N_TOWER_2","N_TOWER_4"}) do _G[key]=key end
   local gui=chunk("kr1-desktop/data/game_gui_data.lua")
+  local all_notifications={}
+  for _,npath in ipairs({"kr1/data/notifications.lua","kr1/generations/kr1/notifications.lua"}) do
+    for k,v in pairs(chunk(npath)) do all_notifications[k]=v end
+  end
+  local encyclopedia_map={}
+  for _,entry in ipairs(chunk("kr1/generations/kr1/encyclopedia_entries.lua")) do
+    encyclopedia_map[entry.template_name]=entry
+  end
+  for id,t in pairs(out.templates) do
+    local entry=encyclopedia_map[id]
+    if entry and t.info then t.info.encyclopedia_portrait=entry.portrait or entry.thumbnail end
+  end
   out.ui={notifications={},slides={},balloons={},tower_menu_button_places=clean(gui.tower_menu_button_places),tower_menu_center_x=gui.tower_menu_center_x,tower_menu_center_y=gui.tower_menu_center_y}
   out.ui.tower_menu_power_offset=clean(gui.tower_menu_power_offset)
   out.ui.selection_markers={}
@@ -241,7 +260,11 @@ local function run()
   out.ui.selection_markers.rally.name="decal_rally_feedback"
   local notification_ids=spec.export.notification_ids
   for _,id in ipairs(notification_ids) do
-    out.ui.notifications[id]=clean(gui.notifications[id]);out.ui.slides[id]=clean(gui.notification_slides[id])
+    local item=clean(all_notifications[id] or (gui.notifications and gui.notifications[id]))
+    if item and item.layout=="N_ENEMY" and encyclopedia_map[id] then
+      item.encyclopedia_portrait=encyclopedia_map[id].portrait or encyclopedia_map[id].thumbnail
+    end
+    out.ui.notifications[id]=item;out.ui.slides[id]=clean(gui.notification_slides[id])
   end
   out.ui.tutorial_balloons={}
   for _,id in ipairs({"TB_BUILD","TB_START","TB_POWER1","TB_POWER2","TB_ROAD"}) do out.ui.tutorial_balloons[id]=clean(gui.tutorial_balloons[id]) end

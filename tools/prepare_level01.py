@@ -29,7 +29,7 @@ def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False)
     level_id = spec["id"]
     features = set(spec["features"])
     advanced = "ranger" in features
-    source_level=f"level{level_id:02d}"
+    source_level=f"level_{level_id:03d}"
     level_name=spec["folder"]
     assert subprocess.check_output(["git", "-C", str(source), "rev-parse", "HEAD"], text=True).strip() == BASE
     assert not subprocess.check_output(["git", "-C", str(source), "status", "--porcelain"], text=True).strip(), "Reference must be clean"
@@ -47,7 +47,7 @@ def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False)
     inputs.add("all/systems/health.lua")
     inputs.update({"all/path_db.lua", "all/grid_db.lua"})
     inputs.update({"all/gui_utils.lua", "all/game.lua"})
-    script=f"kr1/data/levels/{source_level}.lua"
+    script=f"kr1/generations/kr1/data/levels/{source_level}.lua"
     if (source/script).is_file(): inputs.add(script)
     inputs.update(spec["export"].get("inputs", []))
     data["source"]={"version":VERSION,"commit":BASE,"difficulty":2,"inputs":{p:hashlib.sha256((source/p).read_bytes()).hexdigest() for p in sorted(inputs)}}
@@ -256,12 +256,16 @@ def prepare(source, love, level_id=1, ranger_arena=False, reuse_resources=False)
     # Notification images and all labels come from this batch's source UI data.
     for notification in data["ui"]["notifications"].values():
         wanted.update(notification.get("images",[]))
-        for key in ["image","paper","icon"]:
+        for key in ["image","paper","icon","encyclopedia_portrait"]:
             if notification.get(key): wanted.add(notification[key])
     if "wolf" in features:
         for template_id,template in data["templates"].items():
-            if template.get("enemy") and template.get("info",{}).get("enc_icon"):
-                wanted.add(f"encyclopedia_creeps_{template['info']['enc_icon']:04d}")
+            info = template.get("info", {})
+            if template.get("enemy"):
+                if info.get("encyclopedia_portrait"):
+                    wanted.add(info["encyclopedia_portrait"])
+                elif info.get("enc_icon"):
+                    wanted.add(f"encyclopedia_creeps_{info['enc_icon']:04d}")
     # Source slide text can be shared while a notification supplies its paper.
     order=["tower_holders",f"go_stage{level_id:02d}_bg","go_stage01","go_stages_grass","go_towers_group1","go_towers_group2","go_towers_group3","go_towers_group4","go_towers_group6","go_enemies_grass","go_power_reinforcements","go_decals","go_enemies_common","encyclopedia_creeps",*ui_groups]
     order=[*spec.get("atlas_groups", []), *spec["export"].get("atlas_groups", []), *order]

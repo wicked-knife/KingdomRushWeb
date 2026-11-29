@@ -1,6 +1,6 @@
 # 双英雄参战与艾莉瑞雅·迅风
 
-当前基准为 Dove 2.1.0.6 / `4072b18bf4e418eec8b813a960c83003744cb710`。已打通完整双英雄战斗底座，并实装第二名可参战英雄 **艾莉瑞雅·迅风（`hero_alleria`）**，可与 **马利克（`hero_malik`）** 同场参战。
+当前基准为 Dove 2.1.1.5 / `71967ce710812a066694e7abe12537518f9ec862`。已打通完整双英雄战斗底座，并实装第二名可参战英雄 **艾莉瑞雅·迅风（`hero_alleria`）**，可与 **马利克（`hero_malik`）** 同场参战。
 
 ## 双英雄底座
 
@@ -18,8 +18,8 @@
 
 ## 艾莉瑞雅·迅风（`hero_alleria`）
 
-- **解锁与基础属性**：通过第 5 关解锁（沿用源 `available_level`），1–10 级生命 `200–410`、近战 `3–5` 至 `21–34`、普攻箭矢 `4–16` 至 `13–55`、脱战每秒回复 `ceil(hp_max * 0.2)`。
-- **科技联动**：`arrow_hero_alleria` 已在 `data/upgrades/definition.json` 的 `groups.arrows` 中，自动吃满弓手科技 `archer_piercing`（破甲）与 `archer_el_bloodletting_shoot`（流血）。
+- **解锁与基础属性**：通过第 5 关解锁（沿用源 `available = {mode="level", gen="kr1", level=5}`），1–10 级生命 `200–410`、近战 `3–5` 至 `21–34`、普攻箭矢 `4–16` 至 `13–55`、脱战每秒回复 `ceil(hp_max * 0.2)`。
+- **科技联动**：`arrow_hero_alleria` 已在 `data/upgrades/definition.json` 的 `groups.arrows` 中，自动吃满弓手科技 `archer_piercing`（破甲）、`archer_precision`（Dove 2.1.1.5 起 15% 暴击，多重射击与追猎箭矢除外）与 `archer_el_bloodletting_shoot`（流血）。
 - **技能实现（对齐 `kr1/heroes/hero_alleria/templates.lua` 与 `all/scripts.lua`）**：
   - **多重射击（`multishot`）**：2/4/6/8/10 级提升 1–5 阶，额外分裂 `2/4/6/8/10` 支真实伤害箭矢（`15–50`），`extra_arrows_range = 100`，溢出箭矢按 `predict_damage` 追踪剩余血量并降低 `damage_max -= 20`，附带 `ps_arrow_multishot_hero_alleria` 绿色拖尾粒子。
   - **追猎箭矢（`missileshot`）**：2/4/6/8/10 级提升 1–5 阶，`target_num = 3/4/5/6/7`，真实伤害 `60–120`，扩展 `dove_arrow_missile.gd` 支持多目标追踪与同帧 `goto missile_logic` 重定向，同时保持精灵塔单目标追踪箭（`target_num = 1`）零回归。

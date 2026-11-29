@@ -15,7 +15,7 @@ if __name__ == '__main__':
     data['animations'] = decode_animations((SOURCE / 'kr1/data/game_animations.bin').read_bytes())['animations']
     inputs = ['kr1/tower_scripts.lua', 'kr1/archer_towers.lua', 'all/scripts.lua', 'all/utils.lua',
               'all/seek.lua', 'all/systems/wave_spawn.lua', 'kr1/data/game_animations.bin',
-              'kr1/data/levels/level07_data.lua', *[f'kr1/data/waves/level07_waves_{m}.lua' for m in ('campaign','heroic','iron')]]
+              'kr1/generations/kr1/data/levels/level_007_data.lua', *[f'kr1/generations/kr1/data/waves/level_007_waves_{m}.lua' for m in ('campaign','heroic','iron')]]
     data['provenance'] = provenance(SOURCE, inputs)
     (ROOT / 'output/level07_reference_input.json').write_text(json.dumps(data), encoding='utf-8')
     subprocess.run(['D:/王国保卫战Dove版/love.exe', str(ROOT / 'tools/level07_reference')],

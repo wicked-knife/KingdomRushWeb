@@ -51,6 +51,7 @@ function love.load()
         modifier = {damage_min = 0, damage_max = 0},
         boss_damage_config = {},
         ranged = {attacks = {table.deepclone(at)}},
+        main_script = {},
         damage_min = 0, damage_max = 0, bounce_damage_min = 0, bounce_damage_max = 0,
         explosion_damage_min = 0, explosion_damage_max = 0, damage = 0, cooldown = 1,
       }
@@ -180,6 +181,9 @@ function love.load()
     -- Verify stacking order: DI:patch_templates() followed by UP:patch_templates(6) on Veteran (3) and Impossible (4).
     for _, diff in ipairs({3, 4}) do
       current = table.deepclone(original)
+      for _, t in pairs(current) do
+        if type(t) == "table" and t.main_script == nil then t.main_script = {} end
+      end
       E.entities = current
       current.power_fireball_control.user_power = {level = 0}
       current.power_thunder_control = {user_power = {}}

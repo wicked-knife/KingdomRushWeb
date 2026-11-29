@@ -220,8 +220,8 @@ return function(root,E,GS,read)
   for _,name in ipairs({"is_node_valid","is_path_active","get_visible_start_node","get_visible_end_node","get_all_valid_pos"})do fn("all/path_db.lua","path_db:"..name)end
   for _,name in ipairs({"get_coords","cell_type"})do fn("all/grid_db.lua","grid_db:"..name)end
   for _,level_id in ipairs({6,12}) do
-    local paths=eval(string.format("kr1/data/levels/level%02d_paths.lua",level_id),{v=V.v})
-    local grid=eval(string.format("kr1/data/levels/level%02d_grid.lua",level_id))
+    local paths=eval(string.format("kr1/generations/kr1/data/levels/level_%03d_paths.lua",level_id),{v=V.v})
+    local grid=eval(string.format("kr1/generations/kr1/data/levels/level_%03d_grid.lua",level_id))
     P.paths=paths.paths;P.active_paths=paths.active;P.invalid_ranges={};P.visible_path_start_node={};P.visible_path_end_node={}
     for i,p in ipairs(P.paths) do P.invalid_ranges[i]={};P.visible_path_end_node[i]=#p[1];if P.active_paths[i]==nil then P.active_paths[i]=true end end
     GR.grid=grid.grid;GR.ox=grid.ox;GR.oy=grid.oy;GR.cell_size=16;GR.grid_w=#GR.grid;GR.grid_h=#GR.grid[1]

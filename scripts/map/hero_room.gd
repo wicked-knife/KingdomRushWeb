@@ -179,7 +179,9 @@ func _draw() -> void:
 	# The source select group is above the description plate in sibling order.
 	if not progress.is_hero_unlocked(shown):
 		paint.image("heroroom_unlock", Vector2(567, 396))
-		paint.label(strings.MAP_HERO_ROOM_UNLOCK % str(int(row.available_level)), Rect2(662, 417, 108, 36), 13, Color.WHITE, "center", "middle", 2, 1, "hero_unlock", "sans_bold")
+		var avail: Dictionary = row.get("available", {})
+		var unlock_arg: String = "%s %d" % [str(avail.get("gen", "kr1")).to_upper(), int(avail.get("level", row.get("available_level", 1)))]
+		paint.label(strings.MAP_HERO_ROOM_UNLOCK % unlock_arg, Rect2(644, 417, 138, 36), 12, Color.WHITE, "center", "middle", 2, 1, "hero_unlock", "sans_bold")
 	else:
 		var selected: bool = shown in progress.heroes.selected
 		_button("heroroom_selectBtn_0001" if selected else "heroroom_selectBtn_0003", Vector2(612, 400), strings.MAP_HERO_ROOM_DESELECT if selected else strings.MAP_HERO_ROOM_SELECT, "deselect" if selected else "select")

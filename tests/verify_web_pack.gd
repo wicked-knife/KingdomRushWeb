@@ -113,9 +113,9 @@ func _run() -> void:
 	var progress_script = load("res://scripts/services/campaign_progress.gd")
 	var smoke_path := args[0].get_base_dir() + "/slot_smoke.json"
 	var session = progress_script.new(); session.initialize(smoke_path)
-	if not progress_script.valid(progress_script.read_json("res://data/save/definition.json").template) or session.max_stars != 645:
+	if not progress_script.valid(progress_script.read_json("res://data/save/definition.json").template) or session.max_stars != 660:
 		failures.append("Unified slot template or source star total missing")
-	session.data.last_victory = {"level_idx": 1, "level_mode": 1, "level_difficulty": 2, "stars": 3, "unlock_towers": ["tower_ranger"]}
+	session.data.last_victory = {"gen_id": "kr1", "level_idx": 1, "level_mode": 1, "level_difficulty": 2, "stars": 3, "unlock_towers": ["tower_ranger"]}
 	var settlement: Dictionary = session.enter_map()
 	if session.record(1).get(1, 0) != 2 or settlement.unlocked != [2] or session.data.has("last_victory") or "tower_ranger" in session.data.locked_towers:
 		failures.append("Exported unified slot settlement failed")
@@ -125,10 +125,10 @@ func _run() -> void:
 	var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/definition.json"))
 	var hero_definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/heroes/definition.json"))
 	if hero_definition.get("heroes", []).size() != hero_definition.get("hero_ids", []).size() or hero_definition.get("hero_ids", []).is_empty(): failures.append("Hero roster incomplete")
-	if hero_definition.source.commit != content.source.commit or hero_definition.heroes.size()!=91: failures.append("Hero roster does not match current Dove source")
-	for id: String in ["hero_zefira","hero_illiana","hero_malik_kr6"]:
+	if hero_definition.source.commit != content.source.commit or hero_definition.heroes.size()!=95: failures.append("Hero roster does not match current Dove source")
+	for id: String in ["hero_zefira","hero_illiana","hero_malik_kr6","hero_osnir","hero_princess"]:
 		var matching: Array=hero_definition.heroes.filter(func(row):return row.name==id)
-		if matching.size()!=1 or int(matching[0].available_level)<=200:failures.append("New hero unlock metadata invalid: "+id)
+		if matching.size()!=1 or str(matching[0].get("available",{}).get("mode",""))!="level" or str(matching[0].get("available",{}).get("gen",""))!="kr6":failures.append("New hero unlock metadata invalid: "+id)
 	if definition.waves.groups.size() != 7 or definition.waves.cash != 270:
 		failures.append("First campaign data invalid")
 	var atlas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/level01/atlas.json"))

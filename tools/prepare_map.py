@@ -32,11 +32,6 @@ def prepare(source, love):
     inputs = set(data.pop("inputs")) | {"all-desktop/screen_map.lua", "kr1-desktop/map_decos_functions.lua", "kr1/game_settings.lua", "all/systems/level.lua", "all/utils.lua"}
     data.update(schema_version=1, generation=1, reference_size=[1920, 1080])
     data["source"] = {"version": VERSION, "commit": BASE, "inputs": {p: hashlib.sha256((source / p).read_bytes()).hexdigest() for p in sorted(inputs)}}
-    gs = (source / "kr1/game_settings.lua").read_text(encoding="utf-8")
-    ranges = re.search(r"GS\.level_ranges1\s*=\s*(\{[^\n]+)", gs)[1]
-    data["level_ranges"] = [list(map(int, re.findall(r"\d+", r))) for r in re.findall(r"\{([^{}]+)\}", ranges)]
-    data["main_campaign_last"] = int(re.search(r"GS\.main_campaign_levels1\s*=\s*(\d+)", gs)[1])
-    data["max_stars"] = sum((r[-1] - r[0] + 1) * 5 for r in data["level_ranges"])
     assert len(data["animations"]) == 124 and len(data["levels"]) == 27 and data["max_stars"] == 135
     assets = ROOT / "assets/kingdom_rush"
     locale = json.loads((assets / "data/locale_zh-Hans.json").read_text(encoding="utf-8"))
@@ -44,7 +39,8 @@ def prepare(source, love):
     wanted = {"map_background_kr1", "map_vignette_small", "mapBalloon_starthere_notxt"}
     for level in data["levels"]:
         number = level["id"]
-        level.update(title=locale[f"LEVEL_{number}_TITLE"], history=locale[f"LEVEL_{number}_HISTORY"], thumbnail=f"stage_thumbs_{number:04d}")
+        thumb_num = level.pop("legacy_id", None) or number
+        level.update(title=locale[f"LEVEL_KR1_{number:03d}_TITLE"], history=locale[f"LEVEL_KR1_{number:03d}_HISTORY"], thumbnail=f"stage_thumbs_{thumb_num:04d}")
         wanted.add(level["thumbnail"])
     def collect(value):
         if isinstance(value, dict):

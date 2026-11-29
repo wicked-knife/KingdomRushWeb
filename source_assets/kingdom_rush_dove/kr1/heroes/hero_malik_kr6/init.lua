@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_malik_kr6",
 	room = {
-		available_level = 203,
+		available = {
+			mode = "level",
+			gen = "kr6",
+			level = 3
+		},
 		stats = {9, 0, 3, 5.5},
 		portrait_image = "hero_malik_kr6_portrait",
 		thumb_image = "hero_malik_kr6_thumb",
 		icon_image = "hero_malik_kr6_icon"
 	},
 	room_special_order = {"UNBREAKABLE", "EARTHQUAKE", "OBLITERATE", "FOEHAMMER", "LONE_WULF", "HAMMERNADO"},
-	required_textures = {"go_hero_malik_kr6"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_malik_kr6"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {"malikDef", "malik_hitfxDef", "malik_shieldDef", "malik_stundecalDef", "malik_areadecalDef"},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_malik_kr6"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_malik_kr6"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {"malikDef", "malik_hitfxDef", "malik_shieldDef", "malik_stundecalDef", "malik_areadecalDef"},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_malik_kr6.templates"},
 	sounds = {"heroes.hero_malik_kr6.sounds"},
 	groups = {"heroes.hero_malik_kr6.groups"},

@@ -119,7 +119,7 @@ return function(root,E,GS,read)
   env.GA=assert(loadstring(read("all/grid_a_star.lua")))()
   for _,name in ipairs({"get_coords","find_waypoints"})do fn("all/grid_db.lua","grid_db:"..name)end
   for _,level_id in ipairs({3,7})do
-    local paths=eval(string.format("kr1/data/levels/level%02d_paths.lua",level_id),{v=V.v})
+    local paths=eval(string.format("kr1/generations/kr1/data/levels/level_%03d_paths.lua",level_id),{v=V.v})
     P.paths=paths.paths;P.active_paths=paths.active;P.invalid_ranges={};P.visible_path_start_node={};P.visible_path_end_node={}
     for i,p in ipairs(P.paths)do P.invalid_ranges[i]={};P.visible_path_end_node[i]=#p[1];if P.active_paths[i]==nil then P.active_paths[i]=true end end
     for _,rank in ipairs({1,2,3,4})do for _,has_target in ipairs({true,false})do
@@ -131,7 +131,7 @@ return function(root,E,GS,read)
       for tick=31,80 do store.tick_ts=tick/30;assert(coroutine.resume(co));if coroutine.status(co)=="dead"then stop=tick;break end end
       out.fissures[#out.fissures+1]={level_id=level_id,rank=rank,has_target=has_target,pos=aura.pos,pulses=fx,stop=stop}
     end end
-    local grid=eval(string.format("kr1/data/levels/level%02d_grid.lua",level_id))
+    local grid=eval(string.format("kr1/generations/kr1/data/levels/level_%03d_grid.lua",level_id))
     GR.grid=grid.grid;GR.ox=grid.ox;GR.oy=grid.oy;GR.cell_size=16;GR.grid_w=#GR.grid;GR.grid_h=#GR.grid[1];GR.waypoints_cache={}
     local from=P.paths[1][1][80];local to=P.paths[1][1][120]
     for _,pair in ipairs({{from,to},{from,from},{from,V.v(10,10)},{V.v(10,10),to}})do

@@ -1,1 +1,1 @@
-{"browser_tested":false,"checks":128,"failures":[],"generations":[1,2,3,5,6],"passed":true}
+{"browser_tested":false,"checks":140,"failures":[],"generations":["kr1","kr2","kr3","kr5","kr6"],"passed":true,"schema_version":3,"v1_migration_tested":true}

@@ -15,7 +15,7 @@ function love.load()
     local skipped={};local current={}
     local function inert()
       local at={range=0,max_range=0,range_base=0,cooldown=1,cooldown_factor=1,cooldown_base=1,cooldown_inc=0,cooldown_mixed_base=1,cooldown_flying=1,damage_min=0,damage_max=0}
-      return {tower={price=0,damage_factor=1},health={hp_max=0,armor=0,armor_lvls={},dead_lifetime=1,magic_armor=0,spiked_armor=0},health_level={},powers=setmetatable({}, {__index=function(t,k)local v={cooldown=k=="tree" and 0 or {},cooldown_dec=0,cooldown_mixed_dec=0,cooldown_inc=0};rawset(t,k,v);return v end}),barrack={rally_range=0},attacks={min_cooldown=1,range=0,list={table.deepclone(at),table.deepclone(at),table.deepclone(at),table.deepclone(at)}},bullet={damage_min=0,damage_max=0,damage_hooks={},reduce_armor=0},dps={damage_min=0,damage_max=0},aura={damage_min=0,damage_max=0,damage_inc=0,cooldown=1},modifier={damage_min=0,damage_max=0},boss_damage_config={},ranged={attacks={table.deepclone(at)}},damage_min=0,damage_max=0,bounce_damage_min=0,bounce_damage_max=0,explosion_damage_min=0,explosion_damage_max=0,damage=0,cooldown=1}
+      return {main_script={},tower={price=0,damage_factor=1},health={hp_max=0,armor=0,armor_lvls={},dead_lifetime=1,magic_armor=0,spiked_armor=0},health_level={},powers=setmetatable({}, {__index=function(t,k)local v={cooldown=k=="tree" and 0 or {},cooldown_dec=0,cooldown_mixed_dec=0,cooldown_inc=0};rawset(t,k,v);return v end}),barrack={rally_range=0},attacks={min_cooldown=1,range=0,list={table.deepclone(at),table.deepclone(at),table.deepclone(at),table.deepclone(at)}},bullet={damage_min=0,damage_max=0,damage_hooks={},reduce_armor=0},dps={damage_min=0,damage_max=0},aura={damage_min=0,damage_max=0,damage_inc=0,cooldown=1},modifier={damage_min=0,damage_max=0},boss_damage_config={},ranged={attacks={table.deepclone(at)}},damage_min=0,damage_max=0,bounce_damage_min=0,bounce_damage_max=0,explosion_damage_min=0,explosion_damage_max=0,damage=0,cooldown=1}
     end
     local E={}
     function E:get_template(n)
@@ -51,7 +51,7 @@ function love.load()
         if t.health then p.health={hp_max=t.health.hp_max,armor=t.health.armor,magic_armor=t.health.magic_armor,dead_lifetime=t.health.dead_lifetime,damage_factor=t.health.damage_factor,spiked_armor=t.health.spiked_armor}end
         if t.bullet then p.bullet={damage_min=t.bullet.damage_min,damage_max=t.bullet.damage_max,reduce_armor=t.bullet.reduce_armor,mods=t.bullet.mods,mod=t.bullet.mod,damage_radius=t.bullet.damage_radius}end
         if reference_level and n=="ray_tesla" then p.bounce_damage_min=t.bounce_damage_min;p.bounce_damage_max=t.bounce_damage_max end
-        if t.dps then p.dps={damage_min=t.dps.damage_min,damage_max=t.dps.damage_max};if reference_level and n=="mod_ray_tesla" then for _,k in ipairs({"cocos_frames","cocos_cycles","damage_every","damage_type"})do p.dps[k]=t.dps[k]end end end
+        if t.dps then local d={damage_min=t.dps.damage_min,damage_max=t.dps.damage_max};if reference_level and n=="mod_ray_tesla" then for _,k in ipairs({"cocos_frames","cocos_cycles","damage_every","damage_type"})do d[k]=t.dps[k]end end;if next(d) then p.dps=d end end
         if t.aura and (n=="power_scorched_earth" or n=="power_scorched_water")then p.aura={damage_min=t.aura.damage_min,damage_max=t.aura.damage_max,duration=t.aura.duration}end
         if n=="power_fireball"then p.scorch_earth=t.scorch_earth end
         if n=="power_fireball_control"then p.control={cooldown=t.cooldown,fireball_count=t.fireball_count,cataclysm_count=t.cataclysm_count}end
@@ -69,6 +69,7 @@ function love.load()
     local result={source=json.decode(read(project.."/data/campaign_content.json")).source,cases={},reference_level=reference_level}
     for _,case in ipairs(cases)do
       current=table.deepclone(original)
+      for _,t in pairs(current) do if type(t)=="table" then t.main_script=t.main_script or {} end end
       current.power_fireball_control.user_power={level=0};current.power_thunder_control={user_power={}}
       UP.levels={};for _,key in ipairs(UP.display_order)do UP.levels[key]=case.levels[key]or 0 end
       case.levels=table.deepclone(UP.levels)

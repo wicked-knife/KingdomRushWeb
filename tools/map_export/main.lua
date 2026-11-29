@@ -14,8 +14,15 @@ local modules = {
   map_decos_functions=setmetatable({}, {__index=function(t,k) local g=behavior_group(k);rawset(t,k,g);return g end})
 }
 local allowed = {
-  ["data.map_data"]="kr1-desktop/data/map_data.lua",
-  ["data.map_points"]="kr1-desktop/data/map_points.lua",
+  ["kr1.generations.common"]="kr1/generations/common.lua",
+  ["kr1.generations.legacy"]="kr1/generations/legacy.lua",
+  ["kr1.generations.kr1.init"]="kr1/generations/kr1/init.lua",
+  ["kr1.generations.kr1.data.map_points"]="kr1/generations/kr1/data/map_points.lua",
+  ["kr1.generations.kr1.data.map_animations"]="kr1/generations/kr1/data/map_animations.lua",
+  ["kr1.generations.kr1.data.map_decos"]="kr1/generations/kr1/data/map_decos.lua",
+  ["kr1.generations.kr1.data.level_data"]="kr1/generations/kr1/data/level_data.lua",
+  ["kr1.generations.kr1.encyclopedia_entries"]="kr1/generations/kr1/encyclopedia_entries.lua",
+  ["kr1.generations.kr1.notifications"]="kr1/generations/kr1/notifications.lua",
   ["data.map_animations_paths"]="kr1-desktop/data/map_animations_paths.lua",
   ["data.map_animations_paths2"]="kr1-desktop/data/map_animations_paths2.lua"
 }
@@ -24,7 +31,12 @@ local function read_module(name)
   local path=assert(allowed[name],"Module outside map exporter allowlist: "..name)
   local f=assert(io.open(source.."/"..path,"rb")); local text=f:read("*a");f:close();inputs[path]=true
   local fn=assert(loadstring(text,"@"..path))
-  setfenv(fn,{require=read_module,GGLabel={static={ref_h=1080}},REF_H=1080})
+  local env={
+    require=read_module,ipairs=ipairs,pairs=pairs,string=string,assert=assert,
+    GGLabel={static={ref_h=1080}},REF_H=1080,
+    N_ENEMY="N_ENEMY",N_TUTORIAL="N_TUTORIAL",N_TIP="N_TIP",N_POWER="N_POWER",N_TOWER="N_TOWER",N_TOWER_2="N_TOWER_2",N_TOWER_4="N_TOWER_4"
+  }
+  setfenv(fn,env)
   modules[name]=fn();return modules[name]
 end
 local function clean(value)
@@ -38,18 +50,27 @@ local function merge(a,b)
   return out
 end
 local function run()
-  local data=read_module("data.map_data")
-  local points=read_module("data.map_points")
+  local kr1=read_module("kr1.generations.kr1.init")
+  local legacy=read_module("kr1.generations.legacy")
   local animations,by_id={},{}
-  for _,a in ipairs(data.map_animations1) do
+  for _,a in ipairs(kr1.map.animations) do
     local expanded=a.template and merge(assert(by_id[a.template]),a) or clean(a)
     expanded.template=nil;by_id[a.id]=expanded;animations[#animations+1]=expanded
   end
   local levels={}
-  for _,id in ipairs({1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,1000}) do
-    levels[#levels+1]={id=id,flag=clean(assert(points.flags[id])),rules=clean(data.level_data[id] or {})}
+  for id=1,kr1.levels.count do
+    local legacy_id=legacy.to_global("kr1",id)
+    levels[#levels+1]={id=id,legacy_id=legacy_id,flag=clean(assert(kr1.map.points.flags[id])),rules=clean(kr1.map.level_data[id] or {})}
   end
-  local out={animations=animations,decos=clean(data.map_decos[1]),levels=levels,inputs=inputs}
+  local out={
+    animations=animations,
+    decos=clean(kr1.map.decos),
+    levels=levels,
+    level_ranges=clean(kr1.levels.ranges),
+    main_campaign_last=kr1.levels.main_campaign_last,
+    max_stars=kr1.levels.max_stars,
+    inputs=inputs
+  }
   package.path=source.."/?.lua;"..package.path
   local json=require("lib.json")
   local file=assert(io.open(destination,"wb"));file:write(json.encode(out));file:close()

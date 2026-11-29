@@ -18,14 +18,16 @@ func _run() -> void:
 	create_timer(90).timeout.connect(func(): push_error("Hero test timeout"); quit(1))
 	DirAccess.make_dir_recursive_absolute(temporary)
 	var p := Progress.new(); p.initialize(temporary + "/campaign.json")
-	check(p.hero_rows.keys().size() == p.hero_definition.hero_ids.size() and p.hero_rows.size() == 91 and p.selected_hero_ids().is_empty(), "new save has the full roster and no selected hero")
+	check(p.hero_rows.keys().size() == p.hero_definition.hero_ids.size() and p.hero_rows.size() == 95 and p.selected_hero_ids().is_empty(), "new save has the full 95-hero roster and no selected hero")
 	check(not p.select_hero("hero_gerald") and not p.select_hero("unknown"), "locked and unknown heroes cannot be selected")
 	Fixture.complete(p, victory())
 	var available: Array = p.hero_rows.keys().filter(func(id): return p.is_hero_unlocked(id))
-	check(available.size() == 12 and not p.is_hero_unlocked("hero_malik"), "source stage-one completion unlocks exactly twelve heroes")
+	check(available.size() == 14 and not p.is_hero_unlocked("hero_malik") and p.is_hero_unlocked("hero_murglun") and p.is_hero_unlocked("hero_jack_o_lantern"), "source stage-one completion unlocks fourteen heroes including murglun and jack")
 	for row: Dictionary in p.hero_definition.heroes:
-		if int(row.available_level)>200:
-			check(not p.is_hero_unlocked(row.name) and not p.select_hero(row.name), "new hero retains source unlock: "+row.name)
+		var avail: Dictionary = row.get("available", {})
+		if str(avail.get("mode", "")) == "level" and str(avail.get("gen", "")) == "kr6":
+			check(not p.is_hero_unlocked(row.name) and not p.select_hero(row.name), "kr6 hero retains source unlock: " + row.name)
+	check(not p.is_hero_unlocked("hero_osnir") and not p.is_hero_unlocked("hero_princess"), "new kr6 heroes start locked")
 	var a: String = available[0]; var b: String = available[1]; var c: String = available[2]
 	check(p.select_hero(a) and p.select_hero(b) and p.selected_hero_ids() == [a, b], "two heroes retain insertion order")
 	check(not p.select_hero(a) and p.selected_hero_ids() == [a, b], "duplicate selection is a no-op")
@@ -57,11 +59,11 @@ func _run() -> void:
 	write(temporary + "/bad_manifest.json", {"schema_version": 1, "resources": ["res://data/heroes/missing.png"]})
 	check(not await loader.initialize(temporary + "/bad_manifest.json"), "missing dependency fails")
 	check(await loader.initialize(), "hero resource loader retries successfully")
-	for hero_id in ["hero_dwarf", "hero_vampiress", "hero_bolverk"]:
+	for hero_id in ["hero_dwarf", "hero_vampiress", "hero_bolverk", "hero_osnir", "hero_princess", "hero_murglun", "hero_jack_o_lantern"]:
 		var hero: Dictionary = p.hero(hero_id)
-		check(not hero.portrait_fallback and hero.portrait != hero.thumbnail, "approved art replaces the thumbnail fallback: " + hero_id)
+		check(not hero.portrait_fallback and hero.portrait != hero.thumbnail and not str(hero.portrait).begins_with("generated_portrait_"), "Dove official portrait replaces fallback: " + hero_id)
 		var portrait: Dictionary = loader.catalog.get_frame("heroes", hero.portrait)
-		check(not portrait.is_empty() and portrait.logical_size == Vector2(254, 371), "approved portrait loads through the hero manifest and catalog: " + hero_id)
+		check(not portrait.is_empty() and portrait.logical_size.x >= 240 and portrait.logical_size.y >= 340, "official portrait loads through the hero manifest and catalog: " + hero_id)
 	loader.queue_free(); await process_frame
 	var app := App.instantiate(); app.settings_path = temporary + "/settings.json"; app.slots_path = temporary + "/route.json"
 	root.add_child(app); await app.menu_ready

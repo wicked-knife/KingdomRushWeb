@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_bird",
 	room = {
-		available_level = 109,
+		available = {
+			mode = "level",
+			gen = "kr5",
+			level = 9
+		},
 		stats = {5, 7, 6, 5},
 		portrait_image = "kr5_portrait_notxt_0008",
 		thumb_image = "kr5_hero_room_thumbs_0008",
 		icon_image = "kr5_mapButtons_portrait_hero_0008"
 	},
 	room_special_order = {"CLUSTER_BOMB", "SHOUT_STUN", "GATTLING", "EAT_INSTAKILL", "ULTIMATE"},
-	required_textures = {"go_hero_bird"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_bird"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_bird"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_bird"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_bird.templates"},
 	animations = {"heroes.hero_bird.animations"},
 	sounds = {"heroes.hero_bird.sounds"},

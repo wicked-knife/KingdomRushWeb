@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_orc",
 	room = {
-		available_level = 1,
+		available = {
+			mode = "level",
+			gen = "kr1",
+			level = 1
+		},
 		stats = {9, 0, 9, 5},
 		portrait_image = "kr4_portrait_notxt_0001",
 		thumb_image = "kr4_hero_room_thumbs_0001",
 		icon_image = "kr4_mapButtons_portrait_hero_0001"
 	},
 	room_special_order = {"DUELIST", "BRUTE_FORCE", "INSPIRING_LEADER", "ULTIMATE", "ULTIMATE_2", "AIMED_SLASH"},
-	required_textures = {"go_hero_orc"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_orc"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_orc"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_orc"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_orc.templates"},
 	animations = {"heroes.hero_orc.animations"},
 	sounds = {"heroes.hero_orc.sounds"},

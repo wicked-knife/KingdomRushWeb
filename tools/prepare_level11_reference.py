@@ -17,9 +17,9 @@ if __name__ == '__main__':
     inputs = ['kr1/tower_scripts.lua', 'kr1/mage_towers.lua', 'kr1/boss.lua', 'kr1/boss_scripts.lua',
               'kr1/game_scripts.lua', 'kr1/game_templates.lua', 'kr1/enemies.lua', 'all/scripts.lua',
               'all/script_utils.lua', 'all/utils.lua', 'all/seek.lua', 'all/systems/wave_spawn.lua',
-              'kr1/data/game_animations.bin', 'kr1/data/levels/level11_paths.lua', 'kr1/data/levels/level11_grid.lua',
-              'kr1/data/levels/level11_data.lua', 'kr1/template_groups/level11_templates.lua',
-              *[f'kr1/data/waves/level11_waves_{m}.lua' for m in ('campaign', 'heroic', 'iron')]]
+              'kr1/data/game_animations.bin', 'kr1/generations/kr1/data/levels/level_011_paths.lua', 'kr1/generations/kr1/data/levels/level_011_grid.lua',
+              'kr1/generations/kr1/data/levels/level_011_data.lua', 'kr1/generations/kr1/templates/level_011_templates.lua',
+              *[f'kr1/generations/kr1/data/waves/level_011_waves_{m}.lua' for m in ('campaign', 'heroic', 'iron')]]
     data['provenance'] = provenance(SOURCE, inputs)
     (ROOT / 'output/level11_reference_input.json').write_text(json.dumps(data), encoding='utf-8')
     subprocess.run(['D:/王国保卫战Dove版/love.exe', str(ROOT / 'tools/level11_reference')],

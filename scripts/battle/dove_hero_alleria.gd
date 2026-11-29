@@ -264,6 +264,7 @@ static func _spawn_ranged_bullet(sim, hero: Dictionary, a: Dictionary, target_id
 	b.level = int(a.get("level", 1))
 	b.damage_min = float(extra_overrides.get("damage_min", bt.damage_min)) + float(t_hero.unit.damage_buff)
 	b.damage_max = float(extra_overrides.get("damage_max", bt.damage_max)) + float(t_hero.unit.damage_buff)
+	sim.upgrades.apply_arrow_precision(sim, b)
 	return b
 
 static func _spawn_multishot(sim, hero: Dictionary, a: Dictionary, target: Dictionary, from: Vector2, main_to: Vector2) -> void:

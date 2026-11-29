@@ -2,6 +2,32 @@
 return function(root,result,read,V,json,bit)
   local f=assert(io.open(os.getenv('DOVE_PROJECT')..'/output/level09_reference_input.json','rb'))
   local input=json.decode(f:read('*a'));f:close();result.provenance=input.provenance
+  do
+    package.path = root .. '/kr1/?.lua;' .. package.path
+    local prev_e = package.loaded.entity_db
+    local inert_cache = {}
+    local shim = {entities = input.templates}
+    function shim:get_template(name)
+      if input.templates[name] ~= nil then return input.templates[name] end
+      if name == 'controller_stage_16_overseer' then return nil end
+      if not inert_cache[name] then
+        local at = {cooldown = 1, damage_min = 0, damage_max = 0}
+        inert_cache[name] = {min_health_for_knight = 100, tower = {price = 0}, health = {hp_max = 0, armor = 0, magic_armor = 0}, powers = setmetatable({}, {__index = function() return {upper_damage = {0, 0, 0}} end}), attacks = {list = {table.deepclone(at)}}, bullet = {damage_min = 0, damage_max = 0}, aura = {damage_min = 0, damage_max = 0}, modifier = {damage_min = 0, damage_max = 0}, ranged = {attacks = {table.deepclone(at)}}}
+      end
+      return inert_cache[name]
+    end
+    function shim:filter_templates(component)
+      local out = {}
+      for _, t in pairs(input.templates) do if type(t) == 'table' and t[component] then out[#out + 1] = t end end
+      return out
+    end
+    package.loaded.entity_db = shim
+    local DI = require('all.difficulty')
+    DI:set_spell_hp_factor(1)
+    DI:set_level(2)
+    DI:patch_templates()
+    package.loaded.entity_db = prev_e
+  end
   local km=require('lib.klua.macros')
   local function vectors(t)
     if type(t)~='table' then return t end

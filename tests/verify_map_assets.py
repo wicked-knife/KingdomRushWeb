@@ -22,7 +22,7 @@ def verify():
         assert hashlib.sha256((ROOT / path).read_bytes()).hexdigest() == digest, path
     for path in manifest["resources"] + manifest["data"]:
         assert (ROOT / path.removeprefix("res://")).is_file(), path
-    assert [v["id"] for v in definition["levels"]] == list(range(1, 27)) + [1000]
+    assert [v["id"] for v in definition["levels"]] == list(range(1, 28))
     assert len(definition["animations"]) == 124 and definition["max_stars"] == 135
     names = set(atlas["lookup"])
     def walk(value):

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "source": {
-    "version": "2.1.0.6",
-    "commit": "4072b18bf4e418eec8b813a960c83003744cb710"
+    "version": "2.1.1.5",
+    "commit": "71967ce710812a066694e7abe12537518f9ec862"
   },
   "levels": {
     "1": {
@@ -2219,7 +2219,7 @@
         "s11_lava_spawner:kr1.level11.s11_lava_spawner.update"
       ],
       "inputs": [
-        "kr1/template_groups/level11_templates.lua"
+        "kr1/generations/kr1/templates/level_011_templates.lua"
       ]
     },
     "veznan": {
@@ -2298,7 +2298,7 @@
       "inputs": [
         "kr1/boss.lua",
         "kr1/boss_scripts.lua",
-        "kr1/template_groups/level12_templates.lua",
+        "kr1/generations/kr1/templates/level_012_templates.lua",
         "all/level_utils.lua"
       ],
       "constants": [

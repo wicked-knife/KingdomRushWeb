@@ -20,11 +20,26 @@ static func levels(value: Dictionary) -> Dictionary:
 	for key: String in definition().classes: result[key] = int(value.get(key, 0))
 	return result
 
-static func slot_error(slot: Dictionary) -> String:
-	var list_id: Variant = slot.get("upgrade_list_id", "1")
+static func extract_slot_upgrades(slot: Dictionary, gen_id: String = "kr1") -> Dictionary:
+	# 1. Direct upgrade-bucket form: {"list_id": ..., "levels": {...}} (restore_upgrades / battle_upgrades).
+	if not slot.has("upgrades") and not slot.has("schema_version") and (slot.has("list_id") or slot.has("levels")):
+		return {"list_id": slot.get("list_id", null) if slot.has("list_id") else "1", "levels": slot.get("levels", {})}
+	# 2. Dove v3 per-generation slot: {"schema_version": 3, "upgrades": {"kr1": {"list_id": "1", "levels": {...}}}}
+	var up: Variant = slot.get("upgrades", {})
+	if int(slot.get("schema_version", 0)) >= 3 or (up is Dictionary and up.has(gen_id) and up[gen_id] is Dictionary):
+		if not up is Dictionary: return {"list_id": null, "levels": null}
+		var bucket: Variant = up.get(gen_id, {})
+		if not bucket is Dictionary: return {"list_id": null, "levels": null}
+		return {"list_id": bucket.get("list_id", null), "levels": bucket.get("levels", null)}
+	# 3. Legacy v1 slot or flat test fixture: {"upgrade_list_id": "1", "upgrades": {"archers": 6, ...}}
+	return {"list_id": slot.get("upgrade_list_id", "1"), "levels": up}
+
+static func slot_error(slot: Dictionary, gen_id: String = "kr1") -> String:
+	var extracted := extract_slot_upgrades(slot, gen_id)
+	var list_id: Variant = extracted.get("list_id")
 	if not list_id is String: return "存档科技方案 ID 必须为字符串。"
 	if list_id != "1": return "当前存档的科技方案暂未支持，原科技数据已保留。"
-	var bought: Variant = slot.get("upgrades", {})
+	var bought: Variant = extracted.get("levels")
 	if not bought is Dictionary: return "存档科技数据无效，原文件已保留。"
 	for key: String in definition().classes:
 		var value: Variant = bought.get(key, 0)
@@ -64,6 +79,17 @@ static func _validate_dependency(data: Dictionary, name: String, chain: String, 
 func get_tech(id: String) -> Dictionary:
 	var u: Dictionary = definition().techs.get(id, {})
 	return u if not u.is_empty() and int(effective.get(u.class, 0)) >= int(u.level) else {}
+
+func is_arrow(name: String) -> bool:
+	return name in definition().groups.get("arrows", [])
+
+func apply_arrow_precision(sim, p: Dictionary) -> void:
+	var precision := get_tech("archer_precision")
+	if precision.is_empty() or not is_arrow(str(p.get("template", ""))): return
+	if sim.rng.randf() < float(precision.chance):
+		p.damage_min = float(p.damage_min) * float(precision.damage_factor)
+		p.damage_max = float(p.damage_max) * float(precision.damage_factor)
+		p.critical = true
 
 func group(name: String, templates: Dictionary) -> Array:
 	return definition().groups.get(name, []).filter(func(id): return templates.has(id))

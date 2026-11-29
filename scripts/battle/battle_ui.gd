@@ -542,7 +542,13 @@ func notice(id: String) -> void:
 		paint.image(paper)
 		var prefix := id.to_upper()
 		paint.push(Vector2(134, 160), 1, 1, PI / 24)
-		paint.image("encyclopedia_creeps_%04d" % int(view.sim.templates[id].info.enc_icon), Vector2.ZERO, Vector2(0.5, 0.5))
+		var enc_portrait: String = str(notification.get("encyclopedia_portrait", ""))
+		if enc_portrait.is_empty():
+			var info: Dictionary = view.sim.templates[id].get("info", {})
+			enc_portrait = str(info.get("encyclopedia_portrait", ""))
+			if enc_portrait.is_empty() and info.has("enc_icon"):
+				enc_portrait = "encyclopedia_creeps_%04d" % int(info.enc_icon)
+		paint.image(enc_portrait, Vector2.ZERO, Vector2(0.5, 0.5))
 		paint.image("notifications_polaroid_overlay", Vector2.ZERO, Vector2(0.5, 0.5))
 		paint.pop()
 		paint.label(text(prefix + "_NAME"), Rect2(255, 50, 320, 36), 28, Color("181a0f"), "left", "top", 1, 0, "", "body_slides")

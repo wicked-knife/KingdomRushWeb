@@ -117,7 +117,7 @@ return function(root,result,read,V,json,bit)
     local hits={};for _,row in ipairs(events)do if row[1]=='hit' then hits[#hits+1]=row end end
     result.melee[scenario]=hits
   end
-  fn('kr1/template_groups/level12_templates.lua','veznan_portal_update')
+  fn('kr1/generations/kr1/templates/level_012_templates.lua','veznan_portal_update')
   local portal
   for _,entity in ipairs(input.layout.entities_list)do if entity.portal_idx==3 then portal=template(entity.template);portal.pos=vectors(entity.pos);portal.out_nodes=entity.out_nodes;portal.portal_idx=3;break end end
   events={};inserted={};store={tick_ts=0}

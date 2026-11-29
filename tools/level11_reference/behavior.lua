@@ -100,7 +100,7 @@ return function(root,result,read,V,json,bit)
     add_comps=function(_,t)t.main_script={}end,create_entity=function(_,name)return E:create_entity(name)end}
   package.loaded.entity_db=generator_E;package.loaded.sound_db=env.S;package.loaded.utils=U
   local group_env=setmetatable({simulation=env.simulation},{__index=_G})
-  local chunk=assert(loadstring(read('kr1/template_groups/level11_templates.lua')));setfenv(chunk,group_env);chunk()
+  local chunk=assert(loadstring(read('kr1/generations/kr1/templates/level_011_templates.lua')));setfenv(chunk,group_env);chunk()
   result.lava_template={entity=raw_template.entity,cooldown=raw_template.cooldown,cooldown_after=raw_template.cooldown_after,pi=raw_template.pi,sound=raw_template.sound}
   store={tick_ts=0,tick_length=1/30,wave_group_number=0,entities={}};inserted={};events={}
   raw_template.pos=V.v(498,383)

@@ -98,10 +98,8 @@ static func _fire(sim, tower: Dictionary, job: Dictionary) -> void:
 			else:
 				var extra := float(t.powers.sniper.damage_factor_inc)*int(p.level)*float(enemy.max_hp)
 				p.damage_min += extra; p.damage_max += extra
-		# Source tower applies precision after the sniper HP adjustment, then shotgun rolls again at impact.
-		var precision: Dictionary = sim.upgrades.get_tech("archer_precision")
-		if not precision.is_empty() and sim.rng.randf() < float(precision.chance):
-			p.damage_min *= float(precision.damage_factor); p.damage_max *= float(precision.damage_factor); p.critical = true
+		# Dove 2.1.1.2+ (5068d58f) applies archer_precision once on UP.arrows insert (after sniper HP adjustment).
+		sim.upgrades.apply_arrow_precision(sim, p)
 
 static func step(sim, tower: Dictionary) -> void:
 	var r: Dictionary = tower.musketeer
@@ -171,8 +169,6 @@ static func projectile(sim, p: Dictionary, b: Dictionary) -> void:
 		if p.pos.distance_to(p.to)>=2*speed/30: return
 	p.done=true
 	if not p.target_invalid and not target.is_empty() and target.hp>0:
-		var precision: Dictionary = sim.upgrades.get_tech("archer_precision")
-		if not precision.is_empty() and sim.rng.randf()<float(precision.chance): p.damage_min*=float(precision.damage_factor);p.damage_max*=float(precision.damage_factor);p.critical=true
 		var type := int(p.get("damage_type",b.damage_type))
 		var raw: float = sim.rng.randi_range(int(p.damage_min),int(p.damage_max))*float(p.damage_factor)
 		if (type&4096)!=0: raw=float(target.hp)
@@ -195,10 +191,9 @@ static func projectile(sim, p: Dictionary, b: Dictionary) -> void:
 	else: sim.add_effect(str(b.get("miss_fx","")),p.to)
 
 static func shrapnel_projectile(sim, p: Dictionary, b: Dictionary) -> void:
-	# bomb.update stops one tick before flight_time and integrates gravity
-	# with the previous tick's velocity. Preserve this for the new projectile.
+	# Dove 2.1.1.0+ (0b7e11d0) bomb.update uses exact midpoint gravity integration.
 	var seconds := minf(float(sim.tick-p.at)/30,float(p.duration)/30)
-	p.pos=p.from+p.velocity*seconds+Vector2(0,float(b.g)*seconds*(seconds-1.0/30)*0.5)
+	p.pos=p.from+p.velocity*seconds+Vector2(0,float(b.g)*seconds*seconds*0.5)
 	p.rotation=p.initial_rotation+float(b.get("rotation_speed",0))*(-1 if p.to.x>p.from.x else 1)*seconds
 	if sim.tick-p.at<p.duration: return
 	p.done=true
@@ -206,7 +201,10 @@ static func shrapnel_projectile(sim, p: Dictionary, b: Dictionary) -> void:
 	var high := float(p.get("damage_max",float(b.damage_max)+float(b.damage_max_inc)*int(p.get("level",0))))
 	for enemy: Dictionary in sim.enemies:
 		if not sim.Targets.matches(sim,enemy,b,true) or sim.distance(p.pos,enemy.pos)>float(b.damage_radius): continue
-		var amount := high if not sim.upgrades.get_tech("engineer_efficiency").is_empty() else lerpf(high,low,clampf(sim.distance(p.to,enemy.pos)/float(b.damage_radius),0,1))
+		var delta: Vector2 = enemy.pos - p.pos
+		var angle := delta.angle()
+		var ellipse_radius := Vector2(cos(angle), 0.7 * sin(angle)).length() * float(b.damage_radius)
+		var amount := high if not sim.upgrades.get_tech("engineer_efficiency").is_empty() else lerpf(high,low,clampf(delta.length()/ellipse_radius,0,1))
 		sim.damage(enemy,amount*float(p.damage_factor),int(b.damage_type))
 	var water: bool = (sim._terrain_flags(p.pos)&2)!=0 and sim.templates.has(b.get("hit_fx_water",""))
 	sim.add_effect(str(b.get("hit_fx_water" if water else "hit_fx","")),p.pos)

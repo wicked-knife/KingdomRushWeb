@@ -25,11 +25,30 @@ return function(root, project, original, UP, cases)
   for _,name in ipairs({"calc_protection","predict_damage"})do fn(read("all/utils.lua"),"U."..name,env)end
   for _,name in ipairs({"mod_dps.insert","mod_dps.update","mod_damage.insert","mod_slow.insert","mod_slow.remove","aura_apply_damage.update","power_fireball_control.update"})do fn(src,"scripts."..name,env)end
   for _,name in ipairs({"mod_blood_elves.insert","mod_slow_curse.insert"})do fn(game,"scripts."..name,env)end
-  local prec=assert(read("kr1/tower_scripts.lua"):match("local function apply_precision%(b%)(.-)\nend"))
-  local f=assert(loadstring("return function(b)"..prec.."\nend"));setfenv(f,env);local precision=f()
   UP.levels={archers=6,barracks=6,mages=6,engineers=6,rain=6,reinforcements=6};UP.max_level=6;UP:set_list_id("1")
   local out={precision={}}
-  for _,draw in ipairs({0.05,0.5})do random_value=draw;local b={bullet={damage_min=4,damage_max=6}};precision(b);out.precision[#out.precision+1]={draw=draw,min=b.bullet.damage_min,max=b.bullet.damage_max,critical=b.bullet.pop~=nil}end
+  -- Dove 2.1.1.2+ (5068d58f) patches archer_precision onto every UP.arrows template main_script.insert.
+  local prec_tech = assert(UP:get_upgrade("archer_precision"))
+  local arrow_tpl = {bullet={damage_min=4,damage_max=6},main_script={}}
+  local orig_entity_db = package.loaded.entity_db
+  local saved_get_t = orig_entity_db.get_template
+  orig_entity_db.get_template = function(_, n) if n == "arrow_1" then return arrow_tpl end return nil end
+  local saved_random = math.random
+  math.random = function(...) return mathenv.random(...) end
+  -- Execute actual line1.lua archer_precision.patch (bound to global math.random via local cache or module env).
+  -- Reload line1 with controlled math.random so the captured local random uses random_value.
+  package.loaded["kr1.upgrades.line1"] = nil
+  local patched_line1 = require("kr1.upgrades.line1")
+  patched_line1.techs.archer_precision.patch(UP, prec_tech)
+  for _,draw in ipairs({0.05,0.12,0.5})do
+    random_value=draw
+    local b={bullet={damage_min=4,damage_max=6}}
+    arrow_tpl.main_script.insert(b, store)
+    out.precision[#out.precision+1]={draw=draw,min=b.bullet.damage_min,max=b.bullet.damage_max,critical=b.bullet.pop~=nil}
+  end
+  math.random = saved_random
+  orig_entity_db.get_template = saved_get_t
+  package.loaded["kr1.upgrades.line1"] = nil
   local target={id=1,template_name="enemy_dark_knight",health={dead=false,hp=10000,hp_max=10000,armor=0.8,magic_armor=0,poison_armor=0,damage_factor=1.2},vis={flags=F_ENEMY,bans=0},unit={size=1},motion={max_speed=60},pos=V.v(500,300)}
   store.entities[1]=target
   local d=E.assign_damage(DAMAGE_PHYSICAL,100,2,1);d.reduce_armor=0.1

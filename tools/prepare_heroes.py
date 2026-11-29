@@ -22,8 +22,15 @@ def apply_approved_portraits(data, out, frames, lookup):
     rows = {row["name"]: row for row in data["heroes"]}
     generated = {}
     for hero_id, entry in config["portraits"].items():
+        row = rows.get(hero_id)
+        if not row or not row.get("portrait_fallback"):
+            # Dove 2.1.1.5+ provides official portraits for Lucrezia, Rurin, and Bolverk.
+            stale = out / f"portrait_{hero_id}.png"
+            if stale.exists():
+                stale.unlink()
+                stale.with_name(stale.name + ".import").unlink(missing_ok=True)
+            continue
         assert entry["approved"] is True, f"Unapproved portrait: {hero_id}"
-        row = rows[hero_id]
         source, prompt = [folder / entry[key] for key in ["file", "prompt"]]
         assert source.parent == prompt.parent == folder
         frame_id = f"generated_portrait_{hero_id}"
@@ -87,10 +94,15 @@ def prepare(source, love):
     frames, pages = {}, []
     page = Image.new("RGBA", (2048, 2048))
     x = y = height = 0
-    texture = ROOT / atlas["texture_directory"].removeprefix("res://") / "hero_room-1.png"
-    with Image.open(texture) as original:
+    textures, source_hashes = {}, {}
+    try:
         for name in sorted(wanted):
             frame = dict(atlas["frames"][name])
+            texture = ROOT / atlas["texture_directory"].removeprefix("res://") / frame["sheet"]
+            if texture not in textures:
+                textures[texture] = Image.open(texture).convert("RGBA")
+                source_hashes[texture.relative_to(ROOT).as_posix()] = hashlib.sha256(texture.read_bytes()).hexdigest()
+            original = textures[texture]
             sx, sy, w, h = frame["region"]
             left, top = math.floor(sx), math.floor(sy)
             width, rows = math.ceil(sx + w) - left, math.ceil(sy + h) - top
@@ -104,9 +116,16 @@ def prepare(source, love):
             frame.update(sheet=f"atlas_{len(pages)}.png", region=[x + 2 + sx - left, y + 2 + sy - top, w, h], source_frame=name, source_group="hero_room")
             frames[name] = frame
             x += width + 4; height = max(height, rows + 4)
+    finally:
+        for image in textures.values():
+            image.close()
     pages.append(page)
     for i, page in enumerate(pages):
         page.save(out / f"atlas_{i}.png", compress_level=6); page.close()
+    for stale in out.glob("atlas_*.png"):
+        if int(stale.stem.split("_")[1]) >= len(pages):
+            stale.unlink()
+            stale.with_name(stale.name + ".import").unlink(missing_ok=True)
     lookup = {k: v for k, v in atlas["lookup"].items() if v in frames}
     generated = apply_approved_portraits(data, out, frames, lookup)
     write(out / "atlas.json", {"schema_version": 1, "group": "heroes", "texture_directory": "res://data/heroes/", "frames": frames, "lookup": lookup, "aliases": {k: v for k, v in lookup.items() if k != v}})
@@ -121,7 +140,7 @@ def prepare(source, love):
     resources += [entry["resource"] for entry in generated.values()]
     resources += sorted({"res://assets/kingdom_rush/kr1-desktop/sounds/files/" + f for sound in sounds.values() for f in sound["files"]})
     resources += ["res://scripts/map/hero_room.gd", "res://scripts/services/hero_loader.gd"]
-    write(out / "manifest.json", {"schema_version": 1, "source": data["source"], "resources": resources, "data": [f"res://data/heroes/{p}.json" for p in ["definition", "catalog", "atlas", "sounds"]], "source_texture_hashes": {texture.relative_to(ROOT).as_posix(): hashlib.sha256(texture.read_bytes()).hexdigest()}, "generated_portraits": generated})
+    write(out / "manifest.json", {"schema_version": 1, "source": data["source"], "resources": resources, "data": [f"res://data/heroes/{p}.json" for p in ["definition", "catalog", "atlas", "sounds"]], "source_texture_hashes": source_hashes, "generated_portraits": generated})
     print(json.dumps({"heroes": len(data["heroes"]), "skills": sum(len(h["details"]) for h in data["heroes"]), "pages": len(pages), "portrait_fallbacks": data["portrait_fallbacks"]}))
 
 

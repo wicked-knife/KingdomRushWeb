@@ -99,7 +99,7 @@ return function(root, result, read, V, json, bit)
     this.render.sprites[1].r=0
     local enemy={id=1,pos=V.v(540,350),vis={flags=F_ENEMY,bans=0}}
     local store={tick_ts=0,tick_length=1/30};local samples={};local hits={};local done=false
-    local env={V=V,band=bit.band,UP={get_upgrade=function()end},U={find_enemies_in_range_filter_off=function()return {enemy}end,dist_factor_inside_ellipse=function(p,c,r)return V.dist(p.x,p.y,c.x,c.y)/r end},
+    local env={V=V,band=bit.band,UP={get_upgrade=function()end},U={find_enemies_in_range_filter_off=function()return {enemy}end,dist_factor_inside_ellipse=function(p,c,r)local vx,vy=p.x-c.x,p.y-c.y;local a=math.atan2(vy,vx);return math.max(0,math.min(1,V.len(vx,vy)/V.len(r*math.cos(a),r*0.7*math.sin(a))))end},
       SU={create_bullet_damage_without_pops_and_value=function()return {}end,create_bullet_pop=function()end},queue_damage=function(_,d)hits[#hits+1]={tick,d.value}end,
       GR={cell_type=function()return 1 end},S={queue=function()end},E={create_entity=function()return {pos=V.v(0,0),render={sprites={{}}}}end},
       simulation={queue_insert_entity=function()end,queue_remove_entity=function()done=true end}}

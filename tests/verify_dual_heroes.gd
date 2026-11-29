@@ -314,10 +314,30 @@ func verify_wildcat(ref: Dictionary) -> void:
 	scenarios += 4
 
 func verify_dual_heroes_and_synergy() -> void:
-	# 1. Archer upgrade synergy on arrow_hero_alleria (archer_piercing + archer_el_bloodletting_shoot on full-tech stage)
+	# 1. Archer upgrade synergy on arrow_hero_alleria (archer_piercing + archer_precision + archer_el_bloodletting_shoot on full-tech stage)
 	var sim_u = arena(12, 1, ["hero_alleria"], {"archers": 6})
 	var ab: Dictionary = sim_u.templates.arrow_hero_alleria.bullet
 	check(is_equal_approx(float(ab.get("reduce_armor", 0)), 0.1) and "mod_blood_elves" in ab.get("mods", []), "archer upgrades automatically apply reduce_armor and bloodletting to arrow_hero_alleria")
+	var hu: Dictionary = hero_of(sim_u)
+	set_level(sim_u, hu, 10)
+	var crit_normal := 0
+	var crit_multi := 0
+	var crit_missile := 0
+	var e_crit: Dictionary = sim_u._spawn_enemy("enemy_goblin", 0)
+	e_crit.pos = Vector2(320, 200); e_crit.hp = 50000; e_crit.max_hp = 50000
+	for _i in range(60):
+		var bn := Alleria._spawn_ranged_bullet(sim_u, hu, sim_u.templates.hero_alleria.ranged.attacks[0], e_crit.id, Vector2(200, 212), e_crit.pos, 0.5)
+		if bn.get("critical", false):
+			crit_normal += 1
+			check(is_equal_approx(float(bn.damage_max), float(sim_u.templates.arrow_hero_alleria.bullet.damage_max) * 2.0), "arrow_hero_alleria precision doubles damage_max")
+		var bm := Alleria._spawn_ranged_bullet(sim_u, hu, sim_u.templates.hero_alleria.ranged.attacks[2], e_crit.id, Vector2(200, 212), e_crit.pos, 0.5)
+		if bm.get("critical", false): crit_missile += 1
+	sim_u.projectiles.clear()
+	for _i in range(30):
+		Alleria._spawn_multishot(sim_u, hu, sim_u.templates.hero_alleria.ranged.attacks[1], e_crit, Vector2(200, 212), e_crit.pos)
+	for p_item: Dictionary in sim_u.projectiles:
+		if p_item.get("critical", false): crit_multi += 1
+	check(crit_normal > 0 and crit_normal < 60 and crit_multi == 0 and crit_missile == 0, "Dove 2.1.1.5 archer_precision applies to arrow_hero_alleria (normal=%d) and excludes multishot (%d) / missile (%d)" % [crit_normal, crit_multi, crit_missile])
 	# 2. Dual heroes (Malik + Alleria) on Level 6 and Level 12
 	for lvl in [6, 12]:
 		var sim = arena(lvl, 1, ["hero_malik", "hero_alleria"])

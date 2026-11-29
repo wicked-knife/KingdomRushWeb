@@ -1,0 +1,1 @@
+{"schema_version":1,"fps":30,"parts":[{"name":"hero_osnir_ulti_spawn_ray_asst_rayo_3","offset":[-6.150000095367432,229.3000030517578]}],"attach_points":[],"animations":{"run":[0,0]},"frames":[[[1.0,1.0,1.0,0.0,0.0,1.0,-1.0,0.0,0.0,0.0]]],"entry_fields":["type","index_1_based","alpha","x","y","scale_x","scale_y","rotation","skew_x","skew_y"],"name":"hero_osnir_ulti_spawn_rayDef"}

@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_arivan",
 	room = {
-		available_level = 51,
+		available = {
+			mode = "level",
+			gen = "kr3",
+			level = 3
+		},
 		stats = {5, 6, 6, 6},
 		portrait_image = "kr3_portrait_notxt_0002",
 		thumb_image = "kr3_hero_room_thumbs_0002",
 		icon_image = "kr3_mapButtons_portrait_hero_0002"
 	},
 	room_special_order = {"LIGHTNING_ROD", "STONE_DANCE", "SEAL_OF_FIRE", "ICY_PRISON", "ULTIMATE"},
-	required_textures = {"go_hero_arivan"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_arivan"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_arivan"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_arivan"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_arivan.templates"},
 	animations = {"heroes.hero_arivan.animations"},
 	sounds = {"heroes.hero_arivan.sounds"},

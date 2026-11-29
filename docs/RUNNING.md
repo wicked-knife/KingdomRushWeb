@@ -14,15 +14,18 @@
 
 ```powershell
 python tools/sync_dove_assets.py
+python tools/prepare_difficulty.py
 python tools/prepare_upgrades.py
 python tools/prepare_level01.py --all
 python tools/prepare_ending.py
 python tools/prepare_level01.py --ranger-arena
 python tools/prepare_map.py
 python tools/prepare_heroes.py
-python tools/prepare_hero_combat.py
+python tools/prepare_hero_combat.py --all
 python tools/prepare_saves.py
+python tools/prepare_menu_web.py
 python tools/prepare_upgrades.py --reference
+python tools/prepare_difficulty_reference.py
 ```
 
 Python 依赖见 `tools/requirements.txt`。导出脚本默认使用本机源码和 LÖVE 路径，可通过 `--source`、`--love` 指定；每份产物保留源提交和输入文件哈希。媒体与源元数据合并方式见 [素材说明](ASSETS.md)。
@@ -68,7 +71,7 @@ python tools/verify_upgrades_assets.py
 
 首波单击入口骷髅开始，后续双击同一入口提前开波，空格可直接开波；悬停显示敌人预告及路线。左键选择／建塔／集结／施法，右键取消，Esc 关闭当前界面或暂停，1／2 选择火雨／援军。落点指示器出现时隐藏系统鼠标，退出模式或失焦时恢复。
 
-战役三星开放对应挑战。胜利先保存 `last_victory`，进入地图后更新最好星级与下一关；胜利后直接重开并失败会清除尚未结算胜利，已结算成绩保留。三槽存于 `user://saves/slot_1.json` 至 `slot_3.json`；音量和最后槽位存于 `user://settings.json`。新槽位采用当前源模板，科技 ID 为字符串，不创建成就字段；已有未知字段仍原样保留。损坏或较新格式不作为空槽覆盖。
+战役三星开放对应挑战。胜利先保存 `last_victory`（含 `gen_id`），进入地图后更新最好星级与下一关；胜利后直接重开并失败会清除尚未结算胜利，已结算成绩保留。三槽存于 `user://saves/slot_1.json` 至 `slot_3.json`；音量和最后槽位存于 `user://settings.json`。新槽位采用 Dove v3 按代际结构（`schema_version=3`，`levels[gen_id]`、`upgrades[gen_id]={list_id, levels}`，总星数分母 `660`、KR1 地图星数分母 `135`），各代际科技 ID 必须为字符串，移除过时 `bag`/`gems` 字段；已有未知字段原样保留。旧版 `schema_version=1` 合法存档加载时自动备份 `.bak_v1` 并无损迁移至 v3（含旧全局关号 `1..26`、`1000 -> kr1/27`、`27..48 -> kr2/1..22` 等映射）。损坏或较新格式不作为空槽覆盖。
 
 地图科技按钮打开默认方案。可跨级购买、点击已购节点退级、撤销或重置，操作即时保存；未结算的胜利星星不能消费。其他方案存档保留原数据并提示暂不支持，当前禁止科技操作与开战。
 

@@ -19,18 +19,18 @@ func run() -> void:
 	app=App.instantiate();app.settings_path=temporary+"/settings.json";app.slots_path=temporary+"/campaign.json";root.add_child(app)
 	await app.menu_ready;app.menu.start_button.pressed.emit();app.menu._select_slot(1);await app.map_ready
 	# Independent fixture only; the user's real slots are never changed.
-	for id in range(1,28):app.campaign.data.levels[id]={"stars":3,1:2,2:2,3:2}
+	for id in range(1,28):app.campaign.levels[id]={"stars":3,1:2,2:2,3:2}
 	app.campaign.save();app.campaign_map._action("upgrades");room=app.campaign_map.upgrades_room
 	suffix="%dx%d" % [root.size.x,root.size.y]
 	await capture("initial")
 	if "--interactive" in OS.get_cmdline_user_args():return
 	await click("upgrade", "archer_el_bloodletting_shoot")
 	await create_timer(0.1).timeout
-	check(app.campaign.data.upgrades.archers==6,"native higher node buys all prerequisites")
+	check(app.campaign.current_upgrade_levels().archers==6,"native higher node buys all prerequisites")
 	check(app.campaign_map.fx.any(func(p):return p.playing and p.get_playback_position()>0),"upgrade audio advances in native player")
 	var reload=Progress.new();reload.initialize(app.campaign.path)
-	check(reload.data.upgrades.archers==6,"native purchase immediately persisted")
-	await click("undo");check(app.campaign.data.upgrades.archers==0 and not room.can_undo,"undo restores opening levels")
+	check(reload.current_upgrade_levels().archers==6,"native purchase immediately persisted")
+	await click("undo");check(app.campaign.current_upgrade_levels().archers==0 and not room.can_undo,"undo restores opening levels")
 	for id: String in Tech.definition().techs:
 		room.shown=id;await capture("text_audit",false)
 	for branch: String in Tech.definition().classes:
@@ -41,7 +41,7 @@ func run() -> void:
 	check(app.campaign.upgrade_summary().spent==Tech.spent(Tech.levels({"archers":6,"barracks":6,"mages":6,"engineers":6,"rain":6,"reinforcements":6})),"all six branches bought")
 	await click("reset");check(app.campaign.upgrade_summary().spent==0 and not room.can_undo,"reset rebases undo to zero")
 	await click("upgrade","mage_hermetic_study");await click("undo")
-	check(app.campaign.data.upgrades.mages==0,"undo after reset uses rebased snapshot")
+	check(app.campaign.current_upgrade_levels().mages==0,"undo after reset uses rebased snapshot")
 	await click("close");check(not room.visible and app.campaign_map.overlay=="","done closes modal")
 	app.campaign_map._action("upgrades");await capture("reopen",false)
 	var key:=InputEventKey.new();key.keycode=KEY_ESCAPE;key.pressed=true;Input.parse_input_event(key);await process_frame
@@ -49,7 +49,7 @@ func run() -> void:
 	app.campaign_map._action("upgrades");await process_frame
 	var right:=InputEventMouseButton.new();right.button_index=MOUSE_BUTTON_RIGHT;right.pressed=true;right.position=root.get_final_transform()*(room.size/2);Input.parse_input_event(right);await process_frame
 	check(not room.visible,"right click closes technology modal")
-	app.campaign.data.upgrade_list_id="2";app.campaign_map._action("upgrades");await capture("unsupported")
+	app.campaign.generation_upgrades().list_id="2";app.campaign_map._action("upgrades");await capture("unsupported")
 	check(room.hits.size()==1 and room.hits[0].action=="close" and not app.campaign.is_playable(1),"unsupported tree explains block and exposes close only")
 	await click("close")
 	if suffix=="1280x720":await combat_preview()
@@ -60,8 +60,8 @@ func run() -> void:
 	print("UPGRADES_NATIVE: ",JSON.stringify(report));app.queue_free();await process_frame
 	remove_tree(temporary);quit(0 if failures.is_empty() else 1)
 func combat_preview() -> void:
-	app.campaign.data.upgrade_list_id="1"
-	for branch: String in Tech.definition().classes:app.campaign.data.upgrades[branch]=6
+	app.campaign.generation_upgrades().list_id="1"
+	for branch: String in Tech.definition().classes:app.campaign.current_upgrade_levels()[branch]=6
 	app._start_level(6,1,2)
 	var battle: Control=app.battle;battle.set_process(false);battle.set_process_input(false)
 	while not battle.sim.notices.is_empty():battle.sim.command("confirm")

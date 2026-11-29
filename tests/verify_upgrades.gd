@@ -114,35 +114,35 @@ func save_cases() -> void:
 	var p := Progress.new(); p.initialize(folder + "/slot1.json")
 	var second := Progress.new(); second.initialize(folder + "/slot2.json")
 	var third := Progress.new(); third.initialize(folder + "/slot3.json")
-	p.data.last_victory = {"level_idx":1,"level_mode":1,"level_difficulty":2,"stars":3,"unlock_towers":[]}
+	p.data.last_victory = {"gen_id":"kr1","level_idx":1,"level_mode":1,"level_difficulty":2,"stars":3,"unlock_towers":[]}
 	check(not p.set_upgrade_level("archers", 1), "pending stars cannot be spent")
 	p.enter_map(); check(p.set_upgrade_level("archers", 2), "cross-level purchase sums preceding prices")
 	check(p.upgrade_summary().spent == 2 and p.upgrade_summary().available == 1, "settled star accounting")
-	var before: Dictionary = p.data.upgrades.duplicate(true)
-	check(not p.set_upgrade_level("mages", 3) and p.data.upgrades == before, "insufficient stars is atomic")
-	second.data.levels[1] = {"stars":3,1:2}; third.data.levels[1] = {"stars":3,1:2}
+	var before: Dictionary = p.current_upgrade_levels().duplicate(true)
+	check(not p.set_upgrade_level("mages", 3) and p.current_upgrade_levels() == before, "insufficient stars is atomic")
+	second.levels[1] = {"stars":3,1:2}; third.levels[1] = {"stars":3,1:2}
 	check(second.set_upgrade_level("mages",2) and third.set_upgrade_level("engineers",1), "other slots purchase their own branches")
-	check(second.data.upgrades.archers == 0 and third.data.upgrades.archers == 0 and p.data.upgrades.mages == 0 and third.data.upgrades.mages == 0, "technology three-slot isolation")
-	p.data.upgrades.future = {"keep":true}; p.save()
+	check(second.current_upgrade_levels().archers == 0 and third.current_upgrade_levels().archers == 0 and p.current_upgrade_levels().mages == 0 and third.current_upgrade_levels().mages == 0, "technology three-slot isolation")
+	p.current_upgrade_levels().future = {"keep":true}; p.save()
 	var restored := Progress.new(); restored.initialize(p.path)
-	check(first_difference(p.data.upgrades,restored.data.upgrades,"slot") == "", "levels and unknown fields survive reload")
-	check(p.reset_upgrades() and p.data.upgrades.archers == 0 and p.data.upgrades.future.keep, "reset preserves unknown keys")
-	check(p.restore_upgrades(before) and p.data.upgrades.archers == 2, "undo restores opening snapshot")
+	check(first_difference(p.current_upgrade_levels(),restored.current_upgrade_levels(),"slot") == "", "levels and unknown fields survive reload")
+	check(p.reset_upgrades() and p.current_upgrade_levels().archers == 0 and p.current_upgrade_levels().future.keep, "reset preserves unknown keys")
+	check(p.restore_upgrades(before) and p.current_upgrade_levels().archers == 2, "undo restores opening snapshot")
 	p.save() # Keep a valid technology snapshot in the backup before corruption.
 	var file := FileAccess.open(p.path,FileAccess.WRITE); file.store_string("broken"); file.close()
 	var recovered := Progress.new(); recovered.initialize(p.path)
-	check(recovered.data.upgrades.archers == 2 and recovered.data.upgrades.future.keep and not recovered.notice.is_empty(), "backup recovery retains technology and unknown fields")
-	p.data.last_victory = {"level_idx":1,"level_mode":2,"level_difficulty":2,"stars":1,"unlock_towers":[]}
+	check(recovered.current_upgrade_levels().archers == 2 and recovered.current_upgrade_levels().future.keep and not recovered.notice.is_empty(), "backup recovery retains technology and unknown fields")
+	p.data.last_victory = {"gen_id":"kr1","level_idx":1,"level_mode":2,"level_difficulty":2,"stars":1,"unlock_towers":[]}
 	check(p.upgrade_summary().total == 3 and p.summary().stars == 4, "pending challenge star is excluded from technology budget")
 	p.enter_map(); check(p.upgrade_summary().total == 4, "settled heroic star funds technology")
-	p.data.last_victory = {"level_idx":1,"level_mode":3,"level_difficulty":2,"stars":1,"unlock_towers":[]}
+	p.data.last_victory = {"gen_id":"kr1","level_idx":1,"level_mode":3,"level_difficulty":2,"stars":1,"unlock_towers":[]}
 	p.enter_map(); p.enter_map(); check(p.upgrade_summary().total == 5, "iron star funds technology once")
 	check(not p.set_upgrade_level("archers", 7) and not p.restore_upgrades({"archers":-1}), "invalid target rejected")
-	p.data.upgrade_list_id = "2"; before = p.data.duplicate(true)
+	p.generation_upgrades().list_id = "2"; before = p.data.duplicate(true)
 	check(not p.is_playable(1) and not p.reset_upgrades() and p.data == before, "unsupported tree remains unchanged and blocks play")
 	check(Setup.create(Levels.load_definition(1), p.data).is_empty(), "battle boundary rejects unsupported tree")
 	p.save(); restored.initialize(p.path)
-	check(restored.data.upgrade_list_id == "2" and first_difference(before.upgrades,restored.data.upgrades,"unsupported")=="", "unsupported scheme round-trips intact")
+	check(restored.generation_upgrades().list_id == "2" and first_difference(before.upgrades,restored.data.upgrades,"unsupported")=="", "unsupported scheme round-trips intact")
 	for slot in [p,second,third]:
 		for suffix in ["", ".tmp", ".bak"]:
 			if FileAccess.file_exists(slot.path+suffix): DirAccess.remove_absolute(slot.path+suffix)

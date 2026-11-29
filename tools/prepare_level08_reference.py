@@ -16,9 +16,9 @@ if __name__ == '__main__':
     inputs = ['kr1/tower_scripts.lua', 'kr1/engineer_towers.lua', 'kr1/barrack_towers.lua',
               'kr1/game_scripts.lua', 'kr1/game_templates.lua', 'kr1/enemies.lua', 'all/scripts.lua',
               'all/script_utils.lua', 'all/utils.lua', 'all/seek.lua', 'all/systems/wave_spawn.lua',
-              'kr1/data/game_animations.bin', 'kr1/data/levels/level08.lua',
-              'kr1/data/levels/level08_data.lua',
-              *[f'kr1/data/waves/level08_waves_{m}.lua' for m in ('campaign', 'heroic', 'iron')]]
+              'kr1/data/game_animations.bin', 'kr1/generations/kr1/data/levels/level_008.lua',
+              'kr1/generations/kr1/data/levels/level_008_data.lua',
+              *[f'kr1/generations/kr1/data/waves/level_008_waves_{m}.lua' for m in ('campaign', 'heroic', 'iron')]]
     data['provenance'] = provenance(SOURCE, inputs)
     (ROOT / 'output/level08_reference_input.json').write_text(json.dumps(data), encoding='utf-8')
     subprocess.run(['D:/王国保卫战Dove版/love.exe', str(ROOT / 'tools/level08_reference')],

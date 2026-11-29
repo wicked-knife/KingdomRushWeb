@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_elora",
 	room = {
-		available_level = 9,
+		available = {
+			mode = "level",
+			gen = "kr1",
+			level = 9
+		},
 		stats = {4, 3, 6, 7},
 		portrait_image = "portrait_notxt_0008",
 		thumb_image = "hero_room_thumbs_0008",
 		icon_image = "mapButtons_portrait_hero_0008"
 	},
 	room_special_order = {"CHILL", "ICE_STORM", "ICE_STORM_2"},
-	required_textures = {"go_hero_elora"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_elora"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_elora"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_elora"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_elora.templates"},
 	animations = {"heroes.hero_elora.animations"},
 	sounds = {"heroes.hero_elora.sounds"},

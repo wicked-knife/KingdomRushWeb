@@ -22,7 +22,7 @@ func initialize(owner_map: Control) -> void:
 	paint = Layout.new(self, map.fonts, 1080); hide()
 
 func open() -> void:
-	original = map.progress.data.upgrades.duplicate(true); can_undo = false
+	original = map.progress.current_upgrade_levels().duplicate(true); can_undo = false
 	hits.clear(); hovered = ""; shown = ""; bought_fx.clear(); show(); queue_redraw()
 
 func _frame(id: String) -> Dictionary: return map._frame(id)
@@ -125,12 +125,12 @@ func action(kind: String, args: Dictionary = {}) -> void:
 	match kind:
 		"close": map.close_overlay(); map._sound("GUIButtonCommon"); return
 		"reset":
-			if map.progress.reset_upgrades(): original = map.progress.data.upgrades.duplicate(true); can_undo = false
+			if map.progress.reset_upgrades(): original = map.progress.current_upgrade_levels().duplicate(true); can_undo = false
 		"undo":
 			if can_undo and map.progress.restore_upgrades(original): can_undo = false
 		"upgrade":
 			var tech: Dictionary = Upgrades.definition().techs[args.id]
-			var current := int(map.progress.data.upgrades.get(tech.class, 0))
+			var current := int(map.progress.current_upgrade_levels().get(tech.class, 0))
 			var target: int = int(tech.level) - 1 if current >= int(tech.level) else int(tech.level)
 			if not map.progress.set_upgrade_level(tech.class, target): return
 			can_undo = true; bought_fx[args.id] = elapsed; map._sound("GUIBuyUpgrade"); queue_redraw(); return

@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_lynn",
 	room = {
-		available_level = 67,
+		available = {
+			mode = "level",
+			gen = "kr3",
+			level = 19
+		},
 		stats = {6, 6, 0, 5},
 		portrait_image = "kr3_portrait_notxt_0012",
 		thumb_image = "kr3_hero_room_thumbs_0012",
 		icon_image = "kr3_mapButtons_portrait_hero_0012"
 	},
 	room_special_order = {"HEXFURY", "DESPAIR", "WEAKENING", "CHARM_OF_UNLUCK", "ULTIMATE"},
-	required_textures = {"go_hero_lynn"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_lynn"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_lynn"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_lynn"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_lynn.templates"},
 	animations = {"heroes.hero_lynn.animations"},
 	sounds = {"heroes.hero_lynn.sounds"},

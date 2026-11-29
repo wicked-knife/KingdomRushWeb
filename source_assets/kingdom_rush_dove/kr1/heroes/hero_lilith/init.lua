@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_lilith",
 	room = {
-		available_level = 60,
+		available = {
+			mode = "level",
+			gen = "kr3",
+			level = 12
+		},
 		stats = {6, 5, 5, 6},
 		portrait_image = "kr3_portrait_notxt_0014",
 		thumb_image = "kr3_hero_room_thumbs_0014",
 		icon_image = "kr3_mapButtons_portrait_hero_0014"
 	},
 	room_special_order = {"INFERNAL_WHEEL", "REAPERS_HARVEST", "ULTIMATE", "SOUL_EATER", "RESURRECTION", "RESURRECTION_2"},
-	required_textures = {"go_hero_lilith"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_lilith"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_lilith"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_lilith"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_lilith.templates"},
 	animations = {"heroes.hero_lilith.animations"},
 	sounds = {"heroes.hero_lilith.sounds"},

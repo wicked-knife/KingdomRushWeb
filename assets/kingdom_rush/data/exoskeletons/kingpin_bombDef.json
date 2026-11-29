@@ -1,0 +1,1 @@
+{"schema_version":1,"fps":30,"parts":[{"name":"kingpin_bomb_asst_bomb","offset":[0.0,-1.149999976158142]}],"attach_points":[],"animations":{"run":[0]},"frames":[[[1.0,1.0,1.0,0.0,1.9500000476837158,1.6799770593643188,1.6799770593643188,0.0,0.0,0.0]]],"entry_fields":["type","index_1_based","alpha","x","y","scale_x","scale_y","rotation","skew_x","skew_y"],"name":"kingpin_bombDef"}

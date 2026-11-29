@@ -24,8 +24,8 @@ func status(id: int) -> String:
 	if id < 1 or id > 3: return "invalid"
 	if sessions.has(id): return "used"
 	var path := slot_path(id); var primary := Progress.read_json(path)
-	if int(primary.get("schema_version", 0)) > 1: return "future"
-	if Progress.valid(primary) or Progress.valid(Progress.read_json(path + ".bak")): return "used"
+	if int(primary.get("schema_version", 0)) > Progress.SCHEMA_VERSION: return "future"
+	if Progress.valid_any(primary) or Progress.valid_any(Progress.read_json(path + ".bak")): return "used"
 	return "corrupt" if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak") else "empty"
 
 func _load(id: int) -> RefCounted:
@@ -60,7 +60,7 @@ func delete_slot(id: int) -> bool:
 	var trash := directory + "/deleted_%d_%d" % [id, Time.get_ticks_usec()]
 	if not _ensure_directory(trash): _notice("删除失败，存档已保留。"); return false
 	var moved := []
-	for suffix in ["", ".bak", ".tmp"]:
+	for suffix in ["", ".bak", ".bak_v1", ".tmp"]:
 		var source: String = slot_path(id) + suffix
 		if not FileAccess.file_exists(source): continue
 		var destination: String = trash + "/" + source.get_file()

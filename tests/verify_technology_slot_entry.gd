@@ -16,14 +16,14 @@ func run() -> void:
 	var folder := temporary + "/saves"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var malformed: Dictionary = Progress.read_json(Progress.SLOT_DEFINITION).template.duplicate(true)
-	malformed.upgrade_list_id = 1.0
+	malformed.upgrades["kr1"].list_id = 1.0
 	var invalid_path := folder + "/slot_1.json"
 	var file := FileAccess.open(invalid_path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(malformed)); file.close()
 	var invalid_bytes := FileAccess.get_file_as_bytes(invalid_path)
 	var current := Progress.new(); current.initialize(folder + "/slot_2.json")
 	check(current.save(), "current template saves a new slot")
-	check(Progress.read_json(current.path).upgrade_list_id is String, "new JSON keeps technology ID as a string")
+	check(Progress.read_json(current.path).upgrades["kr1"].list_id is String, "new JSON keeps technology ID as a string")
 	var app: Control = App.instantiate()
 	app.settings_path = temporary + "/settings.json"; app.slots_path = folder
 	root.add_child(app); await app.menu_ready
@@ -32,7 +32,7 @@ func run() -> void:
 	check(FileAccess.get_file_as_bytes(invalid_path) == invalid_bytes, "invalid slot is not converted or rewritten")
 	app.menu._select_slot(2); await app.map_ready
 	for frame in range(4): await process_frame
-	check(app.campaign.data.upgrade_list_id is String and app.campaign.data.upgrade_list_id == "1", "reload retains current technology ID")
+	check(app.campaign.generation_upgrades().list_id is String and app.campaign.generation_upgrades().list_id == "1", "reload retains current technology ID")
 	check(app.campaign_map.visible and app.campaign.upgrade_summary().supported, "loaded current slot draws the map")
 	app.campaign_map._action("upgrades")
 	for frame in range(4): await process_frame

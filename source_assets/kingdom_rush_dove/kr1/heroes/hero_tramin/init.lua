@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_tramin",
 	room = {
-		available_level = 1,
+		available = {
+			mode = "level",
+			gen = "kr1",
+			level = 1
+		},
 		stats = {5, 8, 6, 7},
 		portrait_image = "kr4_portrait_notxt_0006",
 		thumb_image = "kr4_hero_room_thumbs_0006",
 		icon_image = "kr4_mapButtons_portrait_hero_0006"
 	},
 	room_special_order = {"ULTIMATE", "BOMBOTS", "NITRO_RUSH", "FLASHBANG", "ROCKET_BARRAGE", "ULTIMATE_2"},
-	required_textures = {"go_hero_tramin"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_tramin"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_tramin"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_tramin"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_tramin.templates"},
 	animations = {"heroes.hero_tramin.animations"},
 	sounds = {"heroes.hero_tramin.sounds"},

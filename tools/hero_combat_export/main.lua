@@ -48,7 +48,7 @@ function love.load()
     end
     local registry=require("heroes.registry")
     registry:init();registry:ensure_template(hero_id)
-    for _,path in ipairs({"kr1/heroes/registry.lua","kr1/heroes/name_style.lua","kr1/heroes/"..hero_id.."/init.lua","kr1/heroes/"..hero_id.."/templates.lua","kr1/heroes/"..hero_id.."/groups.lua","kr1/heroes/"..hero_id.."/animations.bin"}) do inputs[path]=true end
+    for _,path in ipairs({"all/registry.lua","kr1/heroes/registry.lua","kr1/heroes/name_style.lua","kr1/heroes/"..hero_id.."/init.lua","kr1/heroes/"..hero_id.."/templates.lua","kr1/heroes/"..hero_id.."/groups.lua","kr1/heroes/"..hero_id.."/animations.bin"}) do inputs[path]=true end
     if hero_id=="hero_malik" then
       names[E:get_template("hero_malik").main_script.update]="game_scripts.hero_malik.update"
       names[E:get_template("hero_malik").hero.fn_level_up]="game_scripts.hero_malik.level_up"

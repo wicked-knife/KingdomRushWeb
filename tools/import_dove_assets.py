@@ -235,6 +235,58 @@ def decode_animations(data: bytes):
     return {"schema_version": SCHEMA, "fps": 30, "animations": animations}
 
 
+def decode_assets_index_bin(data: bytes) -> dict[str, dict]:
+    """Decode Dove 2.1.1.2+ binary assets_index.bin (KRIR/KRIS v2)."""
+    if len(data) < 84 + 32:
+        raise ValueError("assets_index.bin truncated")
+    magic = data[:4]
+    if magic not in (b"KRIR", b"KRIS"):
+        raise ValueError(f"unsupported assets_index.bin magic: {magic!r}")
+    fmt = struct.unpack_from("<H", data, 4)[0]
+    if fmt != 2:
+        raise ValueError(f"unsupported assets_index.bin format: {fmt}")
+    if hashlib.sha256(data[:-32]).digest() != data[-32:]:
+        raise ValueError("assets_index.bin trailer SHA-256 mismatch")
+    count = struct.unpack_from("<I", data, 8)[0]
+    pos = 84
+    prev = ""
+    entries: dict[str, dict] = {}
+    end = len(data) - 32
+    for _ in range(count):
+        prefix, slen = struct.unpack_from("<HH", data, pos)
+        pos += 4
+        suffix = data[pos:pos + slen].decode("utf-8")
+        pos += slen
+        path = prev[:prefix] + suffix
+        size = struct.unpack_from("<Q", data, pos)[0]
+        pos += 8
+        sha = data[pos:pos + 32].hex()
+        pos += 32
+        entries[path] = {"size": size, "sha256": sha}
+        prev = path
+    if pos != end:
+        raise ValueError(f"assets_index.bin trailing bytes: {end - pos}")
+    return entries
+
+
+def assets_index_path(root: Path) -> Path:
+    binary = root / "_assets/assets_index.bin"
+    if binary.is_file():
+        return binary
+    legacy = root / "_assets/assets_index.lua"
+    if legacy.is_file():
+        return legacy
+    raise ValueError(f"not a Dove installation (missing assets_index): {root}")
+
+
+def load_assets_index(root: Path) -> dict[str, dict]:
+    path = assets_index_path(root)
+    if path.suffix == ".bin":
+        return decode_assets_index_bin(path.read_bytes())
+    raw = StaticLua(path.read_text(encoding="utf-8")).parse()
+    return {k: {"size": int(v[0]), "sha256": str(v[1])} for k, v in raw.items()}
+
+
 def decode_exoskeleton(data: bytes):
     header = BinaryReader(data)
     magic, version, flags, reserved, size = header.read("4sHBBI")
@@ -401,8 +453,7 @@ class Migration:
         self.reused = 0
         self.source_hashes = {}
         self.warnings = defaultdict(list)
-        if not (self.source / "_assets/assets_index.lua").is_file():
-            raise ValueError(f"not a Dove installation: {self.source}")
+        self.assets_index_file = assets_index_path(self.source)
         if not (self.project / "project.godot").is_file():
             raise ValueError(f"not a Godot project: {self.project}")
         for left, right in [(self.source, self.raw), (self.raw, self.source), (self.source, self.assets), (self.assets, self.source)]:
@@ -608,17 +659,17 @@ class Migration:
                    "animations": RESOURCE_ROOT + "data/animations.json", "audio_directory": RESOURCE_ROOT + "kr1-desktop/sounds/files/",
                    "font_directory": RESOURCE_ROOT + "all-desktop/fonts/", "static": static_paths}
         atomic_bytes(self.assets / "catalog.json", json_bytes(catalog))
-        self.record(self.source / "_assets/assets_index.lua", self.assets / "catalog.json", "build_catalog")
+        self.record(self.assets_index_file, self.assets / "catalog.json", "build_catalog")
         return {"atlases": len(groups), "frames": frame_count, "aliases": alias_count, "animations": len(animations["animations"]),
                 "animation_frames": sum(len(a["frames"]) for a in animations["animations"].values()), "exoskeletons": len(exoskeletons),
                 "composition_animations": exo_count, "locales": locale_counts}
 
     def differences(self):
-        index = self.reference / "_assets/assets_index.lua"
-        if not index.is_file():
+        try:
+            expected = load_assets_index(self.reference)
+        except ValueError:
             return {"reference_available": False, "reference": str(self.reference)}
-        expected = re.findall(r'\["([^"\n]+)"\]=\{(\d+),"([^"\n]+)"\}', index.read_text(encoding="utf-8"))
-        missing = [name for name, size, checksum in expected if not (self.source / "_assets" / name).is_file()]
+        missing = [name for name in expected if not (self.source / "_assets" / name).is_file()]
         def commit(folder):
             if (folder / ".git").is_dir():
                 import subprocess
@@ -641,7 +692,7 @@ class Migration:
                 if previous['destination'] not in live and (target.is_relative_to(self.raw.resolve()) or target.is_relative_to(self.assets.resolve())) and target.is_file():
                     target.unlink()
             source_entries = {entry["source_relative"]: {"bytes": entry["source_bytes"], "sha256": entry["source_sha256"]} for entry in self.entries}
-            installed_index = StaticLua((self.source / "_assets/assets_index.lua").read_text(encoding="utf-8")).parse()
+            installed_index = load_assets_index(self.source)
             missing_index = [key for key in installed_index if not (self.source / "_assets" / key).is_file()]
             if missing_index: raise ValueError(f"installed index has missing assets: {missing_index}")
             stats = {"original_files": originals, "dds_textures": len(textures), "dds_formats": formats, **metadata,

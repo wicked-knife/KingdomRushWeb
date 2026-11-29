@@ -3,23 +3,35 @@ local NS = require("heroes.name_style")
 return {
 	name = "hero_dianyun",
 	room = {
-		available_level = 1,
+		available = {
+			mode = "level",
+			gen = "kr1",
+			level = 1
+		},
 		stats = {9, 0, 9, 5},
 		portrait_image = "kr4_portrait_notxt_0013",
 		thumb_image = "kr4_hero_room_thumbs_0013",
 		icon_image = "kr4_mapButtons_portrait_hero_0013"
 	},
 	room_special_order = {"RICOCHET", "LORD_STORM", "DIVINE_RAIN", "SUPREME_WAVE", "ULTIMATE", "ULTIMATE_2"},
-	required_textures = {"go_hero_dianyun"},
-	plugin_required_textures = {},
-	required_sounds = {"hero_dianyun"},
-	plugin_required_sounds = {},
-	required_exoskeletons = {"hero_dianyun", "hero_dianyun_health_rain"},
-	plugin_required_exoskeletons = {},
-	screen_map_required_textures = {},
-	screen_map_plugin_required_textures = {},
-	screen_map_required_sounds = {},
-	screen_map_plugin_required_sounds = {},
+	resources = {
+		game = {
+			required_textures = {"go_hero_dianyun"},
+			plugin_required_textures = {},
+			required_sounds = {"hero_dianyun"},
+			plugin_required_sounds = {},
+			required_exoskeletons = {"hero_dianyun", "hero_dianyun_health_rain"},
+			plugin_required_exoskeletons = {}
+		},
+		map = {
+			required_textures = {},
+			plugin_required_textures = {},
+			required_sounds = {},
+			plugin_required_sounds = {},
+			required_exoskeletons = {},
+			plugin_required_exoskeletons = {}
+		}
+	},
 	templates = {"heroes.hero_dianyun.templates"},
 	animations = {"heroes.hero_dianyun.animations"},
 	sounds = {"heroes.hero_dianyun.sounds"},

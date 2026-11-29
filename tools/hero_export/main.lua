@@ -12,7 +12,7 @@ local allowed={
   ["lib.klua.table"]=true,["lib.klua.vector"]=true,["lib.hump.vector-light"]=true,["lib.nav_path"]=true,
   ["lib.json"]=true,["lib.heading"]=true,["all.constants"]=true,["kr1.game_settings"]=true,
   ["lib.constant_spiked_armor"]=true,["lib.nav_rally"]=true,["lib.timed"]=true,
-  ["lib.klua.macros"]=true,["lib.klua.log"]=true,
+  ["lib.klua.macros"]=true,["lib.klua.log"]=true,["registry"]=true,
   enemies=true,boss=true,["data.map_animations_paths"]=true,["data.map_animations_paths2"]=true
 }
 function require(name)
@@ -84,22 +84,20 @@ local function run()
   local registry=require("heroes.registry")
   registry:init()
   chunk("kr1/game_templates.lua")
-  for _,module in ipairs(registry.declarations) do registry:ensure_template(module.name) end
+  for _,module in ipairs(registry.items) do registry:ensure_template(module.name) end
   local strings=chunk("_assets/kr1-desktop/strings/zh-Hans.lua")
   _G._=function(key) return strings[key] or key end
   local utils=assert(io.open(source.."/all/utils.lua","rb")):read("*a")
   local begin=assert(utils:find("local expr_cache = {}",1,true))
-  local ending=assert(utils:find("function U.get_enemy_encyclopedia_creep_from_kr",begin,true))
+  local ending=assert(utils:find("function U.splicing_from_kr",begin,true))
   chunk("all/utils.lua",'local U=require("utils");local E=require("entity_db");local band=require("bit").band;local log={error=function(...) error(string.format(...)) end};'..utils:sub(begin,ending-1))
-  package.loaded.map_decos_functions=scripts("map_decos_functions")
-  _G.GGLabel={static={ref_h=1080}};_G.REF_H=1080
-  local map=chunk("kr1-desktop/data/map_data.lua")
   local out={heroes={},sounds=registered_sounds,inputs=loaded_inputs}
-  for _,module in ipairs(registry.declarations) do
+  for _,module in ipairs(registry.items) do
     if module.room then
     local row=table.deepclone(module.room);row.name=module.name
     local t=E:get_template(row.name)
     local copy={};for k,v in pairs(row) do copy[k]=v end
+    if type(copy.available)~="table" then copy.available={mode="default"} end
     copy.title=_G._((t.info.i18n_key or string.upper(row.name)).."_NAME")
     copy.bio=_G._(string.upper(row.name).."_DESCRIPTION")
     copy.sound=t.sound_events.hero_room_select

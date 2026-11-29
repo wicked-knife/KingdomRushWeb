@@ -9,7 +9,7 @@ def technology_contracts(data):
     contracts = {name: [] for name in data["techs"]}
     def need(tech, owners, children):
         contracts[tech] += [{"owner": owner, "template": child} for owner in owners for child in children]
-    need("archer_precision", data["groups"]["archer_towers"], ["pop_crit"])
+    need("archer_precision", list(dict.fromkeys(data["groups"]["archer_towers"] + data["groups"]["arrows"])), ["pop_crit"])
     need("archer_el_bloodletting_shoot", data["groups"]["arrows"], ["mod_blood_elves"])
     need("mage_arcane_shatter", data["groups"]["bolts"], ["mod_arcane_shatter", "mod_arcane_shatter_little"])
     need("mage_slow_curse", data["groups"]["bolts"], ["mod_slow_curse"])

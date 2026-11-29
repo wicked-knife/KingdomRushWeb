@@ -22,10 +22,10 @@ static func sample(projectile: Dictionary, bullet: Dictionary, elapsed: float) -
 	return {"pos": point, "rotation": angle, "hidden": radius > 0 and (point.distance_to(projectile.from) < radius or point.distance_to(projectile.to) < radius)}
 
 static func sample_bomb(projectile: Dictionary, bullet: Dictionary, elapsed: float) -> Dictionary:
-	# Original bomb.update: integrate the previous velocity, then apply gravity.
+	# Dove 2.1.1.0+ (0b7e11d0) bomb.update: this_pos.y += (v_y + 0.5*g*dt)*dt; v_y += g*dt.
 	var dt := 1.0 / float(projectile.get("integration_fps",30))
 	var seconds := minf(floorf(maxf(0,elapsed)/dt+0.00000001)*dt,float(projectile.get("stop_elapsed",float(projectile.duration)/30)))
-	var point: Vector2 = projectile.from + projectile.velocity*seconds + Vector2(0,float(bullet.g)*seconds*(seconds-dt)*0.5)
+	var point: Vector2 = projectile.from + projectile.velocity*seconds + Vector2(0,float(bullet.g)*seconds*seconds*0.5)
 	var velocity: Vector2 = projectile.velocity+Vector2(0,float(bullet.g)*maxf(0,seconds-dt))
 	var angle := velocity.angle() if bullet.get("align_with_trajectory",false) else float(projectile.initial_rotation)+float(bullet.get("rotation_speed",0))*(-1 if projectile.to.x>projectile.from.x else 1)*seconds
 	if seconds == 0: angle = float(projectile.initial_rotation)

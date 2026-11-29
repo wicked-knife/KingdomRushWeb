@@ -11,7 +11,7 @@ function love.load()
   local V=require("lib.klua.vector");local json=require("lib.json");local bit=require("bit")
   local function read(path) local f=assert(io.open(root.."/"..path,"rb"));local t=f:read("*a");f:close();return t end
   local function eval(path) local f=assert(loadstring(read(path)));setfenv(f,{v=V.v});return f() end
-  local result={source_commit=json.decode(assert(io.open(assert(os.getenv("DOVE_CATALOG")),"rb")):read("*a")).source.commit,layout=eval("kr1/data/levels/level08_data.lua"),modes={},timelines={},rays={}}
+  local result={source_commit=json.decode(assert(io.open(assert(os.getenv("DOVE_CATALOG")),"rb")):read("*a")).source.commit,layout=eval("kr1/generations/kr1/data/levels/level_008_data.lua"),modes={},timelines={},rays={}}
   local wave_source=read("all/systems/wave_spawn.lua")
   local body=assert(wave_source:match("local function spawner%(store, wave, group_id%)(.-)\nfunction wave_spawn:init"))
   body=body:gsub("\nend%s*$","")
@@ -29,7 +29,7 @@ function love.load()
   setmetatable(env,{__index=_G})
   local fn=assert(loadstring("return function(store,wave,group_id)"..body.."\nend"));setfenv(fn,env);local spawner=fn()
   for mode,name in ipairs({"campaign","heroic","iron"}) do
-    local waves=eval("kr1/data/waves/level08_waves_"..name..".lua")
+    local waves=eval("kr1/generations/kr1/data/waves/level_008_waves_"..name..".lua")
     result.modes[tostring(mode)]=waves;local groups={}
     for gi,g in ipairs(waves.groups)do
       entries={}

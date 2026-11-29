@@ -11,7 +11,7 @@ python tools/import_dove_assets.py --verify-only --check-source
 
 同步器验证源码 HEAD 与目录一致且工作区干净，将 Git 当前元数据放入忽略的 `output/dove_assets_<commit>`，补充安装目录的媒体，再运行统一转换器。已安装媒体通过只读硬链接暂存；环境不允许硬链接时复制到暂存目录。覆盖源元数据前先解除已有链接，不会写入安装文件。删除不再受源清单管理的生成文件仅限受管 raw／assets 目录，不删除用户数据。
 
-Dove 2.1.0.6 的英雄动画、声音与音组按注册声明合并，清单记录各模块输入哈希。注册顺序、模块文件或全局表变化都会使对应转换缓存失效。英雄大厅按明确的 `portrait_image`、`thumb_image`、`icon_image` 字段导出，缺少源立绘的三名英雄使用已确认的自定义立绘。
+Dove 2.1.1.5 将美术资源索引改为二进制 `_assets/assets_index.bin`（`KRIR`/`KRIS` v2 前缀压缩 + 尾部 SHA-256 校验），`tools/import_dove_assets.py` 已内置完整解码与完整性核验（兼容旧版 `.lua` 索引）。英雄动画、声音与音组按统一 `all/registry.lua`（`registry.items`）与 `kr1/heroes/<name>/init.lua` 声明合并，清单记录各模块输入哈希。注册顺序、模块文件或全局表变化都会使对应转换缓存失效。英雄大厅共 95 名英雄，按明确的 `portrait_image`、`thumb_image`、`icon_image` 字段导出，当前全员均已具备 Dove 官方立绘（`portrait_fallbacks=[]`）；历史生成的三张辅助立绘保留在 `assets/kingdom_rush/generated/heroes/` 仅作为缺省回退，不再打入 `data/heroes/`。更新文本后需执行 `python tools/prepare_menu_web.py` 与 Godot `--import` 刷新 `data/fonts_web/` 精简字体子集。
 
 原始快照保存在 `source_assets/kingdom_rush_dove`，运行资源在 `assets/kingdom_rush`，清单与完整性信息在 `reports/assets_manifest.json`、`assets_verification.json`。关卡／地图／英雄房间另生成裁剪后的图集与 manifest，发布仅收集其依赖。不要把整个本地素材库打入 Web 包。
 

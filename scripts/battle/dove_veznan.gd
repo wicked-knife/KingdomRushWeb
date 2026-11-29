@@ -254,6 +254,7 @@ func step_enemy(sim,e:Dictionary,t:Dictionary) -> bool:
 				s.welcome_index+=1;say(sim,e,"welcome",s.welcome_index)
 				if s.welcome_index<4:s.welcome_next=sim.tick+sim.frames(t.taunts.duration)+sim.frames(t.taunts.sets.welcome.delays[s.welcome_index])
 		"castle", "battle":
+			if s.phase=="battle" and e.hp<=0: s.signal=true
 			if s.signal:
 				if s.phase=="castle":
 					s.phase="pre_battle";s.at=sim.tick;s.signal=false;s.stage=0
@@ -311,6 +312,7 @@ func step_enemy(sim,e:Dictionary,t:Dictionary) -> bool:
 				e.combat_template.melee.attacks=[t.melee.attacks[1]]
 				s.phase="demon";s.signal=false;play(sim,e,"idle",true)
 		"demon":
+			if e.hp<=0: s.signal=true
 			if s.signal:
 				s.phase="death";s.at=sim.tick;s.stage=0;e.ignore_damage=true;e.health_bar_hidden=true;e.can_click=false;e.vis.bans=4294967295;hud_hidden=true
 				_clear_enemies(sim,e);sim.event.emit("stop_audio",{});sim.event.emit("sound",{"id":t.sound_events.death});play(sim,e,"death")

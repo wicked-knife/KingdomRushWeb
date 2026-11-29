@@ -2,8 +2,8 @@
   "passed": true,
   "nodes": 27,
   "animation_instances": 124,
-  "frames": 5322,
-  "canonical_frames_pixel_verified": 4311,
+  "frames": 5336,
+  "canonical_frames_pixel_verified": 4325,
   "pages": 13,
-  "commit": "1a863df00b08f6bf1018ae0b0e7e4e106b939082"
+  "commit": "71967ce710812a066694e7abe12537518f9ec862"
 }

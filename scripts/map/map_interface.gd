@@ -16,7 +16,7 @@ func draw() -> void:
 	paint.image("mapStarsContainerIcons_0001", Vector2(sw - 287, 30))
 	# map_counters_view.lua uses numbers_bold (TOONISH), a 110 x 36 box,
 	# capital-height centering and a 2 px shadow, rather than italic numbers.
-	paint.label("%d/%d" % [view.progress.total_stars(), view.progress.max_stars], Rect2(sw - 232, 40, 110, 36), 30, Color("e4bc72"), "left", "middle-caps", 1, 0, "map_stars", "numbers_bold", Vector2(2, 2), Color("25241e"))
+	paint.label("%d/%d" % [view.progress.total_stars(), view.progress.generation_max_stars()], Rect2(sw - 232, 40, 110, 36), 30, Color("e4bc72"), "left", "middle-caps", 1, 0, "map_stars", "numbers_bold", Vector2(2, 2), Color("25241e"))
 	var buttons := [["mapButtons_notxt_0001", "mapButtons_notxt_0002", "英雄", 95.0], ["mapButtons_notxt_0010", "mapButtons_notxt_0011", "科技", sw - 440], ["mapButtons_notxt_0007", "mapButtons_notxt_0008", "图鉴", sw - 270], ["mapButtons_notxt_0004", "mapButtons_notxt_0005", "成就", sw - 100]]
 	for item: Array in buttons:
 		var at := Vector2(float(item[3]) - 113, 898)

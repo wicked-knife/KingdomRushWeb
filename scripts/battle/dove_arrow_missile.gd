@@ -9,7 +9,8 @@ static func step(sim, p: Dictionary, b: Dictionary) -> bool:
 	var target: Dictionary = sim.unit_by_id(p.target)
 	var elapsed: int = sim.tick - p.at
 	if not p.seeking:
-		p.pos += p.velocity * sim.STEP
+		p.pos.x += p.velocity.x * sim.STEP
+		p.pos.y += (p.velocity.y + float(b.g) * 0.5 * sim.STEP) * sim.STEP
 		p.rotation = p.velocity.angle()
 		p.velocity.y += float(b.g) * sim.STEP
 		if elapsed < int(p.duration) and not target.is_empty() and target.hp > 0:

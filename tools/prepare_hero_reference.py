@@ -58,7 +58,7 @@ def generate(hero_id: str) -> None:
         "kr1/heroes.lua", "kr1/hero_scripts.lua", "kr1/hero_utils.lua", "all/script_utils.lua",
         "all/utils.lua", "all/grid_a_star.lua", "all/grid_db.lua", "all/path_db.lua",
         "kr1/game_settings.lua", "kr1/data/game_animations.bin",
-        *[f"kr1/data/levels/level{level:02d}_{kind}.lua" for level in spec["levels"] for kind in ("paths", "grid")],
+        *[f"kr1/generations/kr1/data/levels/level_{level:03d}_{kind}.lua" for level in spec["levels"] for kind in ("paths", "grid")],
     ]
     inputs += [p.relative_to(SOURCE).as_posix() for p in animation_inputs]
     inputs += spec["extra_inputs"]

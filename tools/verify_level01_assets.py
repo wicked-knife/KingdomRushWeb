@@ -25,7 +25,7 @@ def verify(level_id=1, ranger_arena=False):
             assert selected["waves"]["cash"] == {2:[230,310,400,750,1000,1200,1000,1100,2000,1800,2100,1600],3:[360,275,660,1500,1500,800,1200,1200,2400,2200,2600,2800]}[mode][level_id-1]
             assert selected["waves"]["lives"] == 1 and len(selected["waves"]["groups"]) == (6 if mode==2 else 1)
             assert all(e.get("editor.game_mode",0) in (0,mode) for e in selected["layout"]["entities_list"])
-            assert f"kr1/data/waves/level{level_id:02d}_waves_{'heroic' if mode==2 else 'iron'}.lua" in data["source"]["inputs"]
+            assert f"kr1/generations/kr1/data/waves/level_{level_id:03d}_waves_{'heroic' if mode==2 else 'iron'}.lua" in data["source"]["inputs"]
             for e in selected["layout"]["entities_list"]:
                 if "tower.holder_id" in e: assert e["template"] in data["templates"]
             for group in selected["waves"]["groups"]:
