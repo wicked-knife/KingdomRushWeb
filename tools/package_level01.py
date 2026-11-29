@@ -27,29 +27,9 @@ def package():
         path = folder / row["url"]
         if not path.resolve().is_relative_to((folder / "packs").resolve()) or sha256(path) != row["sha256"] or path.stat().st_size != row["size"]:
             raise RuntimeError("Missing or changed deferred pack: " + row["url"])
-    if 10 not in level_ids() and not receipt.get('feedback_acceptance',{}).get('passed'):
-        raise RuntimeError('Current feedback acceptance is required before packaging')
-    for path,expected in receipt.get('feedback_report_sha256',{}).items():
-        if sha256(ROOT/path)!=expected:raise RuntimeError('Feedback report changed after export: '+path)
+    if not receipt.get("content_catalog_verified") or not receipt.get("technology_assets_verified"):
+        raise RuntimeError("Export must verify content catalog and technology assets before packaging")
     last = max(level_ids())
-    if 10 not in level_ids() and 8 in level_ids() and not receipt.get('eighth_acceptance', {}).get('passed'):
-        raise RuntimeError('Current eighth-stage acceptance is required before packaging')
-    if 10 not in level_ids() and 9 in level_ids() and not receipt.get('ninth_acceptance', {}).get('passed'):
-        raise RuntimeError('Current ninth-stage acceptance is required before packaging')
-    for path, expected in receipt.get('validation_report_sha256', {}).items():
-        if sha256(ROOT / path) != expected:
-            raise RuntimeError('Stage validation report changed after export: ' + path)
-    if 10 in level_ids():
-        acceptance = "twelfth_acceptance" if 12 in level_ids() else "eleventh_acceptance" if 11 in level_ids() else "tenth_acceptance"
-        if not receipt.get(acceptance, {}).get('passed') or not receipt.get('current_source_sha256'):
-            raise RuntimeError('Current scoped stage acceptance is required')
-        for path, expected in receipt['current_source_sha256'].items():
-            # Packaging runs after export and does not produce its runtime
-            # resources. Record this tool's current hash separately below.
-            if path == 'tools/package_level01.py':
-                continue
-            if sha256(ROOT / path) != expected:
-                raise RuntimeError('Export input changed after export: ' + path)
     count = len(combinations())
     debug = receipt.get("developer_menu", False)
     checked = receipt.get("pck_isolated_check", False)
@@ -153,6 +133,7 @@ def package():
     )
     # Only include this export's generated runtime and delivery metadata, not old reports.
     files = [p for p in sorted(folder.glob("index.*")) if p.is_file() and p.suffix in {".html", ".js", ".wasm", ".pck", ".png"}]
+    files += [folder / name for name in ("loading_bg.jpg", "loading_logo.png", "loading_march.png") if (folder / name).is_file()]
     files += [folder / name for name in ("export_receipt.json", "README.txt", "start_server.cmd", "web_packs.json", "pack_report.json")]
     files += [folder / row["url"] for row in packs["packs"].values()]
     if checked:

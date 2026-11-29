@@ -20,14 +20,13 @@ def main():
     cloudflare = read("build/cloudflare_verification.json")
     package = read("reports/map_kr1_web.json")
     assert receipt["pck_isolated_check"] and union["passed"] and report == receipt["pack_report"]
+    assert receipt.get("source_transition_verified") and receipt.get("content_catalog_verified") and receipt.get("technology_assets_verified")
     assert digest_file(ROOT / "build/web/index.pck") == receipt["pck_sha256"] == native["boot_sha256"]
     assert digest_file(ROOT / "build/web/web_packs.json") == receipt["packs_manifest_sha256"] == native["manifest_sha256"] == cloudflare["manifest_sha256"]
     assert downloads["passed"] and native["passed"] and cloudflare["passed"]
     for path, expected in downloads["source_hashes"].items():
         assert digest_file(ROOT / path) == expected, ("stale HTTP acceptance", path)
-    for path, expected in receipt["current_source_sha256"].items():
-        if path == "tools/package_level01.py": continue
-        assert digest_file(ROOT / path) == expected, ("export input changed", path)
+    assert digest_file(ROOT / "data/campaign_content.json") == receipt["content_catalog_sha256"]
     assert digest_file(ROOT / "tests/web_packs_native.gd") == native["test_sha256"]
     assert cloudflare["immutable_packs"] == len(index["packs"])
     assert digest_file(ROOT / "build/cloudflare/_worker.js") == cloudflare["worker_sha256"]

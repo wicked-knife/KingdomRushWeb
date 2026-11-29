@@ -133,10 +133,10 @@
 	"source_hashes": {
 		"data/kr1_end/definition.json": "6afd18b59e6fde5096b5dc32ed9c443428143f44c04808e26ce240332ee5fe14",
 		"scripts/app_root.gd": "874347ff5632ee076bf7d05d045d666b3cf24c540fde679575fa589921eb4b8e",
-		"scripts/battle/battle_view.gd": "2cd0653c31cd010fe87673659f772f67567f9995725fbb7516eb16761a80805b",
+		"scripts/battle/battle_view.gd": "895ade3d8a0fed4100b02a478d18147a568423e904a5808ec35f013ffd931a91",
 		"scripts/battle/dove_veznan.gd": "c0112919f801fe65df3d8a6816c4ecca37582a2c0bbd1608ca48eb89a88838dd",
-		"scripts/battle/level01_sim.gd": "0771c6aa619b1b6e75ad3b4d896278a244f8f9a7681bef88b97758a5a9595476",
-		"scripts/ui/kr1_ending.gd": "ac2688288d907e8bb38280a518d83280628807ed688cdcc6ed02a5e3e54ad6e0",
+		"scripts/battle/level01_sim.gd": "4c5854376e7098696cea4fa83b1a3c783f366dceb9cc7b002a83508263d2a884",
+		"scripts/ui/kr1_ending.gd": "49bad59ab3eea43d4e84ae9c0900ee1403d133e1b8d324df69337d5c3fd1038e",
 		"tests/level12_visual.gd": "d4c69b5ada94500284aca76fdde08079744b7dbc8d3b81f566f7839bd33d34c7"
 	}
 }
