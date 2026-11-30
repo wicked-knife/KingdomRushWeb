@@ -165,7 +165,7 @@ def validate_definition(data, spec):
     waves = [data["waves"], *(row["waves"] for row in data.get("modes", {}).values())]
     for layout in layouts:
         for entity in layout["entities_list"]:
-            required = "tower.holder_id" in entity or entity["template"].startswith(("tunnel", "decal_tunnel_light", "ps_snow", "graveyard_controller", "veznan_portal"))
+            required = "tower.holder_id" in entity or entity["template"].startswith(("tunnel", "decal_tunnel_light", "ps_snow", "ps_stage_snow", "graveyard_controller", "veznan_portal", "decal_fredo", "decal_s17_barricade"))
             if required and entity["template"] not in templates:
                 raise ValueError(f"{identity}: layout -> missing template {entity['template']}")
     for program in waves:

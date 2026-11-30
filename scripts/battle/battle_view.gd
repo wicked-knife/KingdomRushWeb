@@ -226,7 +226,7 @@ func _draw() -> void:
 		# motionless copies behind after the actual guards move or die.
 		if sim.templates[e.template].has("soldier") or sim.templates[e.template].has("enemy"): continue
 		if e.get("render.sprites[1].name","") == sim.data.level.background: continue
-		if sim.templates[e.template].has("delayed_play") or sim.templates[e.template].template_name == "decal_fish": continue
+		if sim.templates[e.template].has("delayed_play") or sim.templates[e.template].template_name in ["decal_fish", "decal_fredo", "decal_s17_barricade"]: continue
 		if sim.templates[e.template].has("particle_system") or sim.templates[e.template].has("tunnel") or sim.templates[e.template].template_name == "decal_tunnel_light": continue
 		if sim.templates[e.template].template_name=="veznan_portal":continue
 		_queue_template(e.template, Simulation.vec(e.pos))
@@ -234,6 +234,7 @@ func _draw() -> void:
 	sim.wasteland.queue(self)
 	sim.jt.queue(self)
 	sim.veznan.queue(self)
+	sim.heroes.queue(self)
 	for decal: Dictionary in sim.decals:
 		if not decal.removed: _queue_template(decal.template, decal.pos, decal.state, decal.state_at, decal.flip, false, 1, false, "", decal)
 	for egg: Dictionary in sim.eggs:
@@ -256,6 +257,7 @@ func _draw() -> void:
 			if tower.arcane.timestamps[1] <= tower.arcane.last - sim.frames(cooldown) or sim.tick - tower.arcane.timestamps[1] >= sim.frames(cooldown):
 				_queue_template("decalmod_arcane_wizard_disintegrate_ready", tower.pos)
 	for unit: Dictionary in sim.enemies + sim.soldiers:
+		if unit.get("freeze_hidden", false): continue
 		_queue_template(unit.template, unit.pos, unit.state, unit.state_at, unit.flip, false, int(unit.get("variant", 1)), unit.hp <= 0, "", unit)
 	for p: Dictionary in sim.projectiles:
 		_queue_template(p.template, p.pos, p.get("playback_state","flying" if sim.templates[p.template].get("behavior", "") == "scripts.bolt.update" else ""), p.at, false, false, 1, false, "", p)
@@ -271,6 +273,13 @@ func _draw() -> void:
 			effect.pos = target.pos + Simulation.vec(sim.unit_template(target).unit.mod_offset)
 		_queue_template(effect.template, effect.pos, effect.get("state", ""), effect.at, effect.get("flip",false), false, 1, false, "", effect)
 	for modifier: Dictionary in sim.modifiers.active:
+		if modifier.get("freeze", false):
+			var fpos: Vector2 = modifier.get("frozen_pos", Vector2.ZERO)
+			var foff: Vector2 = modifier.get("freeze_offset", Vector2.ZERO)
+			if modifier.phase == "start" and str(modifier.get("frozen_frame", "")) != "":
+				draw_list.append({"scale": modifier.get("frozen_scale", Vector2.ONE), "frame": str(modifier.frozen_frame), "pos": fpos, "sort_y": fpos.y, "anchor": modifier.get("frozen_anchor", Vector2(0.5, 0.5)), "z": int(modifier.get("frozen_z", 3000)), "draw_order": 1, "order": draw_list.size(), "flip": bool(modifier.get("frozen_flip", false)), "rotation": 0.0, "tint": Color(0.65, 0.9, 1.0, 1.0)})
+			_queue_template(modifier.template, fpos, modifier.state, modifier.at, bool(modifier.get("frozen_flip", false)), false, 1, false, "", {"sprite_offset": foff, "prefix": modifier.prefix, "playback_loop": false})
+			continue
 		var target: Dictionary = sim.unit_by_id(modifier.target)
 		if target.is_empty() or target.hp <= 0 or target.get("hidden", false): continue
 		# The original lifecycle hides older duplicate poison sprites.
@@ -317,11 +326,16 @@ func _queue_egg(egg: Dictionary) -> void:
 
 func _queue_template(template_name: String, point: Vector2, state: String = "", at: int = 0, flip: bool = false, up: bool = false, variant: int = 1, dead: bool = false, preview: String = "", runtime: Dictionary = {}) -> void:
 	if runtime.get("hidden", false): return
+	var corpse_fade_alpha := 1.0
 	if dead and runtime.get("source_corpse",false):
 		var u:Dictionary=sim.templates[template_name].get("unit",{})
 		if u.get("hide_during_death",false):return
 		var death_length:int=SpriteAnimation.duration(animations,SpriteAnimation.key(sim.templates[template_name].render.sprites[0],state))
 		if u.get("hide_after_death",false) and sim.tick-at>=death_length:return
+		var fade_time:float=float(u.get("fade_time_after_death",0.0))
+		if fade_time > 0.0 and sim.tick - at >= death_length:
+			corpse_fade_alpha = clampf(1.0 - float(sim.tick - at - death_length) / (fade_time * 30.0), 0.0, 1.0)
+			if corpse_fade_alpha <= 0.0: return
 	var template: Dictionary = runtime.get("combat_template",sim.templates[template_name])
 	if dead and template.get("unit", {}).get("hide_after_death", false):
 		var sprite: Dictionary = template.render.sprites[0]
@@ -363,7 +377,7 @@ func _queue_template(template_name: String, point: Vector2, state: String = "", 
 		var offset := Simulation.vec(sprite.get("offset", {"x": 0, "y": 0}))
 		offset += runtime.get("sprite_offset", Vector2.ZERO)
 		var alpha := float(sprite.get("alpha", 255)) / 255.0
-		alpha *= float(runtime.get("alpha",1.0))
+		alpha *= float(runtime.get("alpha",1.0)) * corpse_fade_alpha
 		if layer.has("alpha"):alpha=float(layer.alpha)
 		# Multi-attack soldiers use the source corpse lifetime (guards/paladins).
 		# Existing units retain their established presentation.
@@ -487,7 +501,8 @@ func _gui_input(input: InputEvent) -> void:
 	selected = ""
 	for decal: Dictionary in sim.decals:
 		if decal.removed or decal.hidden: continue
-		if not sim.templates[decal.template].get("delayed_play", {}).has("required_clicks"): continue
+		if not decal.get("fredo", false) and not sim.templates[decal.template].get("delayed_play", {}).has("required_clicks"): continue
+		if decal.get("fredo", false) and decal.get("releasing", false): continue
 		var area: Dictionary = sim.templates[decal.template].ui.click_rect
 		if Rect2(decal.pos + Simulation.vec(area.pos), Simulation.vec(area.size)).has_point(world_point):
 			sim.command("decal_click", {"id": decal.id}); return

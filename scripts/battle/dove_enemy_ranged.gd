@@ -38,4 +38,4 @@ static func step(sim, enemy: Dictionary, template: Dictionary) -> bool:
 			sim.projectiles[-1].source = enemy.id
 	if sim.tick >= casting.end: enemy.ranged_cast = {}; return false
 	enemy.last_dir = Vector2.ZERO
-	return bool(attack.get("hold_advance", false))
+	return true

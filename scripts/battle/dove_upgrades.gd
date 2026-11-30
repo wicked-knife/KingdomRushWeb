@@ -100,7 +100,7 @@ func apply(data: Dictionary) -> void:
 	var mode := int(data.level.get("mode", 1))
 	var overrides: Array = data.layout.get("level_mode_overrides", [])
 	var limit := int(data.layout.get("max_upgrade_level", definition().max_level))
-	if mode > 0 and mode <= overrides.size(): limit = int(overrides[mode - 1].get("max_upgrade_level", limit))
+	if mode > 0 and mode <= overrides.size() and overrides[mode - 1] is Dictionary: limit = int(overrides[mode - 1].get("max_upgrade_level", limit))
 	for key: String in effective: effective[key] = mini(int(effective[key]), limit)
 	reinforcement = "re_farmer"; brilliance_base.clear(); mage_count = -1
 	fire_controls.clear(); auras.clear(); reflected.clear()

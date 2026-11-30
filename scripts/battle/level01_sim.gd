@@ -165,6 +165,10 @@ func reset(seed_value: int = 1) -> void:
 			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "clicks": 0, "clicked_at": -1000, "removed": false,
 				"state": d.get("idle_animation", ""), "hidden": not d.has("idle_animation"), "fish": fish, "state_at": 0, "next_play": frames(rng.randf_range(d.min_delay, d.max_delay)),
 				"flip": rng.randf() < float(d.get("flip_chance", 0)), "alternate": rng.randf() < float(d.get("required_clicks_fx_alt_chance", 0))})
+		elif templates.has(e.template) and templates[e.template].template_name == "decal_fredo":
+			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "clicks": 0, "removed": false, "state": "idle", "hidden": false, "fredo": true, "releasing": false, "state_at": 0, "flip": false, "playback_loop": false})
+		elif templates.has(e.template) and templates[e.template].template_name == "decal_s17_barricade":
+			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "removed": false, "state": "idle", "hidden": false, "barricade": true, "destroyed": false, "destroy_node": int(e.get("destroy_node", 0)), "boss_name": str(templates[e.template].get("boss_name", "eb_kingpin")), "state_at": 0, "flip": false, "playback_loop": false})
 	upgrades.refresh_mages(self)
 	jt.reset()
 	snow.reset(self)
@@ -236,9 +240,14 @@ func _tower_period(tower: Dictionary) -> int:
 func _melee_period(template: Dictionary) -> int:
 	return frames(template.melee.attacks[0].cooldown) + (1 if template.template_name in ["soldier_militia", "soldier_footmen", "soldier_knight"] else 0)
 
+func _mode_override() -> Dictionary:
+	var mode := int(data.get("level", {}).get("mode", 1))
+	var overrides: Array = data.layout.get("level_mode_overrides", [])
+	return overrides[mode - 1] if mode > 0 and mode <= overrides.size() and overrides[mode - 1] is Dictionary else {}
+
 func tower_locked(template_name: String) -> bool:
 	if template_name in data.layout.get("unlock_towers", []): return false
-	return template_name in data.get("slot_locked_towers", []) or template_name in data.layout.level_mode_overrides[int(data.get("level", {}).get("mode", 1)) - 1].get("locked_towers", [])
+	return template_name in data.get("slot_locked_towers", []) or template_name in _mode_override().get("locked_towers", [])
 
 func sell_refund(tower: Dictionary) -> int:
 	if tower.type == "": return 0
@@ -358,6 +367,15 @@ func command(kind: String, args: Dictionary = {}) -> bool:
 		"decal_click":
 			for decal: Dictionary in decals:
 				if decal.id != int(args.get("id", -1)) or decal.removed: continue
+				if decal.get("fredo", false):
+					if decal.get("releasing", false): return false
+					decal.clicks = int(decal.clicks) + 1
+					if int(decal.clicks) >= 8:
+						decal.releasing = true
+						decal.state = "release"; decal.state_at = tick; decal.playback_loop = false
+					else:
+						decal.state = "clicked"; decal.state_at = tick; decal.playback_loop = false
+					return true
 				var d: Dictionary = templates[decal.template].get("delayed_play", {})
 				if not d.has("required_clicks"): return false
 				decal.clicks += 1; decal.clicked_at = tick
@@ -508,7 +526,7 @@ func _start_wave(manual: bool) -> void:
 		event.emit("reward", {"gold": reward, "seconds": remaining, "powers": cooling_powers})
 	wave += 1; next_wave_tick = -1
 	if wave == 1:
-		var locks: Variant = data.layout.level_mode_overrides[int(data.get("level", {}).get("mode", 1)) - 1].get("locked_powers", [])
+		var locks: Variant = _mode_override().get("locked_powers", [])
 		unlocked.reinforcements = locks.is_empty() or not locks[0]
 		unlocked.fire = locks.is_empty() or not locks[1]
 	var group: Dictionary = data.waves.groups[wave - 1]
@@ -722,6 +740,20 @@ func _barrack_step(tower: Dictionary, template: Dictionary) -> void:
 func _decals_step() -> void:
 	for decal: Dictionary in decals:
 		if decal.removed: continue
+		if decal.get("fredo", false):
+			if decal.get("releasing", false):
+				var sprite: Dictionary = templates[decal.template].render.sprites[0]
+				if tick - int(decal.state_at) >= SpriteAnimation.duration(animations, SpriteAnimation.key(sprite, "release")):
+					decal.removed = true
+			continue
+		if decal.get("barricade", false):
+			if not decal.get("destroyed", false):
+				var boss_name: String = str(decal.get("boss_name", "eb_kingpin"))
+				for e: Dictionary in enemies:
+					if e.template == boss_name and e.hp > 0 and int(e.node) + 1 >= int(decal.destroy_node):
+						decal.destroyed = true; decal.state = "destroy"; decal.state_at = tick; decal.playback_loop = false
+						break
+			continue
 		var d: Dictionary = templates[decal.template].get("delayed_play", {"min_delay": 5, "max_delay": 10, "play_animation": "jump"})
 		if not decal.hidden and decal.state == d.play_animation:
 			var sprite: Dictionary = templates[decal.template].render.sprites[0]
@@ -880,7 +912,7 @@ func _enemy_step(e: Dictionary) -> void:
 		return
 	var t: Dictionary = templates[e.template]
 	# These source coroutines own the interrupt/animation waits of active attacks.
-	var coroutine_owned: bool = e.has("rage_job") or e.has("mixed_melee_job") or e.has("jt") or e.has("necromancer")
+	var coroutine_owned: bool = e.has("rage_job") or e.has("mixed_melee_job") or e.has("jt") or e.has("necromancer") or e.has("kingpin")
 	if coroutine_owned and behaviors.enemy_step(self,e,t): return
 	if int(e.get("stun_count",0)) > 0:
 		# SU.y_enemy_stun switches to idle, including enemies stunned while walking.
@@ -926,8 +958,7 @@ func _melee(attacker: Dictionary, target: Dictionary, template: Dictionary) -> v
 	# Arriving during the attack cooldown must stop the walk animation immediately.
 	if attacker.state == "running": _state(attacker, "idle")
 	if not attacker.pending.is_empty() and attacker.pending.has("dodge_at") and tick >= attacker.pending.dodge_at and not attacker.pending.has("dodged"):
-		var dodge: Dictionary = templates[target.template].get("dodge", {})
-		attacker.pending.dodged = rng.randf() <= float(dodge.get("chance", 0))
+		attacker.pending.dodged = Heroes.try_dodge(self, target, attacker, attack, false)
 	if not attacker.pending.is_empty() and tick >= attacker.pending.at:
 		if target.hp > 0 and not attacker.pending.get("dodged", false):
 			if attack.get("type", "") == "area":
@@ -937,6 +968,8 @@ func _melee(attacker: Dictionary, target: Dictionary, template: Dictionary) -> v
 				add_effect(str(attack.get("hit_fx", "")), point)
 			else: damage(target, float(rng.randi_range(int(attack.damage_min)+int(attacker.get("melee_damage_min_bonus",0)), int(attack.damage_max)+int(attacker.get("melee_damage_max_bonus",0)))) * attack_factor(attacker), int(attack.damage_type), attacker.id)
 			if attack.get("side_effect","")=="kr1.enemies.enemy_slayer.side_effect" and int(attacker.get("silence_count",0))==0:attacker.hp=minf(attacker.max_hp,attacker.hp+(attacker.max_hp-attacker.hp)*0.04)
+			var melee_mod: String = str(attacker.get("melee_mod_override", attack.get("mod", "")))
+			if melee_mod != "" and target.hp > 0: modifiers.apply(self, melee_mod, target, 1, str(attacker.id), -1, attack_factor(attacker))
 			if attacker.template == "soldier_elf" and target.hp > 0: modifiers.apply(self,"mod_elf_bleed",target,int(attacker.powers.bleed),str(attacker.id),-1,attack_factor(attacker))
 		attacker.pending = {}
 	if tick >= attacker.attack_at:
@@ -944,8 +977,9 @@ func _melee(attacker: Dictionary, target: Dictionary, template: Dictionary) -> v
 		attacker.attack_at = tick + _melee_period(template)
 		attacker.pending = {"at": tick + frames(attack.hit_time)}
 		if attacker.has("boss"): attacker.melee_end = tick + SpriteAnimation.duration(animations, SpriteAnimation.key(template.render.sprites[0], attack.animation))
-		if templates[target.template].has("dodge") and attack.has("dodge_time") and (int(attack.damage_type) & 33554432) == 0:
-			attacker.pending.dodge_at = tick + frames(attack.dodge_time)
+		if templates[target.template].has("dodge") and (attack.has("dodge_time") or templates[target.template].dodge.has("time_before_hit")) and (int(attack.damage_type) & 33554432) == 0:
+			var dodge_sec: float = float(attack.hit_time) - float(templates[target.template].dodge.time_before_hit) if templates[target.template].dodge.has("time_before_hit") else float(attack.dodge_time)
+			attacker.pending.dodge_at = tick + maxi(0, frames(dodge_sec))
 		_state(attacker, "attack", true)
 		if attack.has("sound"): event.emit("sound", {"id": attack.sound})
 	elif tick - attacker.state_at > frames(attack.cooldown) - 1: _state(attacker, "idle")
@@ -1058,7 +1092,7 @@ func predict_damage(unit:Dictionary,amount:float,type:int) -> float:
 	elif (type&2)!=0:armor=clampf(float(unit.get("armor",t.health.armor)),0,1)
 	elif (type&4)!=0:armor=clampf(float(unit.get("magic_armor",t.health.magic_armor)),0,1)
 	elif (type&32)!=0:armor=float(unit.get("magic_armor",t.health.magic_armor));armor=clampf(armor*(0.2*armor+0.4),0,1)
-	elif (type&8)!=0:armor=float(unit.get("armor",t.health.armor));armor=clampf(armor*(0.2*armor+0.4),0,1)
+	elif (type&(8|128))!=0:armor=float(unit.get("armor",t.health.armor));armor=clampf(armor*(0.2*armor+0.4),0,1)
 	if (type&(4|32))!=0:amount*=float(t.health.get("damage_factor_magical",1))
 	return amount*DamageFactors.value(unit,t,true)*(1-armor)
 
@@ -1082,16 +1116,28 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 	elif (type & 2) != 0: armor = clampf(float(unit.get("armor", t.health.armor)) - reduce_armor, 0, 1)
 	elif (type & 4) != 0: armor = clampf(float(unit.get("magic_armor", t.health.magic_armor))-reduce_armor,0,1)
 	elif (type & 32) != 0:
-		armor = float(unit.get("magic_armor", t.health.magic_armor)); armor *= 0.2 * armor + 0.4
-	elif (type & 8) != 0: armor = float(unit.get("armor", t.health.armor))
+		armor = clampf(float(unit.get("magic_armor", t.health.magic_armor))-reduce_armor,0,1); armor *= 0.2 * armor + 0.4
+	elif (type & (8 | 128)) != 0: armor = clampf(float(unit.get("armor", t.health.armor)) - reduce_armor, 0, 1)
 	elif (type & 16) != 0: armor = clampf((float(unit.get("armor",t.health.armor))-reduce_armor)*0.5,0,1)
 	elif (type & 64) != 0: armor = clampf(float(unit.get("armor",t.health.armor))-reduce_armor,0,1)*0.7
-	# Frozen Dove all/utils.lua U.calc_protection, including its explosion curve.
-	if (type & 8) != 0 and (type & (65536 | 1 | 2 | 4)) == 0: armor *= 0.2 * armor + 0.4
+	# Frozen Dove all/utils.lua U.calc_protection, including its explosion/rude curve.
+	if (type & (8 | 128)) != 0 and (type & (65536 | 1 | 2 | 4 | 32)) == 0: armor *= 0.2 * armor + 0.4
+	if (type & (4 | 32)) != 0: amount *= float(t.health.get("damage_factor_magical", 1))
 	if (type&16)!=0:amount*=float(t.health.get("damage_factor_electrical",1))
 	var actual := amount * DamageFactors.value(unit, t, true) * (1.0 - armor)
-	if (type & (4096|16384)) != 0: actual = float(unit.max_hp)*(1-float(t.health.get("instakill_resistance",0)))*maxf(1,DamageFactors.value(unit,t,true))
+	if (type & 16384) != 0: actual = maxf(0.0, float(unit.hp))
+	elif (type & 4096) != 0: actual = float(unit.max_hp)*(1-float(t.health.get("instakill_resistance",0)))*maxf(1,DamageFactors.value(unit,t,true))
 	unit.hp = maxf(0, unit.hp - actual)
+	var on_dmg: String = str(t.health.get("on_damage", ""))
+	if unit.hp > 0 and not on_dmg.is_empty():
+		if on_dmg == "kr1.enemies.enemy_orc_armored.on_damage" and unit.hp <= float(unit.max_hp) * 0.5 and not unit.get("accelerated", false):
+			unit.speed_bonus = float(unit.get("speed_bonus", 0.0)) + 0.2 * 30.0
+			unit.melee_mod_override = "mod_orc_blood"
+			unit.accelerated = true
+		elif on_dmg == "game_scripts.enemy_orc_armored_mad.on_damage" and unit.hp <= float(unit.max_hp) * 0.5 and not unit.get("strengthened", false):
+			unit.speed_bonus = float(unit.get("speed_bonus", 0.0)) - 0.5 * 30.0
+			DamageFactors.change(unit, t, 0.3, true)
+			unit.strengthened = true
 	var reflection := float(t.health.get("spiked_armor", 0))
 	if reflection > 0 and source_id > 0:
 		var source := unit_by_id(source_id)
@@ -1099,6 +1145,7 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 	if unit.has("last_hit"): unit.last_hit = tick
 	if unit.hp <= 0:
 		unit.dead_at = tick; _unblock(unit); _state(unit, "death", true); unit.pending = {}
+		if (type & 16384) != 0: unit.hidden = true
 		if unit.get("source_corpse",false):
 			unit.playback_loop=false
 			if (type&16384)!=0:unit.hidden=true
@@ -1108,7 +1155,7 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 			for sprite: Dictionary in t.render.sprites:
 				victory_animation_end = maxi(victory_animation_end, int(unit.state_at) + SpriteAnimation.duration(animations, SpriteAnimation.key(sprite, unit.state)))
 			gold += int(unit_gold(unit) * float(data.rules.enemy_gold_factor)); kills += 1
-			if t.sound_events.has("death") and not unit.has("boss"): event.emit("sound", {"id": t.sound_events.death})
+			if t.sound_events.has("death") and (not unit.has("boss") or unit.boss.get("death_handled", false)): event.emit("sound", {"id": t.sound_events.death})
 		elif unit.template == "soldier_alleria_wildcat":
 			heroes.wildcat_died(self, unit, type)
 		elif unit.home != "":
@@ -1249,6 +1296,8 @@ func _bullet_step(p: Dictionary) -> void:
 	if p.template == "spear_legionnaire" and not did_hit:
 		if (_terrain_flags(p.to) & 2) != 0: add_effect(b.miss_fx_water, p.to)
 		else: effects.append({"raw_frame":b.miss_decal,"pos":p.to,"at":tick,"duration":63,"rotation":-PI*0.5*(1+(0.5-rng.randf())*0.35)+float(b.get("miss_decal_rotation",0.0)),"anchor":vec(b.get("miss_decal_anchor",{"x":0.5,"y":0.5}))})
+	elif not did_hit and str(b.get("miss_decal", "")) != "":
+		effects.append({"raw_frame":str(b.miss_decal),"pos":p.to,"at":tick,"duration":60,"rotation":float(b.get("miss_decal_rotation",0.0)),"anchor":vec(b.get("miss_decal_anchor",{"x":0.5,"y":0.5}))})
 	if behavior == "bolt": add_effect(str(b.get("hit_fx", "")), p.to)
 	var sounds: Dictionary = templates[p.template].get("sound_events", {})
 	var water_impact: bool = behavior == "bomb" and (_terrain_flags(p.to) & 2) != 0 and templates.has(b.get("hit_fx_water", ""))

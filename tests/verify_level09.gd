@@ -155,7 +155,10 @@ func enemies9() -> void:
 	boss.blockers=[soldier.id];boss.blocker=soldier.id;soldier.target=boss.id;sim.tick=100
 	sim.Behaviors.EnemyMelee.melee(sim,boss,soldier,sim.templates.eb_jt)
 	sim.tick=boss.mixed_melee_job.hit_at;sim.Behaviors.EnemyMelee.step(sim,boss,sim.templates.eb_jt)
-	check(is_equal_approx(soldier.hp,180) and boss.hp==1100,"JT eat respects instakill resistance and heals per hit")
+	check(soldier.hp==0 and soldier.hidden and boss.hp==1100,"JT eat kills unconditionally per Dove health.lua and heals per hit")
+	var instakill_target:Dictionary=sim._soldier("soldier_elemental","",0,Vector2(560,350),Vector2(560,350));instakill_target.hp=600;instakill_target.max_hp=600
+	sim.damage(instakill_target,1,4096)
+	check(is_equal_approx(instakill_target.hp,180),"elemental instakill resistance applies to DAMAGE_INSTAKILL")
 	var slayer:Dictionary=sim._spawn_enemy("enemy_slayer",0);slayer.hp=500;slayer.max_hp=1000
 	var guard:Dictionary=sim._soldier("soldier_militia","",0,Vector2(600,350),Vector2(600,350));guard.hp=10000;guard.max_hp=10000
 	slayer.pending={"at":sim.tick};slayer.attack_at=sim.tick+100

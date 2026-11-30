@@ -16,8 +16,20 @@ func died(sim, enemy:Dictionary, damage_type:int) -> void:
 			sim.add_effect(fx,enemy.pos,{"state":str(states[int(t.unit.get("size",1))-1]) if not states.is_empty() else str(sprite.name)})
 	if not t.has("death_spawns") or (damage_type&(16384|16777216|int(t.death_spawns.get("no_spawn_damage_types",0))))!=0:return
 	var spawn:Dictionary=t.death_spawns
-	if not str(spawn.get("name","")).begins_with("aura_demon_"):return
-	blasts.append({"template":spawn.name,"pos":enemy.pos,"at":sim.tick+1,"factor":sim.DamageFactors.value(enemy,t)})
+	var spawn_name:String=str(spawn.get("name",""))
+	if spawn_name.is_empty() or not sim.templates.has(spawn_name):return
+	var child:Dictionary=sim.templates[spawn_name]
+	if child.has("enemy"):
+		var spawned:Dictionary=sim._spawn_enemy(spawn_name,int(enemy.subpath),int(enemy.path),"death_spawn")
+		spawned.node=int(enemy.node)
+		spawned.pos=enemy.pos
+		spawned.progress=float(enemy.progress)
+		spawned.flip=enemy.flip
+		return
+	if child.has("aura") and sim.behaviors.role(spawn_name)=="damage_aura":
+		if int(enemy.get("silence_count",0))>0 and not t.unit.get("explode_when_silenced_death",false) and not spawn_name.begins_with("aura_demon_"):return
+		var delay_ticks:int=1 if spawn.get("concurrent_with_death",false) else (maxi(1,sim.frames(float(spawn.get("delay",0.0)))) if float(spawn.get("delay",0.0))>0.0 else 1)
+		blasts.append({"template":spawn_name,"pos":enemy.pos,"at":sim.tick+delay_ticks,"factor":sim.DamageFactors.value(enemy,t)})
 
 func step(sim) -> void:
 	for blast:Dictionary in blasts.duplicate():

@@ -33,6 +33,8 @@ CORE_LOGIC = QUICK_LOGIC + [
     "verify_level10.gd",
     "verify_level11.gd",
     "verify_level12.gd",
+    "verify_elite_levels.gd",
+    "verify_gerald_elora.gd",
 ]
 
 EXTENDED_LOGIC = [
@@ -71,6 +73,8 @@ NATIVE_VISUAL = [
     "loading_screen_visual.gd",
     "verify_technology_slot_entry.gd",
     "level12_visual.gd",
+    "elite_levels_native.gd",
+    "gerald_elora_native.gd",
     "verify_spider.gd",
     "verify_death_animation.gd",
 ]
@@ -79,7 +83,7 @@ ASSET_VERIFIERS = [
     ("verify_dove_update.py", [sys.executable, str(ROOT / "tools/verify_dove_update.py")]),
     ("verify_content_catalog.py", [sys.executable, str(ROOT / "tools/verify_content_catalog.py")]),
     ("verify_upgrades_assets.py", [sys.executable, str(ROOT / "tools/verify_upgrades_assets.py")]),
-    ("verify_hero_malik_assets.py", [sys.executable, str(ROOT / "tools/verify_hero_malik_assets.py")]),
+    ("verify_hero_malik_assets.py", [sys.executable, str(ROOT / "tools/verify_hero_malik_assets.py"), "--all"]),
     ("verify_ending_assets.py", [sys.executable, str(ROOT / "tools/verify_ending_assets.py")]),
     ("verify_wolf_death_source.py", [sys.executable, str(ROOT / "tools/verify_wolf_death_source.py")]),
     ("verify_hero_assets.py", [sys.executable, str(ROOT / "tests/verify_hero_assets.py")]),

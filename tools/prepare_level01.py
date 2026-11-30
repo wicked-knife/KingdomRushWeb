@@ -164,7 +164,7 @@ def prepare(source, love, level_id=1, reuse_resources=False, defer_atlas=False):
                          for component in ("attacks", "melee", "timed_actions")
                          for action in template.get(component, {}).get("list", template.get(component, {}).get("attacks", []))
                          if action.get("animation")}
-        if template.get("template_name") == "spear_legionnaire": wanted.add(template["bullet"]["miss_decal"])
+        if template.get("bullet", {}).get("miss_decal"): wanted.add(template["bullet"]["miss_decal"])
         particle = template.get("particle_system", {})
         if particle.get("name"):
             if particle.get("animated"):

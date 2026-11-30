@@ -26,7 +26,11 @@ def verify(level_id=1):
     assert set(data["modes"]) == {"2", "3"}
     for mode in (2, 3):
         selected=data["modes"][str(mode)]
-        assert selected["waves"]["cash"] == {2:[230,310,400,750,1000,1200,1000,1100,2000,1800,2100,1600],3:[360,275,660,1500,1500,800,1200,1200,2400,2200,2600,2800]}[mode][level_id-1]
+        expected_cash = {
+            2: {1:230, 2:310, 3:400, 4:750, 5:1000, 6:1200, 7:1000, 8:1100, 9:2000, 10:1800, 11:2100, 12:1600, 13:1400, 14:2000, 16:1250, 17:1500},
+            3: {1:360, 2:275, 3:660, 4:1500, 5:1500, 6:800, 7:1200, 8:1200, 9:2400, 10:2200, 11:2600, 12:2800, 13:1400, 14:1600, 16:1300, 17:1800},
+        }
+        assert selected["waves"]["cash"] == expected_cash[mode][level_id]
         assert selected["waves"]["lives"] == 1 and len(selected["waves"]["groups"]) == (6 if mode==2 else 1)
         assert all(e.get("editor.game_mode",0) in (0,mode) for e in selected["layout"]["entities_list"])
         assert f"kr1/generations/kr1/data/waves/level_{level_id:03d}_waves_{'heroic' if mode==2 else 'iron'}.lua" in data["source"]["inputs"]

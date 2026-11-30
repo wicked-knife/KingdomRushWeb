@@ -34,7 +34,7 @@ static func level_up(sim, hero: Dictionary) -> void:
 static func choose_attack(sim, hero: Dictionary, target: Dictionary, t: Dictionary) -> int:
 	for index: int in hero.attack_order:
 		var attack: Dictionary = t.melee.attacks[index]
-		var cooldown: float = float(t.melee.cooldown if attack.get("shared_cooldown", false) else attack.get("cooldown", 0)) * float(t.unit.cooldown_factor)
+		var cooldown: float = float(t.melee.cooldown if attack.get("shared_cooldown", false) and t.melee.has("cooldown") else attack.get("cooldown", 0)) * float(t.unit.cooldown_factor)
 		if attack.get("disabled", false) or float(sim.tick) / 30.0 - float(hero.attack_ts[index]) / 30.0 <= cooldown or not Targets.matches(sim, target, attack): continue
 		if float(attack.chance) < 1.0 and sim.rng.randf() >= float(attack.chance):
 			hero.attack_ts[index] = sim.tick
@@ -48,7 +48,7 @@ static func choose_attack(sim, hero: Dictionary, target: Dictionary, t: Dictiona
 	return -1
 
 static func hit(sim, hero: Dictionary, target: Dictionary, attack: Dictionary) -> void:
-	var amount: float = (sim.rng.randi_range(int(attack.get("damage_min", 0)), int(attack.get("damage_max", 0))) + float(sim.templates[hero.template].unit.damage_buff)) * sim.attack_factor(hero)
+	var amount: float = (sim.rng.randi_range(int(attack.get("damage_min", 0)), int(attack.get("damage_max", 0))) + float(sim.templates[hero.template].unit.damage_buff) + float(hero.get("damage_bonus", 0.0))) * sim.attack_factor(hero)
 	var applied: float = sim.damage(target, amount, int(attack.damage_type), hero.id)
 	hero.hero.xp_queued += applied * float(attack.get("xp_gain_factor", 0))
 	if attack.has("mod") and (not attack.has("mod_chance") or sim.rng.randf() < float(attack.mod_chance)):

@@ -18,7 +18,8 @@ static func attach(definition: Dictionary, slot: Dictionary) -> bool:
 	definition.battle_heroes = []
 	definition.combat_bundles = []
 	var mode: int = int(definition.level.get("mode",1))
-	var overrides: Dictionary = definition.layout.get("level_mode_overrides",[{}])[mode-1]
+	var raw_overrides: Array = definition.layout.get("level_mode_overrides", [])
+	var overrides: Dictionary = raw_overrides[mode - 1] if mode > 0 and mode <= raw_overrides.size() and raw_overrides[mode - 1] is Dictionary else {}
 	if overrides.get("locked_hero",definition.layout.get("locked_hero",false)): return true
 	var catalog := Levels.read_json("res://data/campaign_content.json")
 	for id: String in slot.get("heroes",{}).get("selected",[]):

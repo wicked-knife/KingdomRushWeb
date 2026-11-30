@@ -155,7 +155,7 @@ func boundaries() -> void:
 	check(frozen==var_to_str(sim.base_templates),"runtime progression preserves source templates")
 	for mode in [2,3]:check(arena(3,mode).soldiers.all(func(s):return not s.has("hero")),"source challenge hero lock "+str(mode))
 	check(arena(3,1,[]).soldiers.all(func(s):return not s.has("hero")),"empty selection stays empty")
-	check(arena(3,1,["hero_gerald"]).soldiers.all(func(s):return not s.has("hero")),"preview-only hero excluded from battle")
+	check(arena(3,1,["hero_bolin"]).soldiers.all(func(s):return not s.has("hero")),"preview-only hero excluded from battle")
 	check(arena(7).soldiers.filter(func(s):return s.has("hero")).size()==1,"shared hero bundle loads in another stage");scenarios+=4
 	var e: Dictionary=sim._spawn_enemy("enemy_fat_orc",0)
 	check(sim.modifiers.apply(sim,"mod_malik_stun",e,1,"hero"),"source stun inserts")

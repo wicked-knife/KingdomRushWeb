@@ -6,7 +6,11 @@ const Targets = preload("res://scripts/battle/dove_targeting.gd")
 const GridPath = preload("res://scripts/battle/dove_grid_path.gd")
 const Malik = preload("res://scripts/battle/dove_hero_malik.gd")
 const Alleria = preload("res://scripts/battle/dove_hero_alleria.gd")
+const Gerald = preload("res://scripts/battle/dove_hero_gerald.gd")
+const Elora = preload("res://scripts/battle/dove_hero_elora.gd")
 var fissures: Array = []
+var ice_spikes: Array = []
+var chill_auras: Array = []
 
 static func attack_order(attacks: Array) -> Array:
 	var rows: Array = []
@@ -38,6 +42,8 @@ static func _spawn_point(sim, hero_index: int) -> Vector2:
 
 func reset(sim) -> void:
 	fissures.clear()
+	ice_spikes.clear()
+	chill_auras.clear()
 	var selected: Array = sim.data.get("battle_heroes", [])
 	for hero_index in range(selected.size()):
 		var name: String = str(selected[hero_index])
@@ -57,6 +63,10 @@ func reset(sim) -> void:
 			hero.attack_order = []
 		if name == "hero_alleria":
 			Alleria.init_hero(hero, t, attack_order(t.ranged.attacks))
+		elif name == "hero_gerald":
+			Gerald.init_hero(hero, t)
+		elif name == "hero_elora":
+			Elora.init_hero(hero, t, attack_order(t.ranged.attacks))
 		hero.dest = point
 		hero.rally_center = point
 		hero.rallying = false
@@ -68,9 +78,16 @@ func reset(sim) -> void:
 		hero.health_bar_hidden = true
 		hero.can_click = true
 		level_up(sim, hero)
-		sim._state(hero, "levelup", true)
-		hero.busy_until = sim.tick + animation_ticks(sim, hero, "levelup")
+		var lvl_anim := _levelup_state(sim, hero)
+		sim._state(hero, lvl_anim, true)
+		hero.busy_until = sim.tick + animation_ticks(sim, hero, lvl_anim)
 		voice(sim, t, "insert")
+
+static func _levelup_state(sim, hero: Dictionary) -> String:
+	var sprite: Dictionary = sim.templates[hero.template].render.sprites[0]
+	if sim.animations.has(Anim.key(sprite, "levelup")): return "levelup"
+	if sim.animations.has(Anim.key(sprite, "levelUp")): return "levelUp"
+	return "levelup"
 
 static func animation_ticks(sim, hero: Dictionary, state: String) -> int:
 	return Anim.duration(sim.animations, Anim.key(sim.templates[hero.template].render.sprites[0], state))
@@ -82,6 +99,18 @@ static func level_up(sim, hero: Dictionary) -> void:
 	match str(hero.template):
 		"hero_malik": Malik.level_up(sim, hero)
 		"hero_alleria": Alleria.level_up(sim, hero)
+		"hero_gerald": Gerald.level_up(sim, hero)
+		"hero_elora": Elora.level_up(sim, hero)
+
+static func try_dodge(sim, defender: Dictionary, attacker: Dictionary, attack: Dictionary, is_ranged: bool = false) -> bool:
+	if defender.is_empty() or defender.hp <= 0: return false
+	if defender.template == "hero_gerald":
+		return Gerald.can_dodge(sim, defender, attacker, attack, is_ranged)
+	var dodge: Dictionary = sim.templates[defender.template].get("dodge", {})
+	if dodge.is_empty(): return false
+	if int(defender.get("stun_count", 0)) > 0: return false
+	if (int(attack.get("damage_type", 0)) & 33554432) != 0: return false
+	return sim.rng.randf() <= float(dodge.get("chance", 0.0))
 
 static func gain_skill_xp(hero: Dictionary, name: String) -> void:
 	var skill: Dictionary = hero.hero.skills[name]
@@ -124,6 +153,7 @@ func step(sim, hero: Dictionary) -> void:
 		if sim.tick < int(hero.busy_until): return
 		hero.hero_phase = "active"
 		hero.health_bar_hidden = false
+		Elora.sync_frost_layer(hero, true)
 		sim._state(hero, "idle", true)
 		if hero.hp <= 0: death_step(sim, hero, t)
 		return
@@ -137,6 +167,11 @@ func step(sim, hero: Dictionary) -> void:
 		hero.pending = {}
 		hero.hero_phase = "active"
 		sim._state(hero, "idle")
+		return
+	if hero.template == "hero_gerald" and Gerald.consume_dodge(sim, hero, t):
+		return
+	if hero.template == "hero_gerald" and hero.hero_phase == "counter":
+		Gerald.step_counter(sim, hero, t)
 		return
 	if hero.get("hero_move_pending", false):
 		if hero.template == "hero_alleria": Alleria.on_rally(sim, hero)
@@ -157,6 +192,7 @@ func step(sim, hero: Dictionary) -> void:
 			hero.move_immune = 0
 			sim._state(hero, "idle", true)
 		else:
+			if hero.template == "hero_elora": Elora.emit_run_particles(sim, hero)
 			if not hero.has("walk_point") or hero.get("walk_arrived", false):
 				hero.walk_point = hero.waypoints.pop_front() if not hero.waypoints.is_empty() else hero.dest
 				hero.walk_unsnapped = not hero.waypoints.is_empty()
@@ -173,13 +209,28 @@ func step(sim, hero: Dictionary) -> void:
 	if hero.template == "hero_alleria" and hero.hero_phase == "ranged":
 		Alleria.step_ranged(sim, hero, t)
 		return
+	if hero.template == "hero_gerald":
+		if hero.hero_phase == "paladin": Gerald.step_paladin(sim, hero); return
+		if hero.hero_phase == "courage": Gerald.step_courage(sim, hero, t); return
+	if hero.template == "hero_elora":
+		if hero.hero_phase == "ice_storm": Elora.step_ice_storm(sim, hero, t, ice_spikes); return
+		if hero.hero_phase == "chill": Elora.step_chill(sim, hero, t, chill_auras); return
+		if hero.hero_phase == "ranged": Elora.step_ranged(sim, hero, t); return
 	if update_xp(sim, hero):
+		var lvl_anim := _levelup_state(sim, hero)
 		hero.hero_phase = "levelup"
-		hero.busy_until = sim.tick + animation_ticks(sim, hero, "levelup")
-		sim._state(hero, "levelup", true)
+		hero.busy_until = sim.tick + animation_ticks(sim, hero, lvl_anim)
+		sim._state(hero, lvl_anim, true)
 		return
 	if hero.template == "hero_alleria" and Alleria.try_callofwild(sim, hero, t):
 		return
+	if hero.template == "hero_gerald":
+		if Gerald.try_paladin(sim, hero, t): return
+		if Gerald.try_courage(sim, hero, t): return
+	if hero.template == "hero_elora":
+		if Elora.try_ice_storm(sim, hero, t): return
+		if Elora.try_chill(sim, hero, t): return
+		if int(hero.target) != 0 and Elora.try_ranged(sim, hero, t): return
 	var target: Dictionary = sim.unit_by_id(int(hero.target))
 	if target.is_empty() or target.hp <= 0 or not hero.id in target.blockers or not Targets.matches(sim, target, {"vis_flags": 1, "vis_bans": 256}):
 		sim._unblock(hero)
@@ -210,6 +261,8 @@ func step(sim, hero: Dictionary) -> void:
 		elif hero.state == "running": sim._state(hero, "idle", true)
 	else:
 		if hero.template == "hero_alleria" and Alleria.try_ranged(sim, hero, t):
+			return
+		if hero.template == "hero_elora" and Elora.try_ranged(sim, hero, t):
 			return
 		if sim._soldier_move(hero, hero.dest, float(t.motion.max_speed)): return
 		sim._state(hero, "idle")
@@ -248,6 +301,7 @@ static func death_step(sim, hero: Dictionary, t: Dictionary) -> void:
 		hero.pending = {}
 		hero.move_immune = 0
 		hero.vis = t.vis.duplicate(true)
+		Elora.sync_frost_layer(hero, false)
 		sim._unblock(hero)
 		sim._state(hero, "death", true)
 		var kind: int = int(hero.get("last_damage_types", 0))
@@ -270,6 +324,7 @@ static func death_step(sim, hero: Dictionary, t: Dictionary) -> void:
 		hero.hero_phase = "active"
 		hero.last_hit = sim.tick
 		hero.can_click = true
+		Elora.sync_frost_layer(hero, true)
 		sim._state(hero, "idle", true)
 		return
 	var elapsed: int = sim.tick - int(hero.hero_death_at)
@@ -288,6 +343,11 @@ static func death_step(sim, hero: Dictionary, t: Dictionary) -> void:
 
 func step_auras(sim) -> void:
 	Malik.step_auras(sim, fissures)
+	Elora.step_ice_spikes(sim, ice_spikes)
+	Elora.step_chill_auras(sim, chill_auras)
+
+func queue(view) -> void:
+	Elora.queue(view, ice_spikes, chill_auras)
 
 func step_wildcat(sim, pet: Dictionary) -> void:
 	Alleria.step_wildcat(sim, pet)

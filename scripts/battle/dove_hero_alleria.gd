@@ -262,8 +262,9 @@ static func _spawn_ranged_bullet(sim, hero: Dictionary, a: Dictionary, target_id
 	var b: Dictionary = sim._projectile(str(a.bullet), target_id, from, to, flight, hero)
 	b.xp_dest_id = hero.id
 	b.level = int(a.get("level", 1))
-	b.damage_min = float(extra_overrides.get("damage_min", bt.damage_min)) + float(t_hero.unit.damage_buff)
-	b.damage_max = float(extra_overrides.get("damage_max", bt.damage_max)) + float(t_hero.unit.damage_buff)
+	var dmg_bonus: float = float(t_hero.unit.damage_buff) + float(hero.get("damage_bonus", 0.0))
+	b.damage_min = float(extra_overrides.get("damage_min", bt.damage_min)) + dmg_bonus
+	b.damage_max = float(extra_overrides.get("damage_max", bt.damage_max)) + dmg_bonus
 	sim.upgrades.apply_arrow_precision(sim, b)
 	return b
 

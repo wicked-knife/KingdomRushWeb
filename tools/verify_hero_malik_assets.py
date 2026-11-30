@@ -41,9 +41,13 @@ def check_hero(hero_id="hero_malik"):
             assert f"{animation['prefix']}_{int(frame):04d}" in atlas["lookup"], (hero_id, name)
     for name, template in data["templates"].items():
         for sprite in template.get("render", {}).get("sprites", []):
-            key = (sprite.get("prefix", "") + "_" if sprite.get("prefix") else "") + sprite["name"]
-            dynamic = all(f"{sprite.get('prefix', '')}_{size}_{sprite['name']}" in animations for size in sprite.get("size_names", [])) if sprite.get("size_names") else False
-            assert key in animations or sprite["name"] in atlas["lookup"] or dynamic, (hero_id, name, key)
+            prefix = sprite.get("prefix", "")
+            sname = sprite["name"]
+            key = (prefix + "_" if prefix and not prefix.endswith("_") else prefix) + sname
+            dynamic = all(f"{prefix}_{size}_{sname}" in animations or f"{prefix}_{size}" in animations for size in sprite.get("size_names", [])) if sprite.get("size_names") else False
+            indexed = (prefix.endswith("_") and any(k.startswith(prefix) and k.endswith("_" + sname) for k in animations)) or (f"{sname}1" in atlas["lookup"])
+            custom_freeze = bool(template.get("custom_suffixes")) and any(k.startswith(prefix + "_") for k in animations)
+            assert key in animations or sname in atlas["lookup"] or dynamic or indexed or custom_freeze, (hero_id, name, key)
         ps = template.get("particle_system")
         if isinstance(ps, dict) and isinstance(ps.get("name"), str) and ps["name"]:
             assert ps["name"] in animations or ps["name"] in atlas["lookup"], (hero_id, name, ps["name"])

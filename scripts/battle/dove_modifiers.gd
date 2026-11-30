@@ -32,6 +32,23 @@ func _release(sim: RefCounted, m: Dictionary) -> void:
 	if m.has("armor_added") and not m.get("rage",false):
 		var unit:Dictionary=sim.unit_by_id(m.target)
 		if not unit.is_empty():unit.armor=float(unit.get("armor",sim.templates[unit.template].health.armor))-float(m.armor_added)
+	if m.has("magic_armor_added"):
+		var unit:Dictionary=sim.unit_by_id(m.target)
+		if not unit.is_empty():unit.magic_armor=float(unit.get("magic_armor",sim.templates[unit.template].health.magic_armor))-float(m.magic_armor_added)
+	if m.has("courage_damage_added"):
+		var unit:Dictionary=sim.unit_by_id(m.target)
+		if not unit.is_empty():
+			var d_add: float = float(m.courage_damage_added)
+			unit.melee_damage_min_bonus=float(unit.get("melee_damage_min_bonus",0.0))-d_add
+			unit.melee_damage_max_bonus=float(unit.get("melee_damage_max_bonus",0.0))-d_add
+			unit.damage_bonus=float(unit.get("damage_bonus",0.0))-d_add
+	if m.get("freeze",false) and not m.get("freeze_released",false):
+		m.freeze_released=true
+		var unit:Dictionary=sim.unit_by_id(m.target)
+		if not unit.is_empty():
+			unit.stun_count=maxi(0,int(unit.get("stun_count",0))-1)
+			var other_freeze: bool = active.any(func(x): return x != m and x.target == m.target and x.get("freeze", false) and not x.get("freeze_released", false))
+			if not other_freeze: unit.freeze_hidden = false
 	if m.has("fast_added"):
 		var unit:Dictionary=sim.unit_by_id(m.target)
 		if not unit.is_empty():unit.speed_bonus=float(unit.get("speed_bonus",0))-float(m.fast_added);unit.erase("walk_angles")
@@ -68,6 +85,9 @@ func apply(sim: RefCounted, template: String, target: Dictionary, level: int, so
 	if sim.behaviors.role(template)=="polymorph":return sim.Behaviors.Sorcerer.polymorph(sim,target,t)
 	if t.has("hps") and target.hp==target.max_hp:return false
 	if not flags_match(sim, target, rule): return false
+	if sim.behaviors.role(template) == "freeze_modifier":
+		var vis_bans: int = int(target.get("vis", sim.templates[target.template].get("vis", {})).get("bans", 0))
+		if (vis_bans & 268435456) != 0: return false
 	if target.template in rule.get("excluded_templates", []): return false
 	if sim.behaviors.role(template) == "instant_damage":
 		sim.damage(target, float(t.damage_min) * damage_factor, int(t.damage_type), int(source)); return false
@@ -128,6 +148,43 @@ func apply(sim: RefCounted, template: String, target: Dictionary, level: int, so
 		m.stun=true;target.stun_count=int(target.get("stun_count",0))+1
 		m.prefix=str(t.render.sprites[0].prefix)+"_"+str(t.render.sprites[0].size_names[size_index]);m.state="loop"
 		target.pending={};target.last_dir=Vector2.ZERO
+	if template == "mod_gerald_courage":
+		var buff: Dictionary = t.courage
+		var is_hero: bool = (int(target.get("vis", sim.templates[target.template].get("vis", {})).get("flags", 0)) & 16) != 0
+		var factor: float = 0.5 if is_hero else 1.0
+		var heal_amt: float = (float(buff.heal_once_factor) + float(level) * float(buff.heal_inc)) * float(target.max_hp) * factor
+		target.hp = minf(float(target.max_hp), float(target.hp) + heal_amt)
+		var a_inc: float = float(buff.armor_inc) * float(level) * factor
+		var ma_inc: float = float(buff.magic_armor_inc) * float(level) * factor
+		var d_inc: float = float(buff.damage_inc) * float(level) + float(buff.damage_inc_base)
+		target.armor = float(target.get("armor", sim.templates[target.template].health.armor)) + a_inc
+		target.magic_armor = float(target.get("magic_armor", sim.templates[target.template].health.magic_armor)) + ma_inc
+		target.melee_damage_min_bonus = float(target.get("melee_damage_min_bonus", 0.0)) + d_inc
+		target.melee_damage_max_bonus = float(target.get("melee_damage_max_bonus", 0.0)) + d_inc
+		target.damage_bonus = float(target.get("damage_bonus", 0.0)) + d_inc
+		m.armor_added = a_inc
+		m.magic_armor_added = ma_inc
+		m.courage_damage_added = d_inc
+		m.state = "mod_gerald_courage"
+	if sim.behaviors.role(template) == "freeze_modifier":
+		m.freeze = true
+		m.freeze_released = false
+		target.stun_count = int(target.get("stun_count", 0)) + 1
+		target.pending = {}; target.casting = {}; target.last_dir = Vector2.ZERO
+		var ts: Dictionary = sim.templates[target.template].render.sprites[0]
+		m.frozen_frame = Anim.frame(ts, sim.animations, {"state": target.state, "elapsed": maxi(0, sim.tick - int(target.state_at)), "loop": target.get("playback_loop", ts.get("loop", true))})
+		m.frozen_pos = target.pos
+		m.frozen_flip = target.flip
+		m.frozen_anchor = sim.vec(ts.get("anchor", {"x": 0.5, "y": 0.5}))
+		m.frozen_scale = sim.vec(ts.get("scale", {"x": 1, "y": 1}))
+		m.frozen_z = int(ts.get("z", 3000))
+		target.freeze_hidden = true
+		var is_flying: bool = (int(target.get("vis", sim.templates[target.template].get("vis", {})).get("flags", 0)) & 128) != 0
+		var suffix: String = str(t.get("custom_suffixes", {}).get("flying", "_air")) if is_flying else "_ground"
+		m.prefix = str(t.render.sprites[0].prefix) + suffix
+		m.freeze_offset = sim.vec(t.get("custom_offsets", {}).get("flying", {"x": 0, "y": 0})) if is_flying else Vector2.ZERO
+		m.state = "start"
+		m.phase = "start"
 	if template == "mod_paladin_silence":
 		m.silence = true
 		if int(target.get("silence_count", 0)) == 0: target.silence_at = sim.tick
@@ -160,7 +217,23 @@ func apply(sim: RefCounted, template: String, target: Dictionary, level: int, so
 func step(sim: RefCounted) -> void:
 	for m: Dictionary in active.duplicate():
 		if not active.has(m): continue
+		if m.get("freeze", false) and m.phase == "end":
+			if sim.tick >= int(m.get("remove_at", sim.tick)):
+				active.erase(m)
+			continue
 		var target: Dictionary = sim.unit_by_id(m.target)
+		if m.get("freeze", false):
+			if not target.is_empty(): m.frozen_pos = target.pos
+			if target.is_empty() or target.hp <= 0 or sim.tick >= m.expires:
+				_release(sim, m)
+				var ft: Dictionary = sim.templates[m.template]
+				var ca: Array = ft.get("custom_animations", [])
+				if ca.size() >= 2:
+					m.phase = "end"; m.state = str(ca[1]); m.at = sim.tick
+					m.remove_at = sim.tick + Anim.duration(sim.animations, m.prefix + "_" + str(ca[1]))
+				else:
+					active.erase(m)
+			continue
 		if target.is_empty() or target.hp <= 0:
 			_release(sim, m); active.erase(m); continue
 		var t: Dictionary = sim.templates[m.template]

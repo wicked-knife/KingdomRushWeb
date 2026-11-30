@@ -45,6 +45,15 @@ function love.load()
       local a=assert(heroes_lua:find('tt = RT("ps_arrow_multishot_hero_alleria")',1,true))
       local b=assert(heroes_lua:find('\ntt = RT(',a+1,true))
       chunk("kr1/heroes.lua",'local tt;'..heroes_lua:sub(a,b-1))
+    elseif hero_id=="hero_gerald" then
+      local game_lua=read("kr1/game_templates.lua")
+      local a=assert(game_lua:find('tt = RT("decal_paladin_holystrike"',1,true))
+      local b=assert(game_lua:find('\ntt = ',a+1,true))
+      chunk("kr1/game_templates.lua",'local tt;local scripts=require("game_scripts");'..game_lua:sub(a,b-1))
+      local barrack_lua=read("kr1/barrack_towers.lua")
+      local c=assert(barrack_lua:find('tt = RT("mod_paladin_silence"',1,true))
+      local d=assert(barrack_lua:find('\ntt = ',c+1,true))
+      chunk("kr1/barrack_towers.lua",'local tt;local scripts=require("game_scripts");'..barrack_lua:sub(c,d-1))
     end
     local registry=require("heroes.registry")
     registry:init();registry:ensure_template(hero_id)
@@ -63,6 +72,21 @@ function love.load()
       names[wc.main_script.update]="game_scripts.soldier_alleria_wildcat.update"
       names[wc.fn_level_up]="game_scripts.soldier_alleria_wildcat.level_up"
       names[wc.info.fn]="game_scripts.soldier_alleria_wildcat.get_info"
+    elseif hero_id=="hero_gerald" then
+      inputs["kr1/heroes/hero_gerald/sounds.lua"]=true
+      local g=E:get_template("hero_gerald")
+      names[g.main_script.update]="game_scripts.hero_gerald.update"
+      names[g.hero.fn_level_up]="game_scripts.hero_gerald.level_up"
+      names[g.dodge.can_dodge]="game_scripts.hero_gerald.fn_can_dodge"
+      local mc=E:get_template("mod_gerald_courage")
+      names[mc.main_script.insert]="game_scripts.mod_gerald_courage.insert"
+      names[mc.main_script.remove]="game_scripts.mod_gerald_courage.remove"
+    elseif hero_id=="hero_elora" then
+      inputs["kr1/heroes/hero_elora/sounds.lua"]=true
+      local el=E:get_template("hero_elora")
+      names[el.main_script.update]="game_scripts.hero_elora.update"
+      names[el.hero.fn_level_up]="game_scripts.hero_elora.level_up"
+      names[E:get_template("elora_ice_spike").main_script.update]="game_scripts.elora_ice_spike.update"
     else
       error("Unsupported hero_id: "..tostring(hero_id))
     end
@@ -79,8 +103,8 @@ function love.load()
       if type(v)~="table" then return v end
       local out={}; for k,value in pairs(v) do out[k]=clean(value) end;return out
     end
-    local fields={"template_name","render","health","health_bar","motion","unit","soldier","melee","ranged","timed_attacks","sound_events","ui","regen","tween","info","vis","hero","nav_grid","modifier","stun","aura","bullet","particle_system","extra_arrows","extra_arrows_range","fn_level_up"}
-    local refs={hit_aura=true,hit_fx=true,hit_decal=true,hit_blood_fx=true,fx=true,mod=true,tombstone_decal=true,bullet=true,entity=true,particles_name=true,miss_fx=true,miss_fx_water=true}
+    local fields={"template_name","render","health","health_bar","motion","unit","soldier","melee","ranged","timed_attacks","sound_events","ui","regen","tween","info","vis","hero","nav_grid","modifier","stun","aura","bullet","particle_system","extra_arrows","extra_arrows_range","fn_level_up","dodge","courage","reinforcement","controable","controable_other","slow","custom_offsets","custom_suffixes","custom_animations","run_particles_name","spike_1_anchor_y","freeze_decal_name"}
+    local refs={hit_aura=true,hit_fx=true,hit_decal=true,hit_blood_fx=true,fx=true,mod=true,tombstone_decal=true,bullet=true,entity=true,particles_name=true,miss_fx=true,miss_fx_water=true,run_particles_name=true}
     local out={templates={},behaviors={},dependencies={},callbacks={},inputs=inputs}
     local function export(id)
       if out.templates[id] then return end
@@ -114,6 +138,12 @@ function love.load()
       if t.info then
         local key=(t.info.i18n_key or string.upper(id)).."_NAME"
         out.strings[key]=strings[key] or key
+        if t.info.random_name_format and t.info.random_name_count then
+          for i=1,t.info.random_name_count do
+            local rk=string.format(t.info.random_name_format,i)
+            if strings[rk] then out.strings[rk]=strings[rk] end
+          end
+        end
       end
     end
     inputs["kr1/hero_scripts.lua"]=true;inputs["kr1/hero_utils.lua"]=true;inputs["all/script_utils.lua"]=true

@@ -4,7 +4,7 @@
     "version": "2.1.1.5",
     "commit": "71967ce710812a066694e7abe12537518f9ec862"
   },
-  "registered_definitions": 21,
+  "registered_definitions": 27,
   "scope": "Direct verification of current Dove commit and source input hashes across all registered definitions",
   "source_hashes": {
     "data/level01/definition.json": "3f2c28c93f2f2fdb8f2691d7dcdff5f72245c203c5a968576cb609de38205c0e",
@@ -19,6 +19,10 @@
     "data/level10/definition.json": "63cdd70d1b8c865853c40a86fd29da1f5979bd4833a75441d6673cc3956ed247",
     "data/level11/definition.json": "26cd620d7a7b5b1a0f0bfb2dd52f19d99f994beb89c6f88ce8e765f89e831977",
     "data/level12/definition.json": "934e02046f8fc647dd391bb76f0ca0024bafd03beefd2f776200c6e376d5d555",
+    "data/level13/definition.json": "4867305f5483c5149b98549a2f3cc318ee18728869d114b781a3bb459849f0bd",
+    "data/level14/definition.json": "fb285648325b9645bbd62807407b7de5223d491a087538108c10933285b68799",
+    "data/level16/definition.json": "835b62f69b27a62c4b2e0fb9060421738d8deb048f06bbc7209e97869c408833",
+    "data/level17/definition.json": "5fba117fbc65be80dd27a3c1bfe0fff5c09e7153d112f5ff3bde081997df6c6f",
     "data/heroes/definition.json": "387849452b25066e3c6b7bad1a8f997267a1cebc704bf3a4d537478472fd58b4",
     "data/map_kr1/definition.json": "afee8011300f45e71ab92c6ee0508bbde8ac8650e96148d7fccdd9783ad7f0bc",
     "data/encyclopedia/definition.json": "eec836b10532efba6ab907c4c24af403fc46636d71dde3d3b5ce972d5a5d3395",
@@ -28,7 +32,9 @@
     "data/kr1_end/definition.json": "6afd18b59e6fde5096b5dc32ed9c443428143f44c04808e26ce240332ee5fe14",
     "data/hero_malik_combat/definition.json": "46ff7fb7b00464515319a195674f42ffb101b6c4b88dc29dd014ceae0cd926e1",
     "data/hero_alleria_combat/definition.json": "29ed1d2208d254dde09e08d72501912f702cbe7d572b71a211e111a2f6a07123",
-    "data/campaign_content.json": "86e73b7653b8f79c2fba1eaa14eb57855911d6fd3f127551d546ef0a1c323702",
+    "data/hero_gerald_combat/definition.json": "bcb2ee4ed83ddf364847ff54c9f53501b998cb4555bdfe71cba07dc9730b6ffd",
+    "data/hero_elora_combat/definition.json": "6f462559d20267c2d3765a06224105df294d8181d211d09cbaf97ff3f3a5a984",
+    "data/campaign_content.json": "9a7795785c18cf30848d50d7c1dc9e4d647ccb9669e08d3fb4f57131b76452c3",
     "tools/verify_dove_update.py": "0eff9ac934188a955144a216103ae4553f0a38591c72bfbf147078c665c1991b",
     "tools/dove_source.py": "bce6566730718d2360b09b29e654ce0a59900d24b791d1e989904afdc7b2d545"
   }

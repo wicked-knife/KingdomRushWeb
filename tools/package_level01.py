@@ -29,7 +29,15 @@ def package():
             raise RuntimeError("Missing or changed deferred pack: " + row["url"])
     if not receipt.get("content_catalog_verified") or not receipt.get("technology_assets_verified"):
         raise RuntimeError("Export must verify content catalog and technology assets before packaging")
-    last = max(level_ids())
+    ids = level_ids()
+    last = max(ids)
+    id_ranges = []
+    for n in ids:
+        if id_ranges and id_ranges[-1][1] + 1 == n:
+            id_ranges[-1][1] = n
+        else:
+            id_ranges.append([n, n])
+    levels_label = ", ".join(f"{a}-{b}" if a != b else str(a) for a, b in id_ranges)
     count = len(combinations())
     debug = receipt.get("developer_menu", False)
     checked = receipt.get("pck_isolated_check", False)
@@ -42,7 +50,7 @@ def package():
         encoding="ascii",
     )
     (folder / "README.txt").write_text(
-        f"Kingdom Rush Web - KR1 levels 1-{last} campaign and challenges playtest\n"
+        f"Kingdom Rush Web - KR1 levels {levels_label} campaign, elite stages and challenges playtest\n"
         f"Source: Dove {VERSION} / {BASE[:8]}\n\n"
         "1. Extract this whole folder.\n"
         "2. Run start_server.cmd (Python 3 required), or serve this folder with any HTTP server.\n"
@@ -53,11 +61,16 @@ def package():
         "4. Click Start, choose one of three save slots, select the first flag, then enter battle.\n"
         "5. Confirm tutorials, build towers and click the skull at the entrance to start wave 1.\n"
         "6. Victory saves last_victory; return to the map to commit best stars and unlock the next flag.\n"
-        f"Levels 1-{last} campaign, Heroic and Iron entries are enabled on normal difficulty ({count} combinations).\n"
+        f"Levels {levels_label} campaign, Heroic and Iron entries are enabled across 4 difficulties ({count} combinations).\n"
         "Earn three campaign stars on a level to enter its challenges. Each challenge starts with one life.\n"
         "Heroic: 6 waves; Iron: 1 wave. First completion of each challenge grants one star.\n"
-        f"Campaign three stars plus both challenges total {len(level_ids()) * 5} stars. Level {last + 1} is a preview.\n"
+        f"Campaign three stars plus both challenges total {len(ids) * 5} stars. Unregistered stages (such as L15 and L18+) remain previews.\n"
         + ("Level 12 campaign Continue plays the main comic and epilogue, then settles on the map. Credits data is omitted.\n" if last >= 12 else "") +
+        "Elite stages: L13 Sarelgaz's Lair (20/6/1 waves, 800/1400/1400 gold, Boss Sarelgaz & Fredo easter egg); "
+        "L14 Ruins of Acaroth (20/6/1 waves, 600/2000/1600 gold, Boss Gul'Thak, Orc Riders & Zappers); "
+        "L16 Hushwood (15/6/1 waves, 500/1250/1300 gold, Pillagers & Raiders); "
+        "L17 Bandit's Lair (15/6/1 waves, 800/1500/1800 gold, Boss Kingpin & Barricade).\n"
+        "Playable combat heroes (pick up to 2): Malik Hammerfury, Alleria Swiftwind, Sir Gerald Lightseeker (unlocks L6), Elora Wintersong (unlocks L9).\n"
         "Heroic gold (levels 1-9): 230/310/400/750/1000/1200/1000/1100/2000. Iron: 360/275/660/1500/1500/800/1200/1200/2400.\n"
         "Iron tower bans: L1 archer+mage; L2 barracks; L3 artillery; L4 mage+artillery; L5 barracks.\n"
         "L5 Iron has 3 free tier-3 archers and 2 elf ruins; camp repair/recruit/skills remain available.\n"

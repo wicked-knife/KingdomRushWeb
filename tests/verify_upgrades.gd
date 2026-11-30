@@ -58,7 +58,10 @@ func run() -> void:
 			var once := var_to_str(sim.templates)
 			sim.reset(42)
 			check(once == var_to_str(sim.templates), "reset never accumulates %d/%d" % [id,mode])
-			check(sim.upgrades.effective.archers <= int(definition.layout.level_mode_overrides[mode-1].max_upgrade_level), "source mode technology cap %d/%d" % [id,mode])
+			var overrides: Array = definition.layout.get("level_mode_overrides", [])
+			var override: Dictionary = overrides[mode - 1] if mode - 1 < overrides.size() and overrides[mode - 1] is Dictionary else {}
+			var mode_cap: int = int(override.get("max_upgrade_level", definition.layout.get("max_upgrade_level", 6)))
+			check(sim.upgrades.effective.archers <= mode_cap, "source mode technology cap %d/%d" % [id,mode])
 	save_cases()
 	isolation_cases()
 	behavior_cases()

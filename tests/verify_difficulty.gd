@@ -45,8 +45,8 @@ func run() -> void:
 				if ok: supported_combos += 1
 				check(ok, "supports level %d mode %d diff %d" % [id, mode, diff])
 			check(not Levels.supports(id, mode, 0) and not Levels.supports(id, mode, 5), "rejects out-of-range difficulties for level %d mode %d" % [id, mode])
-	check(supported_combos == 144, "12 levels x 3 modes x 4 difficulties = 144 supported combinations")
-	check(not Levels.supports(13, 1, 2), "level 13 remains preview")
+	check(supported_combos == Levels.ids().size() * 12 and supported_combos >= 192, "all registered levels x 3 modes x 4 difficulties supported (%d)" % supported_combos)
+	check(not Levels.supports(15, 1, 2), "level 15 remains preview")
 
 	# Verify loader itself honors all 4 difficulties on level 1 and rejects invalid ones.
 	for diff in [1, 2, 3, 4]:
@@ -159,7 +159,7 @@ func run() -> void:
 	var expected_resist := 1.0 - (2000.0 + 500.0 * exp(-500.0 / 2000.0)) / 2500.0
 	check(int(lava_i.max_hp) == 5000, "impossible lava elemental hp is 5000")
 	check(is_equal_approx(float(sim_imp11.templates.enemy_lava_elemental.health.instakill_resistance), expected_resist), "impossible lava elemental instakill resistance matches formula")
-	var dealt := sim_imp11.damage(lava_i, lava_i.max_hp, 16384)
+	var dealt := sim_imp11.damage(lava_i, lava_i.max_hp, 4096)
 	check(lava_i.hp > 0 and is_equal_approx(dealt, 5000.0 * (1.0 - expected_resist)), "impossible instakill damage reduced by instakill_resistance")
 
 	#    (b) Veznan array hp_max PT() behavior across all 4 difficulties (Veteran 3 picks index 3 = 11666).

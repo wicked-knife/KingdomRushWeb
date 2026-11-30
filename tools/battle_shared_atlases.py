@@ -11,7 +11,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 SHARED_ROOT = ROOT / "data/battle_shared"
-BUCKET_ORDER = ("core", "common", "towers_adv", "theme_ice", "theme_wastelands")
+BUCKET_ORDER = ("core", "common", "towers_adv", "theme_ice", "theme_wastelands", "theme_bandits")
 
 
 def write_json(path: Path, value: object) -> None:
@@ -30,13 +30,15 @@ def align_up(value: int, step: int = 16) -> int:
 def bucket_for_levels(level_nums: set[int]) -> str | None:
     if len(level_nums) < 2:
         return None
-    mn, mx = min(level_nums), max(level_nums)
+    mn = min(level_nums)
     if mn == 1:
         return "core"
-    if mn >= 10:
+    if level_nums <= {10, 11, 12}:
         return "theme_wastelands"
-    if mn >= 7 and mx <= 9:
+    if level_nums <= {7, 8, 9, 13}:
         return "theme_ice"
+    if level_nums <= {16, 17}:
+        return "theme_bandits"
     if mn >= 4:
         return "towers_adv"
     return "common"

@@ -372,7 +372,7 @@ func verify_dual_heroes_and_synergy() -> void:
 		var sim_lock = arena(6, mode, ["hero_malik", "hero_alleria"])
 		check(sim_lock.soldiers.filter(func(s): return s.has("hero")).is_empty(), "locked_hero mode %d excludes both heroes" % mode)
 	# 4. Preview-only hero + implemented hero spawns only implemented hero
-	var sim_mix = arena(6, 1, ["hero_gerald", "hero_alleria"])
+	var sim_mix = arena(6, 1, ["hero_bolin", "hero_alleria"])
 	var mix_heroes: Array = sim_mix.soldiers.filter(func(s): return s.has("hero"))
 	check(mix_heroes.size() == 1 and mix_heroes[0].template == "hero_alleria", "mixed preview+playable selection spawns only playable hero")
 	scenarios += 2

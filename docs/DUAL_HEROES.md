@@ -1,13 +1,15 @@
-# 双英雄参战与艾莉瑞雅·迅风
+# 多英雄参战（马利克 / 艾莉瑞雅 / 杰拉尔德 / 艾洛拉）
 
-当前基准为 Dove 2.1.1.5 / `71967ce710812a066694e7abe12537518f9ec862`。已打通完整双英雄战斗底座，并实装第二名可参战英雄 **艾莉瑞雅·迅风（`hero_alleria`）**，可与 **马利克（`hero_malik`）** 同场参战。
+当前基准为 Dove 2.1.1.5 / `71967ce710812a066694e7abe12537518f9ec862`。已打通完整双英雄战斗底座，并在 **马利克（`hero_malik`）** 与 **艾莉瑞雅·迅风（`hero_alleria`）** 基础上，新增实装 **杰拉尔德·追光者（`hero_gerald`）** 与 **艾洛拉·冬歌（`hero_elora`）**，支持 4 选 2 任意组合同场参战。
 
 ## 双英雄底座
 
 - **模块解耦**：
-  - `scripts/battle/dove_heroes.gd`：负责多英雄通用出生（兼容 `custom_spawn_pos` 单点／数组与默认 `decal_defend_point`）、入场／升级动画、A* 网格移动与移动免疫、经验与等级结算、死亡／墓碑／复活周期，并按 `hero.template` 显式分派至专属英雄模块。
+  - `scripts/battle/dove_heroes.gd`：负责多英雄通用出生（兼容 `custom_spawn_pos` 单点／数组与默认 `decal_defend_point`）、入场／升级动画（兼容 `levelup` / `levelUp`）、A* 网格移动与移动免疫、经验与等级结算、统一近战闪避反击入口 `try_dodge`、死亡／墓碑／复活周期，并按 `hero.template` 显式分派至专属英雄模块。
   - `scripts/battle/dove_hero_malik.gd`：马利克专属升级、猛击与地震传播逻辑。
   - `scripts/battle/dove_hero_alleria.gd`：艾莉瑞雅与野猫专属逻辑。
+  - `scripts/battle/dove_hero_gerald.gd`：杰拉尔德·追光者专属护盾反击、神圣打击、勇气激励与圣骑士召唤逻辑。
+  - `scripts/battle/dove_hero_elora.gd`：艾洛拉·冬歌专属冰霜箭、冰风暴地刺、永冻光环与脚下寒霜粒子／特效层同步逻辑。
 - **底部 HUD 与交互（对齐 `all-desktop/game_gui.lua:3379-3423`）**：
   - 单英雄保持原位（头像 `x=15`，技能栏 `x=105`，单位信息栏左边界 `352`）。
   - 双英雄自动切换左右专用头像框（`heroPortrait_L_0001/0003` 位于 `x=8`、`heroPortrait_R_0001/0003` 位于 `x=92`）并在 `x=101` 绘制 `heroPortrait_separator`；技能栏与提前开波冷却奖励特效同步右移至 `x=175`；单位信息栏左边界右移至 `422`，在 `1280×720` 与 `1024×768` 下均无重叠。
@@ -25,21 +27,38 @@
   - **追猎箭矢（`missileshot`）**：2/4/6/8/10 级提升 1–5 阶，`target_num = 3/4/5/6/7`，真实伤害 `60–120`，扩展 `dove_arrow_missile.gd` 支持多目标追踪与同帧 `goto missile_logic` 重定向，同时保持精灵塔单目标追踪箭（`target_num = 1`）零回归。
   - **野性呼唤（`callofwild` & `soldier_alleria_wildcat`）**：4/7/10 级提升 1–3 阶，按 `path_db:get_all_valid_pos` 在 `(30, 50)` 纯陆地可集结节点处召唤野猫；施法期间无敌且不可打断，野猫播放一次非循环 `spawn` 动画后可拦截地面敌人、随艾莉瑞雅集结移动、随技能升级即时升阶并满血；阵亡时清空主人引用并启动 12 秒冷却，播放一次非循环 `death` 动画后遵守 `unit.hide_after_death = true` 隐藏，待 `dead_lifetime = 2s` 到期后移除实体。
 
+## 杰拉尔德·追光者（`hero_gerald`）
+
+- **解锁与基础属性**：通过第 6 关解锁（沿用源 `available = {mode="level", gen="kr1", level=6}`），1–10 级生命 `430–880`、物理护甲 `0.40–0.85`、近战 `11–18` 至 `29–45`、`shared_cooldown = true`。
+- **技能实现（对齐 `kr1/heroes/hero_gerald/templates.lua`）**：
+  - **格挡反击（`shield`）**：2/5/8 级提升 1–3 阶，闪避率 `35%/55%/75%`（对 Boss ×0.5、对范围攻击 ×0.6），`time_before_hit` 判定成功后以 200% 真实伤害反击，且神圣打击不可打断。
+  - **神圣打击（`holystrike`）**：范围物理伤害并对命中敌人施加 4 秒 `mod_paladin_silence` 沉默。
+  - **勇气激励（`courage` & `mod_gerald_courage`）**：为范围内友军提供完整回血／双抗／攻击增益（英雄减半回血与双抗、完整攻击加成），到期干净回滚不残留。
+  - **召唤圣骑士援军（`reinforcement`）**：10 帧淡入登场、14 秒存活周期并正确拦截地面敌人。
+
+## 艾洛拉·冬歌（`hero_elora`）
+
+- **解锁与基础属性**：通过第 9 关解锁（沿用源 `available = {mode="level", gen="kr1", level=9}`），1–10 级生命 `250–610`、魔抗 `0.30–0.75`，双层精灵（层 2 `hero_elora_frostEffect` 随隐身／死亡同步切换）与 `ps_elora_run` 移动粒子。
+- **科技联动**：`bolt_elora_freeze` 与 `bolt_elora_slow` 已归属 `data/upgrades/definition.json` 的 `groups.bolts`，自动吃满法师科技 `mage_arcane_shatter`（破甲）与 `mage_slow_curse`（减速）。
+- **技能实现（对齐 `kr1/heroes/hero_elora/templates.lua` 与 `all/scripts.lua`）**：
+  - **寒冰箭（`frost_bolts`）**：27% 概率发射 `bolt_elora_freeze`（触发 `mod_elora_bolt_freeze` 冰封，遵守 `F_FREEZE` 免疫、隐藏原精灵并渲染蓝色定格快照 + 地面／飞行冰块 `freeze_creep_ground/air_*`，到期播放非循环 `end` 碎裂动画），其余 100% 附加减速。
+  - **冰风暴（`ice_storm`）**：沿敌军路径生成 `3/5/8` 根 `elora_ice_spike`（`DAMAGE_MAGICAL_EXPLOSION` 魔法爆炸伤害 + 双层地面裂纹贴花）。
+  - **永冻（`permafrost`）**：沿路径部署 `6/8/10` 个 `aura_chill_elora` 减速光环（含 0.2 秒淡出收尾）。
+
 ## 资源与验证
 
-`data/hero_alleria_combat` 为独立跨关卡英雄包，含 13 个模板、328 个帧引用（239 个独立帧）、28 段动画与 12 个音效，由泛化的 `tools/prepare_hero_combat.py --all` 生成并通过 `tools/verify_hero_malik_assets.py --all` 像素校验。
+独立跨关卡英雄包均由 `tools/prepare_hero_combat.py --all` 统一导出，并通过 `tools/verify_hero_malik_assets.py --all` 逐帧像素校验：
+- `data/hero_malik_combat`（马利克）
+- `data/hero_alleria_combat`（艾莉瑞雅，13 模板 / 328 帧引用 / 28 动画 / 12 音效）
+- `data/hero_gerald_combat`（杰拉尔德，9 模板 / 364 帧引用 / 27 动画 / 9 音效）
+- `data/hero_elora_combat`（艾洛拉，14 模板 / 475 帧引用 / 32 动画 / 12 音效）
 
 ```powershell
 python tools/prepare_hero_combat.py --all
 python tools/verify_hero_malik_assets.py --all
-python tools/prepare_hero_reference.py --hero hero_alleria
 python tools/verify_content_catalog.py
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/verify_dual_heroes.gd
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/verify_hero_malik.gd
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --path . --resolution 1280x720 --script tests/dual_heroes_native.gd
-& 'D:/godot/Godot_v4.7.2-stable_win64_console.exe' --path . --resolution 1024x768 --script tests/dual_heroes_native.gd
+python tools/run_tests.py --all
+python tools/run_tests.py --native
 ```
 
-- 源参照 `tests/fixtures/dove_hero_alleria_source.json` 直接在 LÖVE 中运行 Dove `hero_alleria/templates.lua` 与 `scripts.arrow_missile.update`。
-- Headless 专项验证：`verify_dual_heroes.gd` 通过 **133 项检查／34 个场景**，马利克专项 `verify_hero_malik.gd` 通过 **161 项检查／59 个场景**，相邻回归（`verify_hero_room.gd`、`verify_difficulty.gd`、`verify_upgrades.gd`、`verify_content_unification.gd`）全部零失败。
-- 原生窗口验证：`1280×720` 通过 **39 项检查**、`1024×768` 通过 **38 项检查**（均含 **40 个文本框零溢出审计**，覆盖大地图双英雄按钮常态／悬停态与英雄殿堂简约加载／失败浮卡），报告输出至 `reports/dual_heroes_logic.json`、`reports/dual_heroes_native_1280x720.json`、`reports/dual_heroes_native_1024x768.json` 与 `reports/hero_alleria_assets.json`。本次按约定未执行 Web 导出。
+- 专项验收报告：`reports/dual_heroes_logic.json`、`reports/gerald_elora_logic.json`、`reports/gerald_elora_native_1280x720.json`、`reports/gerald_elora_native_1024x768.json`、`reports/hero_gerald_assets.json`、`reports/hero_elora_assets.json`。

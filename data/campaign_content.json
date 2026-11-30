@@ -1272,6 +1272,189 @@
         "go_enemies_blackburn"
       ],
       "background": "stage_12_0001"
+    },
+    "13": {
+      "id": 13,
+      "generation": 1,
+      "folder": "level13",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "snow",
+        "ice_enemies",
+        "wasteland",
+        "necromancer",
+        "sarelgaz"
+      ],
+      "atlas_groups": [
+        "go_stage13",
+        "go_stage13_bg",
+        "go_stages_ice",
+        "go_enemies_ice",
+        "go_enemies_sarelgaz",
+        "go_enemies_wastelands",
+        "go_enemies_blackburn"
+      ]
+    },
+    "14": {
+      "id": 14,
+      "generation": 1,
+      "folder": "level14",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "acaroth"
+      ],
+      "atlas_groups": [
+        "go_stage14",
+        "go_stage14_bg",
+        "go_enemies_acaroth",
+        "go_enemies_grass"
+      ]
+    },
+    "16": {
+      "id": 16,
+      "generation": 1,
+      "folder": "level16",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "bandits_elite"
+      ],
+      "atlas_groups": [
+        "go_stage16",
+        "go_stage16_bg",
+        "go_stages_grass",
+        "go_enemies_bandits",
+        "go_enemies_grass"
+      ]
+    },
+    "17": {
+      "id": 17,
+      "generation": 1,
+      "folder": "level17",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "bandits_elite",
+        "kingpin"
+      ],
+      "atlas_groups": [
+        "go_stage17",
+        "go_stage17_bg",
+        "go_stages_grass",
+        "go_enemies_bandits",
+        "go_enemies_grass",
+        "go_stage06"
+      ]
     }
   },
   "features": {
@@ -2267,6 +2450,162 @@
       "script_animation_starts": [
         "veznan_portal:start"
       ]
+    },
+    "sarelgaz": {
+      "template_ids": [
+        "eb_sarelgaz",
+        "enemy_sarelgaz_egg",
+        "enemy_spider_bigger_egg",
+        "enemy_spider_small_derived",
+        "decal_fredo"
+      ],
+      "fields": [
+        "health_judger"
+      ],
+      "animation_states": [
+        "clicked",
+        "release",
+        "start",
+        "walkingRightLeft_fast",
+        "walkingUp_fast",
+        "walkingDown_fast"
+      ],
+      "notification_ids": [
+        "enemy_sarelgaz_small"
+      ],
+      "local_update_bindings": [
+        "decal_fredo:kr1.level13.decal_fredo.update"
+      ],
+      "callback_templates": [
+        "decal_fredo",
+        "enemy_rocketeer",
+        "enemy_slayer"
+      ],
+      "inputs": [
+        "kr1/boss.lua",
+        "kr1/enemies.lua",
+        "kr1/game_scripts.lua",
+        "kr1/generations/kr1/templates/level_013_templates.lua"
+      ],
+      "constants": [
+        "DAMAGE_EAT",
+        "F_BOSS"
+      ],
+      "script_animation_starts": [
+        "decal_fredo:clicked",
+        "decal_fredo:release"
+      ]
+    },
+    "acaroth": {
+      "template_ids": [
+        "eb_gulthak",
+        "mod_gulthak_heal",
+        "aura_forest_troll_regen",
+        "aura_goblin_zapper_death",
+        "bomb_goblin_zapper",
+        "enemy_orc_armored_mad",
+        "mod_orc_blood"
+      ],
+      "fields": [
+        "death_spawns",
+        "auras",
+        "accelerated",
+        "strengthened"
+      ],
+      "animation_states": [
+        "heal",
+        "shoot"
+      ],
+      "notification_ids": [
+        "enemy_forest_troll",
+        "enemy_goblin_zapper",
+        "enemy_orc_armored",
+        "enemy_orc_rider"
+      ],
+      "callback_templates": [
+        "enemy_orc_armored",
+        "enemy_orc_armored_mad"
+      ],
+      "inputs": [
+        "kr1/boss.lua",
+        "kr1/enemies.lua",
+        "kr1/game_scripts.lua",
+        "kr1/game_templates.lua",
+        "kr1/generations/kr1/templates/level_014_templates.lua"
+      ],
+      "constants": [
+        "DAMAGE_EAT",
+        "DAMAGE_NO_SPAWNS",
+        "F_BOSS",
+        "F_ENEMY",
+        "F_RANGED",
+        "F_MOD"
+      ]
+    },
+    "bandits_elite": {
+      "template_ids": [
+        "ball_raider"
+      ],
+      "fields": [],
+      "animation_states": [
+        "shoot"
+      ],
+      "notification_ids": [
+        "enemy_pillager",
+        "enemy_raider"
+      ],
+      "inputs": [
+        "kr1/enemies.lua",
+        "kr1/game_templates.lua"
+      ],
+      "constants": [
+        "DAMAGE_RUDE"
+      ]
+    },
+    "kingpin": {
+      "template_ids": [
+        "eb_kingpin",
+        "kingpin_damage_aura",
+        "mod_kingpin_heal_others",
+        "mod_kingpin_heal_self",
+        "decal_s17_barricade"
+      ],
+      "fields": [
+        "auras",
+        "stop_time",
+        "stop_cooldown",
+        "stop_wait",
+        "boss_name",
+        "boss_spawn_wave"
+      ],
+      "animation_states": [
+        "eat",
+        "heal",
+        "destroy"
+      ],
+      "local_update_bindings": [
+        "decal_s17_barricade:kr1.level17.decal_s17_barricade.update"
+      ],
+      "callback_templates": [
+        "eb_kingpin",
+        "decal_s17_barricade"
+      ],
+      "inputs": [
+        "kr1/boss.lua",
+        "kr1/boss_scripts.lua",
+        "kr1/game_templates.lua",
+        "kr1/generations/kr1/templates/level_017_templates.lua"
+      ],
+      "constants": [
+        "F_BOSS",
+        "F_ENEMY",
+        "F_FLYING",
+        "F_RANGED",
+        "F_MOD"
+      ],
+      "script_animation_starts": [
+        "decal_s17_barricade:destroy"
+      ]
     }
   },
   "controllers": {
@@ -2352,7 +2691,13 @@
     "game_scripts.veznan_soul.update": "veznan_soul",
     "kr1.level12.veznan_portal.update": "veznan_portal",
     "game_scripts.hero_alleria.update": "hero_alleria",
-    "game_scripts.soldier_alleria_wildcat.update": "alleria_wildcat"
+    "game_scripts.soldier_alleria_wildcat.update": "alleria_wildcat",
+    "game_scripts.eb_kingpin.update": "kingpin",
+    "game_scripts.hero_gerald.update": "hero_gerald",
+    "game_scripts.hero_elora.update": "hero_elora",
+    "game_scripts.elora_ice_spike.update": "elora_ice_spike",
+    "scripts.aura_chill_elora.update": "elora_chill_aura",
+    "scripts.mod_freeze.update": "freeze_modifier"
   },
   "behavior_aliases": {
     "game_scripts.tower_archer.update": "scripts.tower_archer.update",
@@ -2436,7 +2781,10 @@
     "res://scripts/battle/dove_tesla.gd",
     "res://scripts/battle/dove_wasteland.gd",
     "res://scripts/battle/dove_veznan.gd",
-    "res://scripts/battle/controllers/level12.gd"
+    "res://scripts/battle/controllers/level12.gd",
+    "res://scripts/battle/dove_kingpin.gd",
+    "res://scripts/battle/dove_hero_gerald.gd",
+    "res://scripts/battle/dove_hero_elora.gd"
   ],
   "callbacks": [
     "game_scripts.aura_apply_mod.insert",
@@ -2608,7 +2956,27 @@
     "game_scripts.soldier_alleria_wildcat.insert",
     "game_scripts.soldier_alleria_wildcat.update",
     "game_scripts.soldier_alleria_wildcat.level_up",
-    "game_scripts.soldier_alleria_wildcat.get_info"
+    "game_scripts.soldier_alleria_wildcat.get_info",
+    "game_scripts.eb_kingpin.update",
+    "kr1.level13.decal_fredo.update",
+    "kr1.level17.decal_s17_barricade.update",
+    "kr1.enemies.enemy_orc_armored.on_damage",
+    "game_scripts.enemy_orc_armored_mad.on_damage",
+    "game_scripts.hero_gerald.update",
+    "game_scripts.hero_gerald.level_up",
+    "game_scripts.hero_gerald.fn_can_dodge",
+    "game_scripts.mod_gerald_courage.insert",
+    "game_scripts.mod_gerald_courage.remove",
+    "scripts.soldier_reinforcement.insert",
+    "scripts.soldier_barrack.get_info",
+    "game_scripts.hero_elora.update",
+    "game_scripts.hero_elora.level_up",
+    "game_scripts.elora_ice_spike.update",
+    "scripts.aura_apply_mod.insert",
+    "scripts.aura_chill_elora.update",
+    "scripts.mod_freeze.insert",
+    "scripts.mod_freeze.update",
+    "scripts.mod_freeze.remove"
   ],
   "runtime_callbacks": {
     "missile_bfg": {
@@ -2631,6 +2999,15 @@
     },
     "eb_veznan": {
       "update": "game_scripts.eb_veznan.update"
+    },
+    "eb_kingpin": {
+      "update": "game_scripts.eb_kingpin.update"
+    },
+    "decal_fredo": {
+      "update": "kr1.level13.decal_fredo.update"
+    },
+    "decal_s17_barricade": {
+      "update": "kr1.level17.decal_s17_barricade.update"
     }
   },
   "runtime_dependencies": {
@@ -2706,6 +3083,41 @@
       "veznan_souls_aura",
       "decal_eb_veznan_white_circle",
       "veznan_portal"
+    ],
+    "eb_sarelgaz": [
+      "enemy_sarelgaz_egg",
+      "enemy_sarelgaz_small"
+    ],
+    "enemy_spider_small_big": [
+      "enemy_spider_bigger_egg",
+      "enemy_spider_small_derived"
+    ],
+    "eb_gulthak": [
+      "mod_gulthak_heal"
+    ],
+    "enemy_forest_troll": [
+      "aura_forest_troll_regen"
+    ],
+    "enemy_orc_rider": [
+      "enemy_orc_armored_mad"
+    ],
+    "enemy_orc_armored": [
+      "mod_orc_blood"
+    ],
+    "enemy_orc_armored_mad": [
+      "mod_orc_blood"
+    ],
+    "enemy_goblin_zapper": [
+      "aura_goblin_zapper_death",
+      "bomb_goblin_zapper"
+    ],
+    "enemy_raider": [
+      "ball_raider"
+    ],
+    "eb_kingpin": [
+      "kingpin_damage_aura",
+      "mod_kingpin_heal_self",
+      "mod_kingpin_heal_others"
     ]
   },
   "combat_heroes": {
@@ -2714,6 +3126,12 @@
     },
     "hero_alleria": {
       "folder": "hero_alleria_combat"
+    },
+    "hero_gerald": {
+      "folder": "hero_gerald_combat"
+    },
+    "hero_elora": {
+      "folder": "hero_elora_combat"
     }
   },
   "encyclopedia": {
@@ -2770,6 +3188,89 @@
           "on_damage"
         ],
         "value": "game_scripts.eb_veznan.on_damage"
+      }
+    ],
+    "eb_sarelgaz": [
+      {
+        "path": [
+          "health_judger"
+        ],
+        "value": true
+      },
+      {
+        "path": [
+          "unit",
+          "fade_time_after_death"
+        ],
+        "value": 2
+      }
+    ],
+    "eb_gulthak": [
+      {
+        "path": [
+          "unit",
+          "fade_time_after_death"
+        ],
+        "value": 2
+      }
+    ],
+    "eb_kingpin": [
+      {
+        "path": [
+          "unit",
+          "fade_time_after_death"
+        ],
+        "value": 2
+      }
+    ],
+    "enemy_orc_armored": [
+      {
+        "path": [
+          "health",
+          "on_damage"
+        ],
+        "value": "kr1.enemies.enemy_orc_armored.on_damage"
+      }
+    ],
+    "enemy_orc_armored_mad": [
+      {
+        "path": [
+          "health",
+          "on_damage"
+        ],
+        "value": "game_scripts.enemy_orc_armored_mad.on_damage"
+      }
+    ],
+    "enemy_orc_rider": [
+      {
+        "path": [
+          "unit",
+          "hide_after_death"
+        ],
+        "value": true
+      },
+      {
+        "path": [
+          "death_spawns",
+          "name"
+        ],
+        "value": "enemy_orc_armored_mad"
+      }
+    ],
+    "enemy_goblin_zapper": [
+      {
+        "path": [
+          "unit",
+          "hide_after_death"
+        ],
+        "value": true
+      },
+      {
+        "path": [
+          "unit",
+          "explode_when_silenced_death"
+        ],
+        "value": true
       }
     ]
   }

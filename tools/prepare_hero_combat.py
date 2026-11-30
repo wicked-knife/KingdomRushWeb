@@ -43,6 +43,20 @@ HERO_SPECS = {
             "gui_portraits", "gui_common", "gui_ico",
         ],
     },
+    "hero_gerald": {
+        "folder": "hero_gerald_combat",
+        "atlases": [
+            "go_hero_gerald", "go_towers_group3", "go_towers_group5", "go_towers_group6",
+            "go_decals", "go_enemies_common", "gui_portraits", "gui_common", "gui_ico",
+        ],
+    },
+    "hero_elora": {
+        "folder": "hero_elora_combat",
+        "atlases": [
+            "go_hero_elora", "go_towers_group3", "go_towers_group5", "go_towers_group6",
+            "go_decals", "go_enemies_common", "gui_portraits", "gui_common", "gui_ico",
+        ],
+    },
 }
 
 
@@ -82,15 +96,20 @@ def prepare(source, love, hero_id="hero_malik"):
             prefix = sprite.get("prefix")
             name = sprite.get("name", "")
             if prefix:
-                if is_actor:
+                if is_actor or template.get("custom_suffixes"):
+                    stem = prefix if prefix.endswith("_") else prefix + "_"
                     for key, value in all_anims.items():
-                        if key.startswith(prefix + "_") and f"{value['prefix']}_{int(value['frames'][0]):04d}" in lookup:
+                        if key.startswith(stem) and f"{value['prefix']}_{int(value['frames'][0]):04d}" in lookup:
                             animations[key] = value
                 elif sprite.get("size_names"):
                     for size_name in sprite["size_names"]:
                         for key in (f"{prefix}_{size_name}", f"{prefix}_{size_name}_{name}"):
                             if key in all_anims:
                                 animations[key] = all_anims[key]
+                elif prefix.endswith("_"):
+                    for key, value in all_anims.items():
+                        if key.startswith(prefix) and f"{value['prefix']}_{int(value['frames'][0]):04d}" in lookup:
+                            animations[key] = value
                 else:
                     exact = f"{prefix}_{name}"
                     if exact in all_anims:
@@ -102,7 +121,13 @@ def prepare(source, love, hero_id="hero_malik"):
             elif name in all_anims:
                 animations[name] = all_anims[name]
             elif name:
-                wanted.add(name)
+                if name not in lookup and f"{name}1" in lookup:
+                    for idx in range(1, 10):
+                        variant_name = f"{name}{idx}"
+                        if variant_name in lookup:
+                            wanted.add(variant_name)
+                else:
+                    wanted.add(name)
         ps = template.get("particle_system")
         if isinstance(ps, dict) and isinstance(ps.get("name"), str) and ps["name"]:
             if ps["name"] in all_anims:
@@ -120,6 +145,9 @@ def prepare(source, love, hero_id="hero_malik"):
             sound_ids.update(attack[key] for key in ("sound", "sound_shoot", "sound_hit") if attack.get(key))
         for attack in template.get("timed_attacks", {}).get("list", []):
             sound_ids.update(attack[key] for key in ("sound", "sound_hit") if attack.get(key))
+        dodge_counter = template.get("dodge", {}).get("counter_attack")
+        if isinstance(dodge_counter, dict):
+            sound_ids.update(dodge_counter[key] for key in ("sound", "sound_hit") if dodge_counter.get(key))
     for animation in animations.values():
         wanted.update(f"{animation['prefix']}_{int(frame):04d}" for frame in animation["frames"])
     assert not wanted - lookup.keys(), f"{hero_id}: Missing actor frames: {sorted(wanted - lookup.keys())}"

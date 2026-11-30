@@ -157,11 +157,25 @@ func _run() -> void:
 		for image: String in ["hero_reinforce_0001","hero_reinforce_0108","hero_reinforce_rocks_0017","hero_portraits_0003"]:
 			if hero_art.get_frame("hero_malik_combat",image).is_empty():failures.append("Pack hero image missing "+image)
 		if hero_art.get_sound("HeroReinforcementTauntIntro").is_empty():failures.append("Pack hero voice missing")
+	var gerald_elora_stage: Dictionary = setup.create(hero_levels.load_definition(13), {"heroes": {"selected": ["hero_gerald", "hero_elora"]}})
+	if gerald_elora_stage.is_empty():
+		failures.append("Pack Gerald/Elora setup failed")
+	else:
+		var ge_sim = sim_script.new(gerald_elora_stage)
+		if ge_sim.soldiers.filter(func(s): return s.template == "hero_gerald").size() != 1 or ge_sim.soldiers.filter(func(s): return s.template == "hero_elora").size() != 1:
+			failures.append("Pack Gerald/Elora dual entry failed")
+		var gerald_art = load("res://scripts/dove_asset_catalog.gd").new("res://data/hero_gerald_combat/catalog.json")
+		if gerald_art.get_frame("hero_gerald_combat", "hero_barracks_0001").is_empty() or gerald_art.get_sound("HeroPaladinTauntIntro").is_empty():
+			failures.append("Pack Gerald art or voice missing")
+		var elora_art = load("res://scripts/dove_asset_catalog.gd").new("res://data/hero_elora_combat/catalog.json")
+		if elora_art.get_frame("hero_elora_combat", "hero_frost_0001").is_empty() or elora_art.get_sound("HeroFrostTauntIntro").is_empty():
+			failures.append("Pack Elora art or voice missing")
 	for script: String in ["res://scripts/map/dove_map_flag.gd", "res://scripts/battle/battle_wave_flags.gd", "res://scripts/battle/battle_feedback.gd", "res://scripts/battle/battle_victory.gd"]:
 		if not ResourceLoader.exists(script) or load(script) == null: failures.append("Interaction script missing: " + script)
 	for id: int in content.levels.keys().map(func(key): return int(key)):
 		var stage: Dictionary = _read_json("res://data/level%02d/definition.json" % id)
-		if stage.get("locations", {}).get("entrances", []).size() != {1:1, 2:1, 3:2, 4:2, 5:3, 6:5, 7:3, 8:4, 9:3, 10:2, 11:2, 12:2}[id]: failures.append("Exported entrances incomplete %d" % id)
+		var expected_entrances := {1:1, 2:1, 3:2, 4:2, 5:3, 6:5, 7:3, 8:4, 9:3, 10:2, 11:2, 12:2, 13:4, 14:3, 16:3, 17:5}
+		if stage.get("locations", {}).get("entrances", []).size() != expected_entrances.get(id, -1): failures.append("Exported entrances incomplete %d" % id)
 		var art = load("res://scripts/dove_asset_catalog.gd").new(stage.level.root + "catalog.json")
 		for image: String in ["nextwaveTimer_Full", "nextwaveTimer_0001", "nextwaveTimer_0002", "nextwaveTimer_0020", "nextwaveTimer_glow_0001"]:
 			if art.get_frame(stage.level.group, image).is_empty(): failures.append("Exported wave flag art missing: " + image)
@@ -217,7 +231,7 @@ func _run() -> void:
 			for run: Dictionary in preview.runs:copy+=run.text
 			if not copy.contains("20→18") or not copy.contains("1098.9→1209.45") or not copy.contains("4.7%"):
 				failures.append("Exported safe skill comparison or percentage incorrect: " + copy)
-		var grass: Vector2 = {1:Vector2(256,424), 2:Vector2(256,328), 3:Vector2(256,376), 4:Vector2(100,100), 5:Vector2(100,100), 6:Vector2(100,100), 7:Vector2(100,100), 8:Vector2(100,100),9:Vector2(100,100),10:Vector2(100,100),11:Vector2(100,100),12:Vector2(100,100)}[id]
+		var grass: Vector2 = {1:Vector2(256,424), 2:Vector2(256,328), 3:Vector2(256,376), 4:Vector2(100,100), 5:Vector2(100,100), 6:Vector2(100,100), 7:Vector2(100,100), 8:Vector2(100,100),9:Vector2(100,100),10:Vector2(100,100),11:Vector2(100,100),12:Vector2(100,100),13:Vector2(100,100),14:Vector2(100,100),16:Vector2(100,100),17:Vector2(100,100)}.get(id, Vector2(100,100))
 		if placement.valid_power_point("reinforcements", grass) or not placement.valid_power_point("reinforcements", placement.towers[0].rally): failures.append("Exported troop placement rules invalid %d" % id)
 		if id == 2:
 			placement.notices.clear(); placement.command("build", {"id":"5", "type":"barrack"})
@@ -276,7 +290,11 @@ func _run() -> void:
 				var art=load("res://scripts/dove_asset_catalog.gd").new(active.level.root+"catalog.json")
 				if art.get_frame(active.level.group,"victoryBadges_notxt_%04d" % {1:2,2:3,3:1}[mode]).is_empty():failures.append("Exported mode victory badge missing %d/%d" % [id,mode])
 				if mode==1:continue
-				if challenge.lives!=1 or challenge.gold!={2:[230,310,400,750,1000,1200,1000,1100,2000,1800,2100,1600],3:[360,275,660,1500,1500,800,1200,1200,2400,2200,2600,2800]}[mode][id-1] or active.waves.groups.size()!=(6 if mode==2 else 1):failures.append("Exported challenge initial state invalid %d/%d" % [id,mode])
+				var challenge_gold := {
+					2: {1:230, 2:310, 3:400, 4:750, 5:1000, 6:1200, 7:1000, 8:1100, 9:2000, 10:1800, 11:2100, 12:1600, 13:1400, 14:2000, 16:1250, 17:1500},
+					3: {1:360, 2:275, 3:660, 4:1500, 5:1500, 6:800, 7:1200, 8:1200, 9:2400, 10:2200, 11:2600, 12:2800, 13:1400, 14:1600, 16:1300, 17:1800},
+				}
+				if challenge.lives!=1 or challenge.gold!=challenge_gold[mode].get(id,-1) or active.waves.groups.size()!=(6 if mode==2 else 1):failures.append("Exported challenge initial state invalid %d/%d" % [id,mode])
 				while not challenge.notices.is_empty():challenge.command("confirm")
 				for kind: String in sim_script.TYPES:
 					if not challenge.tower_locked("tower_build_"+kind):continue
@@ -294,11 +312,25 @@ func _run() -> void:
 					if challenge.towers.filter(func(t):return t.template=="tower_archer_3" and t.spent==0).size()!=3:failures.append("Pack fifth iron free archers invalid")
 					for site in ["5","7"]:
 						if not challenge.command("upgrade",{"id":site,"upgrade_to":"tower_elf"}) or not challenge.command("buy_soldier",{"id":site,"type":"soldier_elf"}):failures.append("Pack fifth iron camp transaction failed "+site)
-		for id in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]:
+		for id in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17]:
 			var stage: Dictionary = levels.load_definition(id)
 			if stage.is_empty(): failures.append("Exported campaign dependencies invalid %d" % id); continue
 			var campaign = sim_script.new(stage)
-			if campaign.towers.size() != {2: 7, 3: 12, 4: 15, 5:14, 6:15, 7:11, 8:13, 9:15, 10:14, 11:18, 12:13}[id] or campaign.data.waves.groups.size() != {2: 7, 3: 11, 4: 13, 5:15, 6:17, 7:16, 8:18, 9:19, 10:19, 11:19, 12:15}[id]: failures.append("Exported campaign initialization invalid %d" % id)
+			var expected_sites := {2: 7, 3: 12, 4: 15, 5:14, 6:15, 7:11, 8:13, 9:15, 10:14, 11:18, 12:13, 13:14, 14:16, 16:14, 17:15}
+			var expected_waves := {2: 7, 3: 11, 4: 13, 5:15, 6:17, 7:16, 8:18, 9:19, 10:19, 11:19, 12:15, 13:20, 14:20, 16:15, 17:15}
+			if campaign.towers.size() != expected_sites[id] or campaign.data.waves.groups.size() != expected_waves[id]: failures.append("Exported campaign initialization invalid %d" % id)
+			if id == 13:
+				for name: String in ["eb_sarelgaz", "enemy_sarelgaz_small", "enemy_sarelgaz_egg", "enemy_spider_bigger_egg", "enemy_spider_small_derived", "decal_fredo"]:
+					if not stage.templates.has(name): failures.append("Pack thirteenth dependency missing " + name)
+			if id == 14:
+				for name: String in ["eb_gulthak", "enemy_orc_rider", "enemy_orc_armored_mad", "enemy_goblin_zapper", "enemy_forest_troll"]:
+					if not stage.templates.has(name): failures.append("Pack fourteenth dependency missing " + name)
+			if id == 16:
+				for name: String in ["enemy_pillager", "enemy_raider", "ball_raider"]:
+					if not stage.templates.has(name): failures.append("Pack sixteenth dependency missing " + name)
+			if id == 17:
+				for name: String in ["eb_kingpin", "kingpin_damage_aura", "decal_s17_barricade"]:
+					if not stage.templates.has(name): failures.append("Pack seventeenth dependency missing " + name)
 			if id == 8:
 				campaign.notices.clear(); campaign.gold=10000
 				if campaign.snow.tunnels.size()!=1 or campaign.tower_by_id("91").template!="tower_sasquash_holder": failures.append("Pack eighth tunnel or frozen camp missing")

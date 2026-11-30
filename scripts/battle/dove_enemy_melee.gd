@@ -17,7 +17,7 @@ static func step(sim, enemy: Dictionary, template: Dictionary) -> bool:
 			var target: Dictionary = sim.unit_by_id(job.target)
 			if not job.dodge_checked and sim.tick >= job.dodge_at:
 				job.dodge_checked = true
-				if not target.is_empty(): job.dodged = sim.rng.randf() <= float(sim.templates[target.template].get("dodge",{}).get("chance",0))
+				if not target.is_empty(): job.dodged = sim.Heroes.try_dodge(sim, target, enemy, attack, false)
 			if sim.tick >= job.hit_at:
 				job.hit = true
 				if not job.has("sound_at") and attack.get("sound_args",{}).get("delay",0) > 0: sim.event.emit("sound",{"id":attack.sound})
@@ -60,7 +60,7 @@ static func melee(sim, enemy: Dictionary, target: Dictionary, template: Dictiona
 	if dodge.has("time_before_hit"): dodge_time = float(attack.hit_time) - float(dodge.time_before_hit)
 	enemy.mixed_melee_job = {"target":target.id,"point":point,"hit_at":sim.tick+sim.source_wait_ticks(sim.tick,float(attack.hit_time)),
 		"end_at":sim.tick+Anim.duration(sim.animations,Anim.key(template.render.sprites[0],attack.animation)),
-		"hit":false,"dodged":false,"dodge_checked":dodge.is_empty() or not attack.has("dodge_time"),"dodge_at":sim.tick+sim.source_wait_ticks(sim.tick,dodge_time)}
+		"hit":false,"dodged":false,"dodge_checked":dodge.is_empty() or (not attack.has("dodge_time") and not dodge.has("time_before_hit")),"dodge_at":sim.tick+maxi(0,sim.source_wait_ticks(sim.tick,dodge_time))}
 	sim._state(enemy,attack.animation,true)
 	if enemy.has("jt") and float(attack.get("sound_args",{}).get("delay",0))>0:enemy.mixed_melee_job.sound_at=sim.tick+sim.source_unconditional_wait_ticks(sim.tick,float(attack.sound_args.delay))
 	if attack.has("sound") and attack.get("sound_args",{}).get("delay",0) <= 0: sim.event.emit("sound",{"id":attack.sound})

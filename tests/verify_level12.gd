@@ -20,7 +20,7 @@ func run() -> void:
 		var actual:Variant=template
 		for part:String in field.split("."):actual=actual[part]
 		check(source_subset12(source.boss_fields[field],actual),"raw Lua evaluated boss overrides "+field)
-	check(Levels.supports(12,3,4) and not Levels.supports(13) and not Levels.supports(12,1,5),"twelve levels and four difficulties")
+	check(Levels.supports(12,3,4) and not Levels.supports(15) and not Levels.supports(12,1,5),"registered levels and four difficulties")
 	for mode in [1,2,3]:
 		var sim=fresh(mode)
 		check(sim.gold==[1300,1600,2800][mode-1] and sim.lives==[20,1,1][mode-1],"source economy %d"%mode)
@@ -184,7 +184,7 @@ func flow12() -> void:
 	check(reloaded.data.has("last_victory") and not reloaded.record(12).has(1), "closing during ending retains pending result")
 	var settled: Dictionary = reloaded.enter_map()
 	check(reloaded.record(12).get("stars", 0) == 3 and reloaded.record(12).has(1) and not reloaded.data.has("last_victory"), "reload two-stage settlement")
-	check(not settled.unlocked.is_empty() and not reloaded.is_playable(13), "unlocks bonus previews without unsupported gameplay")
+	check(not settled.unlocked.is_empty() and reloaded.is_playable(13) and not reloaded.is_playable(15), "unlocks playable elite stages and leaves L15 preview")
 	for mode in [2, 3]: Fixture12.complete(reloaded, outcome12(mode))
 	check(reloaded.record(12).has(2) and reloaded.record(12).has(3), "both challenge results settle")
 	var before: Dictionary = reloaded.record(12).duplicate(true)

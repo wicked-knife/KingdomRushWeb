@@ -240,7 +240,7 @@ func _start_level(level_id: int, mode: int, difficulty: int) -> void:
 		_level_failed(preload("res://scripts/services/campaign_levels.gd").last_error, level_id, mode, difficulty)
 		return
 	var overrides: Array = definition.layout.get("level_mode_overrides", [])
-	var override: Dictionary = overrides[mode - 1] if overrides.size() >= mode else {}
+	var override: Dictionary = overrides[mode - 1] if mode > 0 and overrides.size() >= mode and overrides[mode - 1] is Dictionary else {}
 	if not override.get("locked_hero", definition.layout.get("locked_hero", false)):
 		var content: Dictionary = preload("res://scripts/services/campaign_levels.gd").catalog()
 		var hero_bundles: Array = []

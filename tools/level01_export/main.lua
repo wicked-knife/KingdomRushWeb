@@ -36,6 +36,7 @@ package.loaded.game_scripts=scripts("game_scripts")
 package.loaded.i18n={cjk=function(_,a) return a end}
 package.loaded["all.rally_utils"]=functions("rally_utils")
 package.loaded.achievements=functions("achievements")
+package.loaded.level_utils=functions("level_utils")
 local U={fts=function(v) return v/30 end}
 U.set_terrain_style=function(e,style)
   e.tower.terrain_style=style
@@ -118,6 +119,7 @@ local function run()
     if base and not E.entities[base] then load_enemy(base) end
     chunk("kr1/enemies.lua",header..body)
     if id=="enemy_slayer" then behavior_names[E.entities[id].melee.attacks[1].side_effect]="kr1.enemies.enemy_slayer.side_effect" end
+    if id=="enemy_orc_armored" then behavior_names[E.entities[id].health.on_damage]="kr1.enemies.enemy_orc_armored.on_damage" end
   end
   local load_capabilities = assert(love.filesystem.load("capabilities.lua"))()
   load_capabilities({read=read,chunk=chunk,features=spec.features,template=load_game_template,callback=function(fn,id) behavior_names[fn]=id end})
@@ -161,7 +163,7 @@ local function run()
     local id,name=binding:match("([^:]+):(.+)")
     behavior_names[assert(E.entities[id],id).main_script.update]=name
   end
-  if has("snow") then behavior_names[E.entities.decal_goat.main_script.insert]="kr1.decal_sheep_big.insert" end
+  if has("snow") and E.entities.decal_goat then behavior_names[E.entities.decal_goat.main_script.insert]="kr1.decal_sheep_big.insert" end
   local template_ids=table.deepclone(spec.export.template_ids)
   for _,id in ipairs({"re_farmer_well_fed","re_conscript","re_warrior","re_legionnaire","re_legionnaire_ranged","spear_legionnaire","mod_arcane_shatter","mod_arcane_shatter_little","mod_slow_curse","mod_blood_elves","power_scorched_earth","power_scorched_water","pop_crit"}) do table.insert(template_ids,id) end
   for _,id in ipairs(enemy_ids) do table.insert(template_ids,id) end

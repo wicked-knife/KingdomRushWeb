@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "content_combinations": 144,
+  "content_combinations": 192,
   "definitions": {
     "level01": {
       "source_current": true,
@@ -73,6 +73,30 @@
       "controller": "level12",
       "behaviors": 135,
       "dependency_owners": 199
+    },
+    "level13": {
+      "source_current": true,
+      "controller": "default",
+      "behaviors": 142,
+      "dependency_owners": 186
+    },
+    "level14": {
+      "source_current": true,
+      "controller": "default",
+      "behaviors": 123,
+      "dependency_owners": 175
+    },
+    "level16": {
+      "source_current": true,
+      "controller": "default",
+      "behaviors": 115,
+      "dependency_owners": 156
+    },
+    "level17": {
+      "source_current": true,
+      "controller": "default",
+      "behaviors": 119,
+      "dependency_owners": 165
     }
   },
   "failure_probes": [
@@ -107,7 +131,7 @@
       "reason": "Runtime dependency missing from export manifest: res://scripts/battle/dove_behaviors.gd -> res://scripts/battle/dove_bfg.gd"
     }
   ],
-  "publication_resources": 404,
-  "publication_data": 126,
+  "publication_resources": 435,
+  "publication_data": 164,
   "failures": []
 }
