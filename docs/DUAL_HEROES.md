@@ -17,8 +17,16 @@
   - 双英雄自动切换左右专用头像框（`heroPortrait_L_0001/0003` 位于 `x=8`、`heroPortrait_R_0001/0003` 位于 `x=92`）并在 `x=101` 绘制 `heroPortrait_separator`；技能栏与提前开波冷却奖励特效同步右移至 `x=175`；单位信息栏左边界右移至 `422`，在 `1280×720` 与 `1024×768` 下均无重叠。
   - 点击已选中英雄头像可反选，点击另一存活英雄头像即时切换；新增 Dove 默认英雄快捷键 `A`（1 号英雄）与 `D`（2 号英雄）。
   - 英雄殿堂已移除底部参战／预览提示文案，并将技能详情重做为 Dove 风格左侧木钢按钮栏与内嵌暗木钢框详情面板，同时优化加载中与加载失败浮卡、平滑金色进度条与按钮悬停反馈（修复 Godot 4 `str({})` 悬停态匹配）。
-  - **大地图双英雄按钮重设计（[scripts/map/map_interface.gd](file:///D:/projects/KingdomRushWeb/scripts/map/map_interface.gd)）**：单英雄／未选英雄保持原版单圆徽章；双英雄改为对称**双圆拉丝钢框徽章**（沿用原版 `mapButtons_notxt_0001/0002` 的银翼外扩、顶部菱冠与木质铭牌，完整呈现两位英雄面部，避免 Dove 原版无分割斜切导致的半脸拼接），并同步修复地图底部按钮在 Godot 4 中 `str({})` 导致的悬停态（金色外描边 + 暖色木牌）未触发问题。
-- **模式限制**：英雄挑战／钢铁挑战的 `locked_hero` 规则对双英雄同时生效；选中「已实装 + 仅预览」组合时仅出战已实装英雄，不破坏存档选择。
+  - **大地图双英雄按钮重设计（`scripts/map/map_interface.gd`）**：单英雄／未选英雄保持原版单圆徽章；双英雄改为对称**双圆拉丝钢框徽章**（沿用原版 `mapButtons_notxt_0001/0002` 的银翼外扩、顶部菱冠与木质铭牌，完整呈现两位英雄面部，避免 Dove 原版无分割斜切导致的半脸拼接），并同步修复地图底部按钮在 Godot 4 中 `str({})` 导致的悬停态（金色外描边 + 暖色木牌）未触发问题。
+- **模式限制**：英雄挑战／钢铁挑战的 `locked_hero` 规则对双英雄同时生效，进入挑战不清除大厅选择；选中「已实装 + 仅预览」组合时仅出战已实装英雄，不破坏存档选择。
+
+## 马利克（`hero_malik`）
+
+- **解锁与基础规则**：默认开放，每局从 1 级／0 经验开始（重开／换关归零，英雄大厅选择保存在槽位中）。移动采用 `scripts/battle/dove_grid_path.gd` 的 Dove 网格 A* 与航点规则（保留源堆排序、邻点顺序与迭代上限），移动期间不可被普通攻击选中、毒伤保留；非法落点保留选择并提示，右键取消。
+- **经验、回血与死亡复活**：伤害经验按实际减伤后的伤害计算，地震在选中技能时获得固定经验；每批经验独立四舍五入，一次结算最多升一级，升级回血并播放不可中断源动画。闲置回血保留源脱战等待与累计计时。普通死亡播放一次死亡动作并保持尸体，2 秒后切换为墓碑，死亡起算 15 秒后播放复活动作并满血恢复操作；死亡后自动取消指挥选择并禁用头像；解体、吞噬与寄生死亡分别处理隐藏与特效。
+- **技能实现（对齐 `kr1/heroes/hero_malik/templates.lua` 与 `all/scripts.lua`）**：
+  - 普通攻击、带眩晕重击、范围猛击（`smash`）与地震（`fissure`）均按源模板和实际脚本实现；技能按等级解锁。
+  - 地震同时向道路两端及其他主路传播，后续脉冲覆盖两条侧路；地震碎石播放一次后隐藏，地面弹坑独立淡出并移除。
 
 ## 艾莉瑞雅·迅风（`hero_alleria`）
 
@@ -65,8 +73,8 @@
 
 ## 资源与验证
 
-独立跨关卡英雄包均由 `tools/prepare_hero_combat.py --all` 统一导出，并通过 `tools/verify_hero_malik_assets.py --all` 逐帧像素校验：
-- `data/hero_malik_combat`（马利克）
+独立跨关卡英雄包均由 `tools/prepare_hero_combat.py --all` 统一导出（双精度保留命中时间、记录输入哈希与隐式死亡特效依赖），并通过 `tools/verify_hero_malik_assets.py --all` 逐帧像素校验：
+- `data/hero_malik_combat`（马利克，10 模板 / 212 独立帧 / 21 动画）
 - `data/hero_alleria_combat`（艾莉瑞雅，13 模板 / 328 帧引用 / 28 动画 / 12 音效）
 - `data/hero_gerald_combat`（杰拉尔德，9 模板 / 364 帧引用 / 27 动画 / 9 音效）
 - `data/hero_elora_combat`（艾洛拉，14 模板 / 475 帧引用 / 32 动画 / 12 音效）
@@ -75,10 +83,11 @@
 
 ```powershell
 python tools/prepare_hero_combat.py --all
+python tools/prepare_hero_reference.py
 python tools/verify_hero_malik_assets.py --all
 python tools/verify_content_catalog.py
 python tools/run_tests.py --all
 python tools/run_tests.py --native
 ```
 
-- 专项验收报告：`reports/dual_heroes_logic.json`、`reports/gerald_elora_logic.json`、`reports/gerald_elora_native_1280x720.json`、`reports/gerald_elora_native_1024x768.json`、`reports/ingvar_thor_logic.json`、`reports/ingvar_thor_native_1280x720.json`、`reports/ingvar_thor_native_1024x768.json`、`reports/hero_gerald_assets.json`、`reports/hero_elora_assets.json`、`reports/hero_ingvar_assets.json`、`reports/hero_thor_assets.json`。
+- 专项测试与验收报告：`tests/verify_hero_malik.gd`（`reports/hero_combat_logic.json`）、`tests/verify_dual_heroes.gd`（`reports/dual_heroes_logic.json`）、`tests/verify_gerald_elora.gd`（`reports/gerald_elora_logic.json`）、`tests/verify_ingvar_thor.gd`（`reports/ingvar_thor_logic.json`），原生窗口脚本 `tests/dual_heroes_native.gd`、`tests/gerald_elora_native.gd`、`tests/ingvar_thor_native.gd` 及各英雄资产报告 `reports/hero_*_assets.json`。

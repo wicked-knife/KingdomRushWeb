@@ -33,8 +33,8 @@
   "manifest_sha256": "2f217c78235bdfece9589d6d9ef8e88b7df48fdeab50f32f22325ae360d5f0e8",
   "package": {
     "path": "build/KingdomRush-KR1-Levels01-22-Web.zip",
-    "bytes": 109316721,
-    "sha256": "3ba812f86a33e2f508a2a4d0e71e20d4c6ba07a74f3d237c3d04c79e1fe12628"
+    "bytes": 109316772,
+    "sha256": "b35056c9ec00271d0d9563adf32d683071208d8bc0e593c8a72a3e6890e05f34"
   },
   "source_hashes": {
     "scripts/app_root.gd": "43aa8ec387f854967075780f9334d9811111f97b45e743227c95f3b9d5e84f05",
@@ -44,7 +44,7 @@
     "tests/verify_content_downloads.gd": "24f844f0bd0f71a48e278f7656839c04966b620803112e1b862bbfad4a001521",
     "tools/check_content_downloads.py": "393bd559f4e8984d1bb729d86ec86f01f64711797d4143e6b3a45deb5adc9d34",
     "tools/check_web_packs_native.py": "ff316f29bdc2e03a609b1437c41a56a8c8def547723197c45e8e4ae5fcaf8d36",
-    "tools/package_level01.py": "df6b44c15a0158617b02fdfe3b7825390091daabf42cd5f787a9ff2cf66760db",
+    "tools/package_level01.py": "1afece4224f90d786a82cbc4e50afc2ec67a9934146eddfd2d10da27d8732f66",
     "tools/prepare_cloudflare.py": "6eb90a656272d93b0ea95abf6243a24f87c5137906d48becfa43803ca92afdfd",
     "tools/verify_cloudflare.mjs": "808c6abd431be5e005b4d5d730228f097c036adb5a6b1f66ea332fb7d1ee21ab",
     "tools/verify_web_packs_delivery.py": "62e8717c03af93da50ac835019bd7c96d2f8709c5b0165ad08d05f9f59f8c18e",

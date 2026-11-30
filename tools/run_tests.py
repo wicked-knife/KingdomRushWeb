@@ -185,12 +185,12 @@ def run_group(title: str, jobs: list[tuple[str, list[str]]], workers: int, timeo
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quick", action="store_true", help="Run 6 fast core shared-mechanism headless tests")
-    parser.add_argument("--logic", action="store_true", help="Run all 17 core headless logic tests (default)")
-    parser.add_argument("--extended", action="store_true", help="Run 21 retained targeted regression tests")
-    parser.add_argument("--native", action="store_true", help="Run 9 representative native-window visual tests sequentially")
-    parser.add_argument("--assets", action="store_true", help="Run 10 Python asset/catalog/unit verifiers")
-    parser.add_argument("--level-assets", action="store_true", help="Run per-level pixel asset verifiers (levels 1-12)")
+    parser.add_argument("--quick", action="store_true", help="Run fast core shared-mechanism headless tests")
+    parser.add_argument("--logic", action="store_true", help="Run all core headless logic tests (default)")
+    parser.add_argument("--extended", action="store_true", help="Run retained targeted regression tests")
+    parser.add_argument("--native", action="store_true", help="Run representative native-window visual tests sequentially")
+    parser.add_argument("--assets", action="store_true", help="Run Python asset/catalog/unit verifiers")
+    parser.add_argument("--level-assets", action="store_true", help="Run per-level pixel asset verifiers for all registered levels")
     parser.add_argument("--all", action="store_true", help="Run --assets --logic --extended (headless full suite)")
     parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 4), help="Parallel worker count")
     parser.add_argument("--timeout", type=int, default=180, help="Per-test timeout in seconds")

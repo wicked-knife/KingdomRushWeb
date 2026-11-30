@@ -1,6 +1,6 @@
 # 关卡统一接入
 
-基准及当前范围见 [复刻指南](GODOT_WEB_REMAKE_GUIDE.md)。前十一关 33 个组合与游侠测试场共用导出链路；公开的 `CampaignLevels.supports()`、`load_definition()` 与存档格式保持兼容。
+基准及当前范围见 [复刻指南](GODOT_WEB_REMAKE_GUIDE.md)。已开放 20 关（L1–19、L22）共 60 个模式组合共用导出链路；公开的 `CampaignLevels.supports()`、`load_definition()` 与存档格式保持兼容。
 
 ## 职责
 
@@ -17,7 +17,7 @@
 | `scripts/battle/dove_difficulty.gd` | 四档难度源配置与 `all/difficulty.lua` 完整模板补丁（在科技补丁前执行） |
 | `scripts/battle/dove_upgrades.gd` | 默认方案的显式 ID 适配、模板补丁、科技上限和运行时行为 |
 | `scripts/services/hero_combat.gd` | 按本槽选将和源模式限制加载独立英雄包，验证依赖，不改写存档 |
-| `scripts/battle/dove_heroes.gd` | 多英雄通用出生、移动、经验、死亡复活与分派；专属战斗拆分至 `dove_hero_malik.gd`、`dove_hero_alleria.gd` |
+| `scripts/battle/dove_heroes.gd` | 多英雄通用出生、移动、经验、死亡复活与分派；专属战斗拆分至 `dove_hero_{malik,alleria,gerald,ingvar,elora,thor}.gd` |
 | `tools/upgrades_contract.py` | 逐科技追踪可达模板、动画、帧与声音；缺项阻止导出 |
 | `scripts/battle/dove_behaviors.gd` | 显式源 ID 到 Godot 模块分派；只接受登记的等价名称 |
 | `tools/prepare_encyclopedia.py` | 按目录 `encyclopedia.generations` 离线求值并打包图鉴资源与动态难度／科技变体 |
@@ -29,7 +29,7 @@
 
 每局独立控制器，不保留跨局模拟器引用。`reset` 初始化通知；`wave_notification` 处理入口通知；`wave_started` 在队列排序后、开波事件前调用；`step` 在出生与自动开波后执行；`enemy_died` 由源行为死亡分支调用一次；`can_finish` 在全帧更新清理后决定可否结算，生命归零优先判负。
 
-默认控制器处理普通通知和流程，首关控制器承接教学，第六关控制器处理毁灭者死亡清场。Boss 完成不可中断动作后触发死亡分支；清理当前及待插入敌人、取消金币、停止生成器。胜利检查出生队列、存活敌人、洞内实体及待插入实体，等待最后死亡动画及源结算延迟；墓地控制器另保留复活宽限。蜘蛛卵的语义见 [战斗行为](BATTLE_BEHAVIOR.md)。
+默认控制器处理普通通知和流程，专属控制器包括 `level01.gd`（教学）、`level06.gd`（毁灭者死亡清场）、`level09.gd`（JT 死亡与冻结流程）、`level10.gd`（墓地复活宽限）、`level12.gd`（维兹南阶段、传送门、封塔与主线结尾路由）及 `level22.gd`（菌王死亡延时产卵与胜利延迟门控）。Boss 完成不可中断动作后触发死亡分支；清理当前及待插入敌人、取消金币、停止生成器。胜利检查出生队列、存活敌人、洞内实体及待插入实体，等待最后死亡动画及源结算延迟；墓地与菌王控制器另保留专属宽限。蜘蛛卵的语义见 [战斗行为](BATTLE_BEHAVIOR.md)。
 
 ## 新关卡接入
 
@@ -46,4 +46,4 @@
 
 源表现字段必须追踪到消费代码：例如 `render.sprites.loop=false` 不能被通用状态名判断改为循环；`unit.hide_after_death=true` 要在死亡动作结束时隐藏，不能等同于 `health.dead_lifetime` 到期移除。源字段已导出、引用检查通过、旧快照稳定，均不足以单独证明这类脚本语义已实现。新增机制按生命周期种类选代表单位检查，不在每关重复同一场景。
 
-第十一关布局局部函数通过显式 local_update_bindings 登记，生成器 entity 和召唤 entity_names 递归追踪；运行时由独立死灵协程及布局生成器消费者执行，见 [LEVEL11.md](LEVEL11.md)。
+含布局局部函数的关卡（如第 11 关）通过显式 `local_update_bindings` 登记，生成器 `entity` 和召唤 `entity_names` 递归追踪；运行时由独立模块与布局生成器消费者执行，见 [战斗行为](BATTLE_BEHAVIOR.md)。

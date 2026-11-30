@@ -1,6 +1,6 @@
 {
   "package_created": true,
-  "packager_sha256": "df6b44c15a0158617b02fdfe3b7825390091daabf42cd5f787a9ff2cf66760db",
+  "packager_sha256": "1afece4224f90d786a82cbc4e50afc2ec67a9934146eddfd2d10da27d8732f66",
   "source_commit": "71967ce710812a066694e7abe12537518f9ec862",
   "content_catalog_sha256": "c7704ac9c423436c694a78b1e7defa78b3427653b20cb9bbbacc3fac3cd2a002",
   "browser_tested": false,
@@ -1330,8 +1330,8 @@
   "technology_scheme": "1",
   "pck_files": 1159,
   "bundle": "build\\KingdomRush-KR1-Levels01-22-Web.zip",
-  "bytes": 109316721,
-  "sha256": "3ba812f86a33e2f508a2a4d0e71e20d4c6ba07a74f3d237c3d04c79e1fe12628",
+  "bytes": 109316772,
+  "sha256": "b35056c9ec00271d0d9563adf32d683071208d8bc0e593c8a72a3e6890e05f34",
   "web_files": {
     "index.apple-touch-icon.png": {
       "bytes": 11939,
@@ -1386,8 +1386,8 @@
       "sha256": "a6efa1bc7c84086c18f497894721c51f2b7eb3643d15d3e93b7d821127843567"
     },
     "README.txt": {
-      "bytes": 8765,
-      "sha256": "a15df082bcfbed57cde41e9a8e70e602350d52ce684e5c28fdb6c71e8c142b43"
+      "bytes": 8894,
+      "sha256": "3ce6fd5aa9d9121e2bf247371785136d0fd0a6b365b8f730fb051fc2e77383c0"
     },
     "start_server.cmd": {
       "bytes": 180,

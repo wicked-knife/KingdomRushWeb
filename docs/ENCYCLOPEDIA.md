@@ -15,8 +15,8 @@
 
 ## 已有与后续关卡的快速接入
 
-- **已有第 1–12 关**：`data/level01..12/definition.json` 已携带 `info.encyclopedia_portrait` 与 `layout.unlock_towers`，无需重新导出战斗包即可全量生效（包括无弹窗通知的 3 名 Boss 与召唤/分裂敌人）。严格遵循 Dove 语义，不对历史通关存档做自动回补。
-- **后续 KR1 第 13–27 关（0 改动接入）**：图鉴首批已包含 KR1 全量 10 座进阶防御塔与 68 名敌人。后续新关按 [关卡接入](CONTENT_INTEGRATION.md) 正常导出即可：敌人模板自动附带 `info.encyclopedia_portrait` 与 `ignore_seen_tracker`，战斗入场自动点亮图鉴；塔解锁由关卡 `unlock_towers` 自动移出存档 `locked_towers`。
+- **已实装 20 关（L1–19、L22）**：各关 `definition.json` 均已携带 `info.encyclopedia_portrait` 与 `layout.unlock_towers`，战斗入场按 Dove `seen_tracker` 语义全量生效（包括无弹窗通知的 Boss 与召唤/分裂敌人）。严格遵循 Dove 语义，不对历史通关存档做自动回补。
+- **未实装 KR1 精英关（L20–21、L23–27，0 改动接入）**：图鉴首批已包含 KR1 全量 10 座进阶防御塔与 68 名敌人。后续新关按 [关卡接入](CONTENT_INTEGRATION.md) 正常导出即可：敌人模板自动附带 `info.encyclopedia_portrait` 与 `ignore_seen_tracker`，战斗入场自动点亮图鉴；塔解锁由关卡 `unlock_towers` 自动移出存档 `locked_towers`。
 - **未来扩充 KR2 / KR3 / KR5 / KR6 世代（1 条命令接入）**：
   1. 在 `data/campaign_content.json` 的 `encyclopedia.generations` 中追加世代 ID（如 `"kr2"`）。
   2. 执行导出与字体/WebP 同步：
