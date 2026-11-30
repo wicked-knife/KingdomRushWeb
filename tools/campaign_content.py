@@ -148,7 +148,7 @@ def validate_definition(data, spec):
     validate_callbacks(templates, "templates")
     for name, template in templates.items():
         active_tower = "tower" in template and not template.get("tower", {}).get("type", "").startswith("holder")
-        if (template.get("entity") and "cooldown_after" in template) or ("spawn_groups" in template and name != "veznan_portal") or ("particles_name" in template and "angle_variation" in template and name != "veznan_soul") or active_tower or any(key in template for key in ("enemy", "soldier", "bullet", "modifier", "aura", "spawner", "graveyard", "fireball_count")):
+        if (template.get("entity") and ("cooldown_after" in template or "spawn_timers" in template)) or ("spawn_groups" in template and name != "veznan_portal") or ("particles_name" in template and "angle_variation" in template and name != "veznan_soul") or active_tower or any(key in template for key in ("enemy", "soldier", "bullet", "modifier", "aura", "spawner", "graveyard", "fireball_count")):
             source_id = data.get("behaviors", {}).get(name)
             if not source_id:
                 raise ValueError(f"{identity}: missing behavior binding for {name}")
@@ -165,7 +165,7 @@ def validate_definition(data, spec):
     waves = [data["waves"], *(row["waves"] for row in data.get("modes", {}).values())]
     for layout in layouts:
         for entity in layout["entities_list"]:
-            required = "tower.holder_id" in entity or entity["template"].startswith(("tunnel", "decal_tunnel_light", "ps_snow", "ps_stage_snow", "graveyard_controller", "veznan_portal", "decal_fredo", "decal_s17_barricade"))
+            required = "tower.holder_id" in entity or entity["template"].startswith(("tunnel", "decal_tunnel_light", "ps_snow", "ps_stage_snow", "graveyard_controller", "swamp_controller", "s15_rotten_spawner", "veznan_portal", "decal_fredo", "decal_s17_barricade", "decal_scrat", "decal_frozen_mushroom", "decal_demon_portal_big"))
             if required and entity["template"] not in templates:
                 raise ValueError(f"{identity}: layout -> missing template {entity['template']}")
     for program in waves:

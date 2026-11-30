@@ -45,8 +45,8 @@ func run() -> void:
 				if ok: supported_combos += 1
 				check(ok, "supports level %d mode %d diff %d" % [id, mode, diff])
 			check(not Levels.supports(id, mode, 0) and not Levels.supports(id, mode, 5), "rejects out-of-range difficulties for level %d mode %d" % [id, mode])
-	check(supported_combos == Levels.ids().size() * 12 and supported_combos >= 192, "all registered levels x 3 modes x 4 difficulties supported (%d)" % supported_combos)
-	check(not Levels.supports(15, 1, 2), "level 15 remains preview")
+	check(supported_combos == Levels.ids().size() * 12 and supported_combos >= 240, "all registered levels x 3 modes x 4 difficulties supported (%d)" % supported_combos)
+	check(not Levels.supports(20, 1, 2), "level 20 remains preview")
 
 	# Verify loader itself honors all 4 difficulties on level 1 and rejects invalid ones.
 	for diff in [1, 2, 3, 4]:

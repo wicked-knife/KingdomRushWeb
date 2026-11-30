@@ -72,7 +72,7 @@ func _verify_modes_and_waves() -> void:
 				sim.enemies.clear(); sim.pending_entities.clear()
 			total_births += sim.spawn_log.size()
 			check(sim.spawn_log.size() > 0, "L%d m%d spawned creeps" % [lid, mode])
-	check(not Levels.supports(15, 1, 2), "L15 remains preview/unimplemented")
+	check(not Levels.supports(20, 1, 2), "L20 remains preview/unimplemented")
 
 func _verify_l13_mechanics() -> void:
 	# Scenario 1: eb_sarelgaz health_judger egg scaling + DAMAGE_EAT hiding

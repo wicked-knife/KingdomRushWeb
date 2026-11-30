@@ -1,8 +1,8 @@
 {
   "package_created": true,
-  "packager_sha256": "603ffd427bc5416ae7b9eacc4bb49329b6c21baf5648b8d5b77d6cb8a75c054b",
+  "packager_sha256": "df6b44c15a0158617b02fdfe3b7825390091daabf42cd5f787a9ff2cf66760db",
   "source_commit": "71967ce710812a066694e7abe12537518f9ec862",
-  "content_catalog_sha256": "9a7795785c18cf30848d50d7c1dc9e4d647ccb9669e08d3fb4f57131b76452c3",
+  "content_catalog_sha256": "c7704ac9c423436c694a78b1e7defa78b3427653b20cb9bbbacc3fac3cd2a002",
   "browser_tested": false,
   "build_type": "release",
   "developer_menu": false,
@@ -22,8 +22,12 @@
     12,
     13,
     14,
+    15,
     16,
-    17
+    17,
+    18,
+    19,
+    22
   ],
   "playable_modes": [
     1,
@@ -872,6 +876,66 @@
       "difficulty": 4
     },
     {
+      "level": 15,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
+      "level": 15,
+      "mode": 1,
+      "difficulty": 2
+    },
+    {
+      "level": 15,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 15,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 15,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 15,
+      "mode": 2,
+      "difficulty": 2
+    },
+    {
+      "level": 15,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 15,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 15,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 15,
+      "mode": 3,
+      "difficulty": 2
+    },
+    {
+      "level": 15,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 15,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
       "level": 16,
       "mode": 1,
       "difficulty": 1
@@ -988,6 +1052,186 @@
     },
     {
       "level": 17,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 18,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
+      "level": 18,
+      "mode": 1,
+      "difficulty": 2
+    },
+    {
+      "level": 18,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 18,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 18,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 18,
+      "mode": 2,
+      "difficulty": 2
+    },
+    {
+      "level": 18,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 18,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 18,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 18,
+      "mode": 3,
+      "difficulty": 2
+    },
+    {
+      "level": 18,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 18,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 19,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
+      "level": 19,
+      "mode": 1,
+      "difficulty": 2
+    },
+    {
+      "level": 19,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 19,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 19,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 19,
+      "mode": 2,
+      "difficulty": 2
+    },
+    {
+      "level": 19,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 19,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 19,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 19,
+      "mode": 3,
+      "difficulty": 2
+    },
+    {
+      "level": 19,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 19,
+      "mode": 3,
+      "difficulty": 4
+    },
+    {
+      "level": 22,
+      "mode": 1,
+      "difficulty": 1
+    },
+    {
+      "level": 22,
+      "mode": 1,
+      "difficulty": 2
+    },
+    {
+      "level": 22,
+      "mode": 1,
+      "difficulty": 3
+    },
+    {
+      "level": 22,
+      "mode": 1,
+      "difficulty": 4
+    },
+    {
+      "level": 22,
+      "mode": 2,
+      "difficulty": 1
+    },
+    {
+      "level": 22,
+      "mode": 2,
+      "difficulty": 2
+    },
+    {
+      "level": 22,
+      "mode": 2,
+      "difficulty": 3
+    },
+    {
+      "level": 22,
+      "mode": 2,
+      "difficulty": 4
+    },
+    {
+      "level": 22,
+      "mode": 3,
+      "difficulty": 1
+    },
+    {
+      "level": 22,
+      "mode": 3,
+      "difficulty": 2
+    },
+    {
+      "level": 22,
+      "mode": 3,
+      "difficulty": 3
+    },
+    {
+      "level": 22,
       "mode": 3,
       "difficulty": 4
     }
@@ -1005,60 +1249,70 @@
     "passed": true,
     "verification": {
       "passed": true,
-      "resource_paths": 1038,
-      "unique_payloads": 1037,
-      "json_compressed_files": 58,
-      "json_bytes_saved": 11191735
+      "resource_paths": 1158,
+      "unique_payloads": 1157,
+      "json_compressed_files": 74,
+      "json_bytes_saved": 13878107
     },
-    "original_bytes": 97940180,
-    "total_bytes": 86762084,
-    "saved_bytes": 11178096,
-    "boot_bytes": 8498120,
-    "deferred_pack_count": 35,
+    "original_bytes": 114907076,
+    "total_bytes": 101047980,
+    "saved_bytes": 13859096,
+    "boot_bytes": 8565184,
+    "deferred_pack_count": 42,
     "deferred_limit_bytes": 25165824,
     "first_download_bytes": {
       "map": 11682184,
       "heroes": 7012172,
       "encyclopedia": 1895032,
       "kr1_end": 1020368,
-      "level01": 8144548,
-      "level02": 9584876,
-      "level03": 9522572,
-      "level04": 22449648,
-      "level05": 22781124,
-      "level06": 24016172,
-      "level07": 24531336,
-      "level08": 24960132,
-      "level09": 29886180,
-      "level10": 24331428,
-      "level11": 24270164,
-      "level12": 27559168,
-      "level13": 26439896,
-      "level14": 25470512,
-      "level16": 23739388,
-      "level17": 25267896,
-      "hero:hero_malik": 1706052,
-      "hero:hero_alleria": 1698220,
-      "hero:hero_gerald": 2137200,
-      "hero:hero_elora": 2524652
+      "level01": 8218112,
+      "level02": 9658472,
+      "level03": 9596152,
+      "level04": 23904196,
+      "level05": 23997444,
+      "level06": 25470720,
+      "level07": 26795396,
+      "level08": 27224176,
+      "level09": 32097112,
+      "level10": 23833508,
+      "level11": 24640108,
+      "level12": 27929096,
+      "level13": 28703956,
+      "level14": 26925044,
+      "level15": 28684400,
+      "level16": 25193936,
+      "level17": 26722444,
+      "level18": 26888648,
+      "level19": 27975356,
+      "level22": 29385920,
+      "hero:hero_malik": 1779600,
+      "hero:hero_alleria": 1771768,
+      "hero:hero_gerald": 2210748,
+      "hero:hero_elora": 2598200,
+      "hero:hero_ingvar": 2383548,
+      "hero:hero_thor": 3415484
     },
     "sequential_campaign_incremental_bytes": {
-      "level01": 8044480,
-      "level02": 2041428,
+      "level01": 8118044,
+      "level02": 2041460,
       "level03": 545312,
-      "level04": 13472388,
-      "level05": 952308,
-      "level06": 2187356,
-      "level07": 2702520,
+      "level04": 14853356,
+      "level05": 714096,
+      "level06": 2187372,
+      "level07": 3512048,
       "level08": 1149564,
-      "level09": 5292472,
-      "level10": 2502612,
-      "level11": 489024,
+      "level09": 5239360,
+      "level10": 550160,
+      "level11": 1356760,
       "level12": 2994888,
-      "level13": 1846188,
+      "level13": 1846204,
       "level14": 2858556,
-      "level16": 1910572,
-      "level17": 1514264
+      "level15": 4617912,
+      "level16": 1910588,
+      "level17": 1514280,
+      "level18": 814036,
+      "level19": 1117604,
+      "level22": 2016104
     },
     "browser_tested": false
   },
@@ -1074,10 +1328,10 @@
   "ninth_acceptance": {},
   "validation_report_sha256": {},
   "technology_scheme": "1",
-  "pck_files": 1039,
-  "bundle": "build\\KingdomRush-KR1-Levels01-17-Web.zip",
-  "bytes": 95248872,
-  "sha256": "1606a91a3f8f6f0f61eb62f2d9cb7bc1771f5863bb1dbebf36aee0701920c4d2",
+  "pck_files": 1159,
+  "bundle": "build\\KingdomRush-KR1-Levels01-22-Web.zip",
+  "bytes": 109316721,
+  "sha256": "3ba812f86a33e2f508a2a4d0e71e20d4c6ba07a74f3d237c3d04c79e1fe12628",
   "web_files": {
     "index.apple-touch-icon.png": {
       "bytes": 11939,
@@ -1093,7 +1347,7 @@
     },
     "index.html": {
       "bytes": 18855,
-      "sha256": "c9928d9bec4de26e30debbff139b834489fdf7b5374bf2f924d2e5750fa18d44"
+      "sha256": "6a830baeb31c5f456821df282b9fa5dc9ad3bd1db12ed7f8d789dbfd67db51d4"
     },
     "index.icon.png": {
       "bytes": 5765,
@@ -1104,8 +1358,8 @@
       "sha256": "33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba"
     },
     "index.pck": {
-      "bytes": 8498120,
-      "sha256": "69b4c33f220048f986dab9f7eb9acb808f2c02fdf008ce7da66f38fbb050e470"
+      "bytes": 8565184,
+      "sha256": "80b258dca4e776fc736cdac2997f4cf334831efcfba7f52037dde8eb5bf39d54"
     },
     "index.png": {
       "bytes": 21443,
@@ -1128,152 +1382,184 @@
       "sha256": "b993845785724be5971af0e85be119e96819c68dd8bd064745c6f1d7201cd09d"
     },
     "export_receipt.json": {
-      "bytes": 17330,
-      "sha256": "8a83602bec3d674486c952d99d999c8f30e1efde508fa27ce9626b4a5df20018"
+      "bytes": 21305,
+      "sha256": "a6efa1bc7c84086c18f497894721c51f2b7eb3643d15d3e93b7d821127843567"
     },
     "README.txt": {
-      "bytes": 8382,
-      "sha256": "638a4f2486eba327851144583da701da81d5a7fcd74b5c01fba7f9b16220d89d"
+      "bytes": 8765,
+      "sha256": "a15df082bcfbed57cde41e9a8e70e602350d52ce684e5c28fdb6c71e8c142b43"
     },
     "start_server.cmd": {
       "bytes": 180,
       "sha256": "8f021ad5511504a288354fec02c4bf8514f054a2457cc229710e1d6069558b32"
     },
     "web_packs.json": {
-      "bytes": 18925,
-      "sha256": "738676bd6a0af7ebed27ec6cad46ed7c1cc2398bc439c794c9dda737d6fd7b23"
+      "bytes": 23472,
+      "sha256": "2f217c78235bdfece9589d6d9ef8e88b7df48fdeab50f32f22325ae360d5f0e8"
     },
     "pack_report.json": {
-      "bytes": 1173,
-      "sha256": "01e9eb3534ba096814612db9d1747502df2168b48bcdbd1f2a65697a2da594fd"
+      "bytes": 1374,
+      "sha256": "6da27d7b3f1a9495522d981df5d45b9b993aab3c0b82dbb766ffcdcdcf49fe6c"
+    },
+    "packs/00e7a92b7ab72a7b9dadb9825265c950ef25c7bbcaed1aa5b09e6d6cc9837b85.pck": {
+      "bytes": 814036,
+      "sha256": "00e7a92b7ab72a7b9dadb9825265c950ef25c7bbcaed1aa5b09e6d6cc9837b85"
+    },
+    "packs/09ced2eec76c21318fb8e1b4dbdfa97a4236b0e89cd61dfc6c4b06f3d6a1a4ee.pck": {
+      "bytes": 14232508,
+      "sha256": "09ced2eec76c21318fb8e1b4dbdfa97a4236b0e89cd61dfc6c4b06f3d6a1a4ee"
     },
     "packs/0b2102f57daf5e825e17605ab5f3b9bd81956c7f6d8c17be5b6c05abf1f0c7bd.pck": {
       "bytes": 1299388,
       "sha256": "0b2102f57daf5e825e17605ab5f3b9bd81956c7f6d8c17be5b6c05abf1f0c7bd"
     },
-    "packs/448ee71552ee4d038efed9c08b31eabdf7701e20d94664c68cfca67a7bfcc772.pck": {
-      "bytes": 952308,
-      "sha256": "448ee71552ee4d038efed9c08b31eabdf7701e20d94664c68cfca67a7bfcc772"
+    "packs/10c5c6b6486ea86eae926f3ec522114b408eaa8e2a7ed7ad76ea17c44d7b363a.pck": {
+      "bytes": 607632,
+      "sha256": "10c5c6b6486ea86eae926f3ec522114b408eaa8e2a7ed7ad76ea17c44d7b363a"
     },
-    "packs/4942120e4088f84cb52d5654eeaa2daaebc5e1fb9984673b6ca3a077f185e159.pck": {
-      "bytes": 1846188,
-      "sha256": "4942120e4088f84cb52d5654eeaa2daaebc5e1fb9984673b6ca3a077f185e159"
+    "packs/1c72fe5a2e22208b7f63509522b92eb1e50da63262bb988759618371cc189eef.pck": {
+      "bytes": 714096,
+      "sha256": "1c72fe5a2e22208b7f63509522b92eb1e50da63262bb988759618371cc189eef"
+    },
+    "packs/1fdca3873db4ce9bce64bb3212267df87cbc99bce188a7c70593a3504d1b3ee1.pck": {
+      "bytes": 1117604,
+      "sha256": "1fdca3873db4ce9bce64bb3212267df87cbc99bce188a7c70593a3504d1b3ee1"
+    },
+    "packs/3106fce242ada5a8e1dfa80fee3bc59b4d70c75c56eca4153aec67f18cf00978.pck": {
+      "bytes": 1433828,
+      "sha256": "3106fce242ada5a8e1dfa80fee3bc59b4d70c75c56eca4153aec67f18cf00978"
+    },
+    "packs/3b3c049f21827a095dc7e916f50a2474778040164582f57c9beaaf8b59027d78.pck": {
+      "bytes": 720784,
+      "sha256": "3b3c049f21827a095dc7e916f50a2474778040164582f57c9beaaf8b59027d78"
+    },
+    "packs/3c724d88c4357ceefe60ce5578c8f986efd54e6857ed389e7367f85f08fe9584.pck": {
+      "bytes": 1846204,
+      "sha256": "3c724d88c4357ceefe60ce5578c8f986efd54e6857ed389e7367f85f08fe9584"
+    },
+    "packs/4acb4e87c7c1a5f6123a45b1854277aba3f94b1633aca4545b252b03ab9c6ef2.pck": {
+      "bytes": 251496,
+      "sha256": "4acb4e87c7c1a5f6123a45b1854277aba3f94b1633aca4545b252b03ab9c6ef2"
+    },
+    "packs/5000727cc3d16d9d2db2a1ee79bc1b4264bf7c564b63962d169c659f1791af35.pck": {
+      "bytes": 489040,
+      "sha256": "5000727cc3d16d9d2db2a1ee79bc1b4264bf7c564b63962d169c659f1791af35"
+    },
+    "packs/527da8ad5873262f7a21336ca27d141aa024774612019a7c6a91c50dc8ac5318.pck": {
+      "bytes": 550160,
+      "sha256": "527da8ad5873262f7a21336ca27d141aa024774612019a7c6a91c50dc8ac5318"
     },
     "packs/597e30c98692c5d02d79d67ddece728f80791d58f9176a882a2a1e38efc8d85d.pck": {
       "bytes": 1730536,
       "sha256": "597e30c98692c5d02d79d67ddece728f80791d58f9176a882a2a1e38efc8d85d"
     },
-    "packs/5d66ca018779deab58bd5b00a3e83893c30245733307c1650e188c28c2abc281.pck": {
-      "bytes": 177948,
-      "sha256": "5d66ca018779deab58bd5b00a3e83893c30245733307c1650e188c28c2abc281"
+    "packs/5f54ff5aacfa2ab037b50427ba82354df68b43a45a3ce3f7710c4a6bed15cc9e.pck": {
+      "bytes": 1903336,
+      "sha256": "5f54ff5aacfa2ab037b50427ba82354df68b43a45a3ce3f7710c4a6bed15cc9e"
+    },
+    "packs/67689c19651e36e0e5a140ff0cd864bbcc0017cec48e0e55ed9bea1e13d72ff0.pck": {
+      "bytes": 3303328,
+      "sha256": "67689c19651e36e0e5a140ff0cd864bbcc0017cec48e0e55ed9bea1e13d72ff0"
     },
     "packs/6a6d68b05017716745d9e7241f3cf20713540d54810ea009adfff1adf02b9677.pck": {
       "bytes": 1291556,
       "sha256": "6a6d68b05017716745d9e7241f3cf20713540d54810ea009adfff1adf02b9677"
     },
-    "packs/6c09326b5ea6978606a764b10860b7da93e9f28f34aed46983dbac6b76372372.pck": {
-      "bytes": 620832,
-      "sha256": "6c09326b5ea6978606a764b10860b7da93e9f28f34aed46983dbac6b76372372"
+    "packs/6af39a4cf7cbf341a539888c9f921cef7873d8635caecc5c4109ed8e48a3fedf.pck": {
+      "bytes": 1514280,
+      "sha256": "6af39a4cf7cbf341a539888c9f921cef7873d8635caecc5c4109ed8e48a3fedf"
     },
     "packs/6cc62665578f4688525ca57914150a4283209518f282ccbe643af8cf5bcf33ca.pck": {
       "bytes": 100068,
       "sha256": "6cc62665578f4688525ca57914150a4283209518f282ccbe643af8cf5bcf33ca"
     },
-    "packs/6e4633ddf78a1f9ddaef308792d498826b429def40c5e16fcbc4cdc516937b6a.pck": {
-      "bytes": 607616,
-      "sha256": "6e4633ddf78a1f9ddaef308792d498826b429def40c5e16fcbc4cdc516937b6a"
+    "packs/71cbd0533930eaba96a310755d11d06f9e1414621987ff6582912d279ffbcaa1.pck": {
+      "bytes": 6660608,
+      "sha256": "71cbd0533930eaba96a310755d11d06f9e1414621987ff6582912d279ffbcaa1"
     },
-    "packs/729fcd1c776a39cfb74a6bde954a52697d528a3f42b39fee740d2ca95715bf45.pck": {
-      "bytes": 5292472,
-      "sha256": "729fcd1c776a39cfb74a6bde954a52697d528a3f42b39fee740d2ca95715bf45"
+    "packs/74a2e307c7058772fcd7fa362873a6c99664ee8299970762aae53e010fb65931.pck": {
+      "bytes": 2858556,
+      "sha256": "74a2e307c7058772fcd7fa362873a6c99664ee8299970762aae53e010fb65931"
     },
-    "packs/7383d01402f39931c1485b01edc66b5e65e2cb6722e65e97fcacc679b26b0b4c.pck": {
-      "bytes": 2994888,
-      "sha256": "7383d01402f39931c1485b01edc66b5e65e2cb6722e65e97fcacc679b26b0b4c"
+    "packs/7610ec300c810c1fb20c2cf3db490a1064638a8ad51ad19868c60595ca983687.pck": {
+      "bytes": 620848,
+      "sha256": "7610ec300c810c1fb20c2cf3db490a1064638a8ad51ad19868c60595ca983687"
     },
-    "packs/7dec7f2cfed87d50c0a72142e7e12108b7ed71b592cc60b421ac1350e5e237fe.pck": {
-      "bytes": 1433812,
-      "sha256": "7dec7f2cfed87d50c0a72142e7e12108b7ed71b592cc60b421ac1350e5e237fe"
+    "packs/86a85318e932605a23ef335f8b6f9f9271663de2682e91c94a7e487b9b0f9b02.pck": {
+      "bytes": 7036732,
+      "sha256": "86a85318e932605a23ef335f8b6f9f9271663de2682e91c94a7e487b9b0f9b02"
     },
-    "packs/86bb41984e2ccefe18697e47b2d5e8c1a52e8b4cbaaff77d4ebd0837564ab7e9.pck": {
-      "bytes": 720768,
-      "sha256": "86bb41984e2ccefe18697e47b2d5e8c1a52e8b4cbaaff77d4ebd0837564ab7e9"
+    "packs/880b2321f434d80944b18e091b708d592d4b1801211e3a014ec42ffc67e9c393.pck": {
+      "bytes": 867720,
+      "sha256": "880b2321f434d80944b18e091b708d592d4b1801211e3a014ec42ffc67e9c393"
     },
-    "packs/8c8aa1dee0c204fba738da16fc6a36d745734884b438e6c8c38878565569b956.pck": {
-      "bytes": 768896,
-      "sha256": "8c8aa1dee0c204fba738da16fc6a36d745734884b438e6c8c38878565569b956"
+    "packs/9c959f1eb806bf481d4bc5b61e1867b4cb8407106f4652b79dad0af8c717ea6b.pck": {
+      "bytes": 545312,
+      "sha256": "9c959f1eb806bf481d4bc5b61e1867b4cb8407106f4652b79dad0af8c717ea6b"
+    },
+    "packs/a0d3b29bff64ca8eb0690ad156263b898fccb2fd21ba89c7a4f87068f73e589b.pck": {
+      "bytes": 2791264,
+      "sha256": "a0d3b29bff64ca8eb0690ad156263b898fccb2fd21ba89c7a4f87068f73e589b"
     },
     "packs/a1749e20179e2902e00af4fae1108d78d1459281b87a03a38284ae80aeb97ea5.pck": {
       "bytes": 2117988,
       "sha256": "a1749e20179e2902e00af4fae1108d78d1459281b87a03a38284ae80aeb97ea5"
     },
-    "packs/a63c29ac7e6ecb479a6a0334f29ed2eb5671360bc2934de32b38acc4728ae592.pck": {
-      "bytes": 1404216,
-      "sha256": "a63c29ac7e6ecb479a6a0334f29ed2eb5671360bc2934de32b38acc4728ae592"
+    "packs/a4c76a359d32b20d7c5dc38b0885b720c3cb66dec44f52017d1b2a6ff6796d97.pck": {
+      "bytes": 2994888,
+      "sha256": "a4c76a359d32b20d7c5dc38b0885b720c3cb66dec44f52017d1b2a6ff6796d97"
     },
-    "packs/b3523b9fb803a757a48f0b798a37961cdc53d782333c494d511efa3bfcd84f29.pck": {
-      "bytes": 1149564,
-      "sha256": "b3523b9fb803a757a48f0b798a37961cdc53d782333c494d511efa3bfcd84f29"
-    },
-    "packs/bd8b664177910e7e40e6b7e8f40ac8ec5ccd358848a98ba071bc58f82a42cc0c.pck": {
-      "bytes": 1514264,
-      "sha256": "bd8b664177910e7e40e6b7e8f40ac8ec5ccd358848a98ba071bc58f82a42cc0c"
-    },
-    "packs/be26266747aa7acf4e682dc9497b45a43a405b56a1cdf88a5b0eaf23b5ed637d.pck": {
-      "bytes": 1981752,
-      "sha256": "be26266747aa7acf4e682dc9497b45a43a405b56a1cdf88a5b0eaf23b5ed637d"
+    "packs/b17ee5148201a2eb41b31cab7ee1a725e82ade350bea9edb86471b4afad3ce72.pck": {
+      "bytes": 1404232,
+      "sha256": "b17ee5148201a2eb41b31cab7ee1a725e82ade350bea9edb86471b4afad3ce72"
     },
     "packs/c1c1dfd98a78bd329ef008346df5ebd1d5a3a28be0f4b1550c5e868154a714a8.pck": {
       "bytes": 11176,
       "sha256": "c1c1dfd98a78bd329ef008346df5ebd1d5a3a28be0f4b1550c5e868154a714a8"
     },
+    "packs/c5d9e92e7f044a56f156df74de0c96fb43404ab741e900feec99e80d4f0a6c74.pck": {
+      "bytes": 5239360,
+      "sha256": "c5d9e92e7f044a56f156df74de0c96fb43404ab741e900feec99e80d4f0a6c74"
+    },
+    "packs/c6a167975d17ffa4295f5b158862a54c861dca626864bb45cc68133d39d763ad.pck": {
+      "bytes": 1149564,
+      "sha256": "c6a167975d17ffa4295f5b158862a54c861dca626864bb45cc68133d39d763ad"
+    },
     "packs/c971824d9e391c933bad2dd0471e5976b6c66b189b460449d964046d705688ab.pck": {
       "bytes": 228716,
       "sha256": "c971824d9e391c933bad2dd0471e5976b6c66b189b460449d964046d705688ab"
     },
-    "packs/c979b0eb82642025c34709811d9ff27dcb587c8a32e4e1abeb9f528287db8a19.pck": {
-      "bytes": 601100,
-      "sha256": "c979b0eb82642025c34709811d9ff27dcb587c8a32e4e1abeb9f528287db8a19"
-    },
-    "packs/cb6b9f8550d61ea6ce7ac2cd49fb7b98b846e41c873f7a91e1fa40daa47fc2ce.pck": {
-      "bytes": 550288,
-      "sha256": "cb6b9f8550d61ea6ce7ac2cd49fb7b98b846e41c873f7a91e1fa40daa47fc2ce"
-    },
-    "packs/cce9ee5a92409d30f7d1632ca2bfecfe3b214e607d5cc262f401f90ab72a57e2.pck": {
-      "bytes": 2858556,
-      "sha256": "cce9ee5a92409d30f7d1632ca2bfecfe3b214e607d5cc262f401f90ab72a57e2"
-    },
-    "packs/ccf3d99e10c8012c0f405b60f0e3bd21fc39e2c40b698a6339392850e35e2c17.pck": {
-      "bytes": 7036716,
-      "sha256": "ccf3d99e10c8012c0f405b60f0e3bd21fc39e2c40b698a6339392850e35e2c17"
+    "packs/d343752404ec376215975e90a72f64ea891763e9ab5859471055f0d5199a1378.pck": {
+      "bytes": 2016104,
+      "sha256": "d343752404ec376215975e90a72f64ea891763e9ab5859471055f0d5199a1378"
     },
     "packs/d78a9e646f13affe772c5623836ede0a04fe041d7f5855754df713d25400c8f1.pck": {
       "bytes": 1141676,
       "sha256": "d78a9e646f13affe772c5623836ede0a04fe041d7f5855754df713d25400c8f1"
     },
-    "packs/d98053e9a5735abd7ce1f5a8346ec86837f35bcb69608f8c1303025f16e0583c.pck": {
-      "bytes": 545312,
-      "sha256": "d98053e9a5735abd7ce1f5a8346ec86837f35bcb69608f8c1303025f16e0583c"
+    "packs/da5022974255bc59949bcaee897c99bd71fd576bf57c936f8ca0f881cea082b1.pck": {
+      "bytes": 601100,
+      "sha256": "da5022974255bc59949bcaee897c99bd71fd576bf57c936f8ca0f881cea082b1"
+    },
+    "packs/dc22c4291305d408e3ba7680c659de41fb92e8f341c0732eec43ee83e696bf9f.pck": {
+      "bytes": 768912,
+      "sha256": "dc22c4291305d408e3ba7680c659de41fb92e8f341c0732eec43ee83e696bf9f"
     },
     "packs/e219a3453e03e514d385af3e28233344614db1def508e54c76d454ec27efdaf6.pck": {
       "bytes": 1883856,
       "sha256": "e219a3453e03e514d385af3e28233344614db1def508e54c76d454ec27efdaf6"
     },
-    "packs/e88d75d3853c24f456c64942568487c853f2c1ab4be7c274d843867ca4348eb5.pck": {
-      "bytes": 489024,
-      "sha256": "e88d75d3853c24f456c64942568487c853f2c1ab4be7c274d843867ca4348eb5"
-    },
     "packs/eb9342bf821935b69f0c38ff83194f5159aa962569366adc6f026791416f291c.pck": {
       "bytes": 11582116,
       "sha256": "eb9342bf821935b69f0c38ff83194f5159aa962569366adc6f026791416f291c"
     },
-    "packs/f1ec7623a9bdd782f0420fb71cc2c4f2b42a872023454e91129321a31844c95d.pck": {
-      "bytes": 12851556,
-      "sha256": "f1ec7623a9bdd782f0420fb71cc2c4f2b42a872023454e91129321a31844c95d"
+    "packs/f18b9376fdceb36c093458cce10f1fe496b517f9b6fd50d143b43bffec4a259c.pck": {
+      "bytes": 1314584,
+      "sha256": "f18b9376fdceb36c093458cce10f1fe496b517f9b6fd50d143b43bffec4a259c"
     },
-    "packs/f612fa75a3757d91d777d1e8c9c77196afddae68aa97bf4a4fc675ade840d73d.pck": {
-      "bytes": 6734156,
-      "sha256": "f612fa75a3757d91d777d1e8c9c77196afddae68aa97bf4a4fc675ade840d73d"
+    "packs/f89611ea7dfcbb47bd53b7bf3f497349059e9f10357d1f99b525dec78971db3c.pck": {
+      "bytes": 2935272,
+      "sha256": "f89611ea7dfcbb47bd53b7bf3f497349059e9f10357d1f99b525dec78971db3c"
     },
     "packs/fbd24be39c38a2c8b55f20a111217a3aaecedccd739d43276f5f2a5ddf5f5a8a.pck": {
       "bytes": 1009192,
@@ -1283,13 +1569,9 @@
       "bytes": 783140,
       "sha256": "fe3c4ca451f91f05ee290f6a27bb04cf669d92fc2dddb14ed0c60e9e0bcae3f5"
     },
-    "packs/fe8870ce7cfecb282589c6ebf81472e4b373e43f93f0bc6df3cc10a4eaedba44.pck": {
-      "bytes": 1952324,
-      "sha256": "fe8870ce7cfecb282589c6ebf81472e4b373e43f93f0bc6df3cc10a4eaedba44"
-    },
     "pack_files.json": {
-      "bytes": 74212,
-      "sha256": "400ab0ba5ca604f0cf790816d37a7a9adbca5d1d9b9f7fa3621c33a3c7326eb8"
+      "bytes": 81999,
+      "sha256": "0a66303dd6f129ab811b2f00b237a9f375977953de38a62d9e7259d595c1d4ef"
     }
   }
 }

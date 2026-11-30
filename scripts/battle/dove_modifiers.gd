@@ -18,7 +18,9 @@ func speed(target_id: int, sim: RefCounted) -> float:
 	var target: Dictionary = sim.unit_by_id(target_id)
 	if not target.is_empty(): factor = (float(sim.templates[target.template].motion.max_speed)+float(target.get("speed_bonus",0)))/float(sim.templates[target.template].motion.max_speed)
 	for m: Dictionary in active:
-		if m.target == target_id: factor *= float(sim.templates[m.template].get("slow", {}).get("factor", 1.0))
+		if m.target == target_id:
+			factor *= float(sim.templates[m.template].get("slow", {}).get("factor", 1.0))
+			if m.has("speed_factor"): factor *= float(m.speed_factor)
 	return factor
 
 func clear(sim: RefCounted) -> void:
@@ -80,6 +82,7 @@ func apply(sim: RefCounted, template: String, target: Dictionary, level: int, so
 	if target.is_empty() or target.hp <= 0 or level <= 0 or not sim.templates.has(template): return false
 	var t: Dictionary = sim.templates[template]
 	if sim.behaviors.role(template) in ["arcane_damage", "disintegrate", "teleport"]: return sim.Behaviors.Arcane.apply(sim, template, target, level, source, damage_factor)
+	if sim.behaviors.role(template) in ["thor_chainlightning", "thor_thunderclap"]: return sim.heroes.apply_thor_mod(sim, template, target, level, source)
 	var rule: Dictionary = t.modifier
 	if t.has("armor_buff") and not sim.templates[target.template].get("enemy",{}).get("can_accept_magic",true):return false
 	if sim.behaviors.role(template)=="polymorph":return sim.Behaviors.Sorcerer.polymorph(sim,target,t)
@@ -206,6 +209,8 @@ func apply(sim: RefCounted, template: String, target: Dictionary, level: int, so
 		m.fast_added=(float(sim.templates[target.template].motion.max_speed)+float(target.get("speed_bonus",0)))*(float(t.fast.factor)-1)
 		target.speed_bonus=float(target.get("speed_bonus",0))+float(m.fast_added);target.already_speed_up=true;target.walk_angles=t.walk_angles
 		sim.event.emit("sound",{"id":t.sound_events.insert})
+	if t.has("speed_factor"):
+		m.speed_factor = float(t.speed_factor)
 	if template=="mod_demon_shield":m.shield_hits=0;m.shield_sources=[]
 	if template=="mod_skeleton_big":sim.DamageFactors.change(target,sim.templates[target.template],1-float(t.health_damage_factor_dec),true)
 	if template=="mod_tesla_overcharge" and sim.rng.randf()<float(t.stun_chance) and (int(target.get("vis",sim.templates[target.template].vis).bans)&int(sim.data.constants.F_STUN))==0 and (int(target.get("vis",sim.templates[target.template].vis).flags)&int(sim.data.constants.F_BOSS))==0:

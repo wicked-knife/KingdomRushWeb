@@ -24,6 +24,8 @@ const Sasquash = preload("res://scripts/battle/dove_sasquash.gd")
 const Chieftain = preload("res://scripts/battle/dove_chieftain.gd")
 const EnemyMelee = preload("res://scripts/battle/dove_enemy_melee.gd")
 const Kingpin = preload("res://scripts/battle/dove_kingpin.gd")
+const TrollIce = preload("res://scripts/battle/dove_troll_ice.gd")
+const Rotten = preload("res://scripts/battle/dove_rotten.gd")
 const ROLES := ["ground", "healer", "spider", "soldier", "reinforcement", "archer", "mage", "engineer", "barrack", "mercenary", "ranger", "building", "arrow", "bolt", "bomb", "fireball", "arrow_missile", "thorn_aura", "spawner", "dps", "track_modifier", "heal_modifier", "thorn_modifier", "fire_control", "passive", "juggernaut", "arcane", "ray", "arcane_damage", "disintegrate", "teleport", "mod_aura", "enemy_missile", "enemy_bomb", "tower_decal", "instant_damage", "damage_aura"]
 var catalog: Dictionary
 var bindings: Dictionary
@@ -62,7 +64,7 @@ static func validate(definition: Dictionary, content_catalog: Dictionary) -> Str
 		for child: String in content_catalog.runtime_dependencies[owner]:
 			if not templates.has(child): return "%s: %s -> missing runtime dependency %s" % [content,owner,child]
 	for entity: Dictionary in definition.get("layout", {}).get("entities_list", []):
-		var required: bool = entity.has("tower.holder_id") or str(entity.template).begins_with("tunnel") or str(entity.template).begins_with("decal_tunnel_light") or str(entity.template).begins_with("ps_snow") or str(entity.template).begins_with("ps_stage_snow") or str(entity.template).begins_with("decal_fredo") or str(entity.template).begins_with("decal_s17_barricade")
+		var required: bool = entity.has("tower.holder_id") or str(entity.template).begins_with("tunnel") or str(entity.template).begins_with("decal_tunnel_light") or str(entity.template).begins_with("ps_snow") or str(entity.template).begins_with("ps_stage_snow") or str(entity.template).begins_with("decal_fredo") or str(entity.template).begins_with("decal_s17_barricade") or str(entity.template).begins_with("swamp_controller") or str(entity.template).begins_with("s15_rotten_spawner") or str(entity.template).begins_with("decal_scrat") or str(entity.template).begins_with("decal_frozen_mushroom") or str(entity.template).begins_with("decal_demon_portal_big")
 		if required and not templates.has(entity.template): return "%s: layout -> missing template %s" % [content,entity.template]
 	for name: String in definition.get("callbacks", {}):
 		for event: String in definition.callbacks[name]:
@@ -76,7 +78,7 @@ static func validate(definition: Dictionary, content_catalog: Dictionary) -> Str
 		if not templates.has(name) or not supported(implementation): return "%s: %s -> unsupported Dove behavior '%s'" % [content, name, source_id]
 	for name: String in templates:
 		var template: Dictionary = templates[name]
-		var actor: bool = (template.has("entity") and template.has("cooldown_after")) or template.has("graveyard") or template.has("enemy") or template.has("soldier") or template.has("bullet") or template.has("modifier") or template.has("aura") or template.has("spawner") or template.has("fireball_count") or (template.has("tower") and not str(template.tower.get("type", "")).begins_with("holder"))
+		var actor: bool = (template.has("entity") and (template.has("cooldown_after") or template.has("spawn_timers"))) or template.has("graveyard") or template.has("enemy") or template.has("soldier") or template.has("bullet") or template.has("modifier") or template.has("aura") or template.has("spawner") or template.has("fireball_count") or (template.has("tower") and not str(template.tower.get("type", "")).begins_with("holder"))
 		if not actor: continue
 		var source_id: String = definition.get("behaviors", {}).get(name, "")
 		var role: String = content_catalog.get("behaviors", {}).get(canonical(source_id, content_catalog), "")
@@ -114,7 +116,7 @@ func role(template: String) -> String:
 	return catalog.behaviors.get(canonical(bindings.get(template, ""), catalog), "")
 
 static func supported(value: String) -> bool:
-	if value in ["veznan","veznan_block","veznan_portal","veznan_soul","veznan_souls","kingpin","hero_gerald","hero_elora","elora_ice_spike","elora_chill_aura","freeze_modifier"]:return true
+	if value in ["veznan","veznan_block","veznan_portal","veznan_soul","veznan_souls","kingpin","hero_gerald","hero_elora","elora_ice_spike","elora_chill_aura","freeze_modifier","troll_skater","ulgukhai","greenmuck","myconid","rotten_spawner","decal_click_play","decal_scrat","demon_portal_big","hero_ingvar","ingvar_bear_regen","hero_thor","thor_ray","thor_chainlightning","thor_thunderclap"]:return true
 	return value in ROLES or value in ["enemy_bolt","necromancer","layout_spawner","tesla","tesla_ray","tesla_aura","graveyard","demon_mage","skeleton_aura","musketeer","shotgun","tunnel","unit_regen","hero_malik","hero_alleria","alleria_wildcat","fissure_aura","stun_modifier","bfg","missile","cluster","sasquash_holder","chieftain","sorcerer","sunray","jt","jt_spawn","jt_freeze","sheep","polymorph","armor_buff","speed_buff"]
 
 func projectile_role(template: Dictionary) -> String:
@@ -187,16 +189,20 @@ func enemy_inserted(sim, enemy: Dictionary) -> void:
 	if role(enemy.template)=="necromancer":Necromancer.initialize(sim,enemy)
 	if enemy.template=="enemy_lava_elemental":enemy.mixed_melee_job={};enemy.source_corpse=true
 	Wasteland.inserted(sim,enemy)
-	if enemy.template in ["eb_jt","enemy_rocketeer","enemy_slayer","enemy_sheep_ground","enemy_sheep_fly","enemy_orc_rider","enemy_goblin_zapper"]:enemy.source_corpse=true
+	if enemy.template in ["eb_jt","enemy_rocketeer","enemy_slayer","enemy_sheep_ground","enemy_sheep_fly","enemy_orc_rider","enemy_goblin_zapper","enemy_zombie","enemy_rotten_tree","enemy_spider_rotten","enemy_spider_rotten_tiny","enemy_rotten_lesser","enemy_troll_brute","enemy_swamp_thing"]:enemy.source_corpse=true
 	if enemy.template in ["eb_sarelgaz","eb_gulthak"]:
 		enemy.source_corpse=true
 		enemy.boss={"death_handled":true}
 		var ins_snd:String=str(sim.templates[enemy.template].get("sound_events",{}).get("insert",""))
 		if not ins_snd.is_empty(): sim.event.emit("sound",{"id":ins_snd})
 	if role(enemy.template)=="kingpin": Kingpin.initialize(sim,enemy)
+	if role(enemy.template)=="troll_skater": TrollIce.init_skater(sim,enemy)
+	if role(enemy.template)=="ulgukhai": TrollIce.init_ulgukhai(sim,enemy)
+	if role(enemy.template)=="greenmuck": sim.rotten.init_greenmuck(sim,enemy)
+	if role(enemy.template)=="myconid": sim.rotten.init_myconid(sim,enemy)
 	if role(enemy.template)=="jt": Jt.initialize(sim,enemy)
 	if role(enemy.template)=="sheep": enemy.sheep_clicks=0;enemy.click_pending=false
-	if enemy.template in ["enemy_yeti","enemy_troll_axe_thrower","enemy_forest_troll","enemy_pillager"]: enemy.mixed_melee_job = {}
+	if enemy.template in ["enemy_yeti","enemy_troll_axe_thrower","enemy_forest_troll","enemy_pillager","enemy_troll_brute","enemy_swamp_thing"]: enemy.mixed_melee_job = {}
 	if role(enemy.template) == "spider": Spider.initialize(sim, enemy)
 	if role(enemy.template) == "juggernaut": Juggernaut.initialize(sim, enemy)
 	if role(enemy.template) == "chieftain": Chieftain.initialize(sim,enemy)
@@ -204,7 +210,11 @@ func enemy_inserted(sim, enemy: Dictionary) -> void:
 func enemy_step(sim, enemy: Dictionary, template: Dictionary) -> bool:
 	if enemy.has("veznan"):return sim.veznan.step_enemy(sim,enemy,template)
 	if enemy.has("kingpin"):return Kingpin.step(sim,enemy,template)
+	if enemy.has("ulgukhai"):return TrollIce.step_ulgukhai(sim,enemy,template)
+	if enemy.has("greenmuck"):return sim.rotten.step_greenmuck(sim,enemy,template)
+	if enemy.has("myconid"):return sim.rotten.step_myconid(sim,enemy,template)
 	if Wasteland.enemy_step(sim,enemy,template):return true
+	if enemy.has("skater"): TrollIce.step_skater(sim,enemy,template)
 	if enemy.has("necromancer"):return Necromancer.step(sim,enemy,template)
 	if enemy.has("jt"):return Jt.step(sim,enemy,template)
 	if role(enemy.template)=="sheep" and Sorcerer.sheep_step(sim,enemy):return true
@@ -221,5 +231,6 @@ func step_spawners(sim) -> void:
 	Spider.step(sim)
 	Spawner.step(sim)
 	Spawner.step_layout(sim)
+	sim.rotten.step_spawners(sim)
 	Arcane.step_auras(sim)
 	Tesla.auras(sim)

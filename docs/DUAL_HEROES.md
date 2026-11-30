@@ -1,6 +1,6 @@
-# 多英雄参战（马利克 / 艾莉瑞雅 / 杰拉尔德 / 艾洛拉）
+# 多英雄参战（马利克 / 艾莉瑞雅 / 杰拉尔德 / 英格瓦 / 艾洛拉 / 索尔）
 
-当前基准为 Dove 2.1.1.5 / `71967ce710812a066694e7abe12537518f9ec862`。已打通完整双英雄战斗底座，并在 **马利克（`hero_malik`）** 与 **艾莉瑞雅·迅风（`hero_alleria`）** 基础上，新增实装 **杰拉尔德·追光者（`hero_gerald`）** 与 **艾洛拉·冬歌（`hero_elora`）**，支持 4 选 2 任意组合同场参战。
+当前基准为 Dove 2.1.1.5 / `71967ce710812a066694e7abe12537518f9ec862`。已打通完整双英雄战斗底座，实装 **马利克（`hero_malik`）**、**艾莉瑞雅·迅风（`hero_alleria`）**、**杰拉尔德·追光者（`hero_gerald`）**、**熊人英格瓦（`hero_ingvar`）**、**艾洛拉·冬歌（`hero_elora`）** 与 **雷神索尔（`hero_thor`）** 共 6 位参战英雄，支持 6 选 2 任意组合同场参战。
 
 ## 双英雄底座
 
@@ -9,7 +9,9 @@
   - `scripts/battle/dove_hero_malik.gd`：马利克专属升级、猛击与地震传播逻辑。
   - `scripts/battle/dove_hero_alleria.gd`：艾莉瑞雅与野猫专属逻辑。
   - `scripts/battle/dove_hero_gerald.gd`：杰拉尔德·追光者专属护盾反击、神圣打击、勇气激励与圣骑士召唤逻辑。
+  - `scripts/battle/dove_hero_ingvar.gd`：熊人英格瓦专属双形态变身、3 连击熊爪、熊态回血与先祖召唤（含熊态冷却补偿）逻辑。
   - `scripts/battle/dove_hero_elora.gd`：艾洛拉·冬歌专属冰霜箭、冰风暴地刺、永冻光环与脚下寒霜粒子／特效层同步逻辑。
+  - `scripts/battle/dove_hero_thor.gd`：雷神索尔专属连锁闪电（含 `side_effect` 减雷击冷却）、雷霆战锤二段感电晕眩与 `ray_hero_thor` 射线逻辑（并联动 `dove_tesla.gd` 实现特斯拉电塔 × 索尔源版连锁协同）。
 - **底部 HUD 与交互（对齐 `all-desktop/game_gui.lua:3379-3423`）**：
   - 单英雄保持原位（头像 `x=15`，技能栏 `x=105`，单位信息栏左边界 `352`）。
   - 双英雄自动切换左右专用头像框（`heroPortrait_L_0001/0003` 位于 `x=8`、`heroPortrait_R_0001/0003` 位于 `x=92`）并在 `x=101` 绘制 `heroPortrait_separator`；技能栏与提前开波冷却奖励特效同步右移至 `x=175`；单位信息栏左边界右移至 `422`，在 `1280×720` 与 `1024×768` 下均无重叠。
@@ -45,6 +47,22 @@
   - **冰风暴（`ice_storm`）**：沿敌军路径生成 `3/5/8` 根 `elora_ice_spike`（`DAMAGE_MAGICAL_EXPLOSION` 魔法爆炸伤害 + 双层地面裂纹贴花）。
   - **永冻（`permafrost`）**：沿路径部署 `6/8/10` 个 `aura_chill_elora` 减速光环（含 0.2 秒淡出收尾）。
 
+## 熊人英格瓦（`hero_ingvar`）
+
+- **解锁与基础属性**：通过第 8 关解锁（沿用源 `available = {mode="level", gen="kr1", level=8}`），1–10 级生命 `430–670`、护甲 `0.13–0.40`、近战 `27–45` 至 `51–85`，普攻附带 `decal_ingvar_attack` 裂地贴花，`attack2` 为 40% 概率 1.2 倍 `DAMAGE_RUDE` 范围打击。
+- **技能实现（对齐 `kr1/heroes/hero_ingvar/templates.lua`）**：
+  - **先祖召唤（`ancestors_call` & `soldier_ingvar_ancestor`）**：2/4/6/8 级提升 1–4 阶，沿最近可集结路径节点偏移 `±[4, 8]` 召唤 `1/2/3/4` 名先祖灵（`150–300` HP、`25%` 护甲、`raise` 出土动画、14 秒存活）。若在熊形态触发，先变回维京人并按剩余熊态时长补偿 `bear` 冷却。
+  - **狂熊形态（`bear` & `aura_ingvar_bear_regenerate`）**：4/7/10 级提升 1–3 阶，血量低于 50% 触发 `toBear` 变身，动态切换精灵前缀为 `hero_ingvar_bear`、`UnitInfo` 同步切至熊爪攻击面板、开启 `DAMAGE_BASE_TYPES` 全常规伤害免疫、每秒通过 `aura_ingvar_bear_regenerate` 回复 5 点生命、使用 3 连击 `hit_times={10,25,41}` 近战（`24–50` 至 `60–86`）；持续 `10/12/14` 秒到期或阵亡前经 `toViking` 还原。
+
+## 雷神索尔（`hero_thor`）与特斯拉电塔协同
+
+- **解锁与基础属性**：通过第 10 关解锁（沿用源 `available = {mode="level", gen="kr1", level=10}`），1–10 级生命 `380–650`、护甲 `0.43–0.70`、近战 `25–31` 至 `44–55`、近战攻速随等级缩短（`1.00s → 0.82s`）、`lightning_heal = 22..40`、`levelUp` 驼峰入场与 5 秒墓碑显影。
+- **技能实现（对齐 `kr1/heroes/hero_thor/templates.lua`）**：
+  - **连锁闪电（`chainlightning`）**：2/5/8 级提升 1–3 阶，近战 `28%/32%/36%` 概率触发不可闪避电击（`40/50/60` 电伤 + `mod_tesla_overcharge`），`side_effect` 立即缩短「雷霆一击」1 秒冷却，延时 2 帧向 `[40, 110]` 范围内敌人齐射 `5/7/9` 道 `ray_hero_thor` 动态拉伸雷电射线并附加 `mod_ray_hero_thor` 电击持续伤害。
+  - **雷霆一击（`thunderclap`）**：4/7/10 级提升 1–3 阶，远程投掷 `hammer_hero_thor` 战锤命中主目标造成 `60/80/120` 电伤与晕眩，延时 3 帧在 `70/77/84` 范围内对周围敌人造成 `50/70/90` 二次电伤、随机 `[2, 3/4/6]` 秒晕眩与 `mod_tesla_overcharge`，同时渲染双层非循环雷暴特效（`mod_hero_thor_thunderclap` / `explosion`）与 `fx_hero_thor_thunderclap_disipate`。
+- **特斯拉电塔 × 索尔连锁协同（对齐 `kr1/game_scripts.lua:1989-2058`）**：
+  - `dove_tesla.gd` 在 `ray_tesla` 弹射选敌时优先检测范围内尚未命中的存活 `hero_thor`：命中索尔时回复其 `lightning_heal`（`22..40`）生命、不消耗弹射计数（子射线重置 `bounces = 0`）、将弹射范围倍增（`bounce_range *= 2`、`orig_bounce_range += bounce_range`）并将最大弹射次数放大为 **5 倍**；场上无索尔时行为与原有逻辑完全一致。
+
 ## 资源与验证
 
 独立跨关卡英雄包均由 `tools/prepare_hero_combat.py --all` 统一导出，并通过 `tools/verify_hero_malik_assets.py --all` 逐帧像素校验：
@@ -52,6 +70,8 @@
 - `data/hero_alleria_combat`（艾莉瑞雅，13 模板 / 328 帧引用 / 28 动画 / 12 音效）
 - `data/hero_gerald_combat`（杰拉尔德，9 模板 / 364 帧引用 / 27 动画 / 9 音效）
 - `data/hero_elora_combat`（艾洛拉，14 模板 / 475 帧引用 / 32 动画 / 12 音效）
+- `data/hero_ingvar_combat`（英格瓦，8 模板 / 412 帧引用 / 26 动画 / 11 音效）
+- `data/hero_thor_combat`（索尔，13 模板 / 417 帧引用 / 27 动画 / 10 音效）
 
 ```powershell
 python tools/prepare_hero_combat.py --all
@@ -61,4 +81,4 @@ python tools/run_tests.py --all
 python tools/run_tests.py --native
 ```
 
-- 专项验收报告：`reports/dual_heroes_logic.json`、`reports/gerald_elora_logic.json`、`reports/gerald_elora_native_1280x720.json`、`reports/gerald_elora_native_1024x768.json`、`reports/hero_gerald_assets.json`、`reports/hero_elora_assets.json`。
+- 专项验收报告：`reports/dual_heroes_logic.json`、`reports/gerald_elora_logic.json`、`reports/gerald_elora_native_1280x720.json`、`reports/gerald_elora_native_1024x768.json`、`reports/ingvar_thor_logic.json`、`reports/ingvar_thor_native_1280x720.json`、`reports/ingvar_thor_native_1024x768.json`、`reports/hero_gerald_assets.json`、`reports/hero_elora_assets.json`、`reports/hero_ingvar_assets.json`、`reports/hero_thor_assets.json`。

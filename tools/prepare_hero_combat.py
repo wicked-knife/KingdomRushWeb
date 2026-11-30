@@ -57,6 +57,20 @@ HERO_SPECS = {
             "go_decals", "go_enemies_common", "gui_portraits", "gui_common", "gui_ico",
         ],
     },
+    "hero_ingvar": {
+        "folder": "hero_ingvar_combat",
+        "atlases": [
+            "go_hero_ingvar", "go_towers_group3", "go_towers_group5", "go_towers_group6",
+            "go_decals", "go_enemies_common", "gui_portraits", "gui_common", "gui_ico",
+        ],
+    },
+    "hero_thor": {
+        "folder": "hero_thor_combat",
+        "atlases": [
+            "go_hero_thor", "go_towers_group3", "go_towers_group5", "go_towers_group6",
+            "go_decals", "go_enemies_common", "gui_portraits", "gui_common", "gui_ico",
+        ],
+    },
 }
 
 
@@ -91,7 +105,7 @@ def prepare(source, love, hero_id="hero_malik"):
     wanted = set(SHARED_PORTRAIT_FRAMES)
     sound_ids = {"HeroLevelUp"}
     for template in data["templates"].values():
-        is_actor = "hero" in template or "soldier" in template or "blood" in template.get("template_name", "")
+        is_actor = "hero" in template or "soldier" in template or "bullet" in template or "blood" in template.get("template_name", "")
         for sprite in template.get("render", {}).get("sprites", []):
             prefix = sprite.get("prefix")
             name = sprite.get("name", "")
@@ -148,6 +162,9 @@ def prepare(source, love, hero_id="hero_malik"):
         dodge_counter = template.get("dodge", {}).get("counter_attack")
         if isinstance(dodge_counter, dict):
             sound_ids.update(dodge_counter[key] for key in ("sound", "sound_hit") if dodge_counter.get(key))
+        tc = template.get("thunderclap")
+        if isinstance(tc, dict) and tc.get("sound"):
+            sound_ids.add(tc["sound"])
     for animation in animations.values():
         wanted.update(f"{animation['prefix']}_{int(frame):04d}" for frame in animation["frames"])
     assert not wanted - lookup.keys(), f"{hero_id}: Missing actor frames: {sorted(wanted - lookup.keys())}"

@@ -34,7 +34,9 @@ CORE_LOGIC = QUICK_LOGIC + [
     "verify_level11.gd",
     "verify_level12.gd",
     "verify_elite_levels.gd",
+    "verify_elite_mid_levels.gd",
     "verify_gerald_elora.gd",
+    "verify_ingvar_thor.gd",
 ]
 
 EXTENDED_LOGIC = [
@@ -74,7 +76,9 @@ NATIVE_VISUAL = [
     "verify_technology_slot_entry.gd",
     "level12_visual.gd",
     "elite_levels_native.gd",
+    "elite_mid_levels_native.gd",
     "gerald_elora_native.gd",
+    "ingvar_thor_native.gd",
     "verify_spider.gd",
     "verify_death_animation.gd",
 ]

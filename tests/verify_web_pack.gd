@@ -170,11 +170,24 @@ func _run() -> void:
 		var elora_art = load("res://scripts/dove_asset_catalog.gd").new("res://data/hero_elora_combat/catalog.json")
 		if elora_art.get_frame("hero_elora_combat", "hero_frost_0001").is_empty() or elora_art.get_sound("HeroFrostTauntIntro").is_empty():
 			failures.append("Pack Elora art or voice missing")
+	var ingvar_thor_stage: Dictionary = setup.create(hero_levels.load_definition(18), {"heroes": {"selected": ["hero_ingvar", "hero_thor"]}})
+	if ingvar_thor_stage.is_empty():
+		failures.append("Pack Ingvar/Thor setup failed")
+	else:
+		var it_sim = sim_script.new(ingvar_thor_stage)
+		if it_sim.soldiers.filter(func(s): return s.template == "hero_ingvar").size() != 1 or it_sim.soldiers.filter(func(s): return s.template == "hero_thor").size() != 1:
+			failures.append("Pack Ingvar/Thor dual entry failed")
+		var ingvar_art = load("res://scripts/dove_asset_catalog.gd").new("res://data/hero_ingvar_combat/catalog.json")
+		if ingvar_art.get_frame("hero_ingvar_combat", "hero_viking_0001").is_empty() or ingvar_art.get_sound("HeroVikingTauntIntro").is_empty():
+			failures.append("Pack Ingvar art or voice missing")
+		var thor_art = load("res://scripts/dove_asset_catalog.gd").new("res://data/hero_thor_combat/catalog.json")
+		if thor_art.get_frame("hero_thor_combat", "thor_0001").is_empty() or thor_art.get_sound("HeroThorTauntIntro").is_empty():
+			failures.append("Pack Thor art or voice missing")
 	for script: String in ["res://scripts/map/dove_map_flag.gd", "res://scripts/battle/battle_wave_flags.gd", "res://scripts/battle/battle_feedback.gd", "res://scripts/battle/battle_victory.gd"]:
 		if not ResourceLoader.exists(script) or load(script) == null: failures.append("Interaction script missing: " + script)
 	for id: int in content.levels.keys().map(func(key): return int(key)):
 		var stage: Dictionary = _read_json("res://data/level%02d/definition.json" % id)
-		var expected_entrances := {1:1, 2:1, 3:2, 4:2, 5:3, 6:5, 7:3, 8:4, 9:3, 10:2, 11:2, 12:2, 13:4, 14:3, 16:3, 17:5}
+		var expected_entrances := {1:1, 2:1, 3:2, 4:2, 5:3, 6:5, 7:3, 8:4, 9:3, 10:2, 11:2, 12:2, 13:4, 14:3, 15:4, 16:3, 17:5, 18:4, 19:3, 22:5}
 		if stage.get("locations", {}).get("entrances", []).size() != expected_entrances.get(id, -1): failures.append("Exported entrances incomplete %d" % id)
 		var art = load("res://scripts/dove_asset_catalog.gd").new(stage.level.root + "catalog.json")
 		for image: String in ["nextwaveTimer_Full", "nextwaveTimer_0001", "nextwaveTimer_0002", "nextwaveTimer_0020", "nextwaveTimer_glow_0001"]:
@@ -291,8 +304,8 @@ func _run() -> void:
 				if art.get_frame(active.level.group,"victoryBadges_notxt_%04d" % {1:2,2:3,3:1}[mode]).is_empty():failures.append("Exported mode victory badge missing %d/%d" % [id,mode])
 				if mode==1:continue
 				var challenge_gold := {
-					2: {1:230, 2:310, 3:400, 4:750, 5:1000, 6:1200, 7:1000, 8:1100, 9:2000, 10:1800, 11:2100, 12:1600, 13:1400, 14:2000, 16:1250, 17:1500},
-					3: {1:360, 2:275, 3:660, 4:1500, 5:1500, 6:800, 7:1200, 8:1200, 9:2400, 10:2200, 11:2600, 12:2800, 13:1400, 14:1600, 16:1300, 17:1800},
+					2: {1:230, 2:310, 3:400, 4:750, 5:1000, 6:1200, 7:1000, 8:1100, 9:2000, 10:1800, 11:2100, 12:1600, 13:1400, 14:2000, 15:1000, 16:1250, 17:1500, 18:1500, 19:1900, 22:1700},
+					3: {1:360, 2:275, 3:660, 4:1500, 5:1500, 6:800, 7:1200, 8:1200, 9:2400, 10:2200, 11:2600, 12:2800, 13:1400, 14:1600, 15:800, 16:1300, 17:1800, 18:1800, 19:2200, 22:3500},
 				}
 				if challenge.lives!=1 or challenge.gold!=challenge_gold[mode].get(id,-1) or active.waves.groups.size()!=(6 if mode==2 else 1):failures.append("Exported challenge initial state invalid %d/%d" % [id,mode])
 				while not challenge.notices.is_empty():challenge.command("confirm")

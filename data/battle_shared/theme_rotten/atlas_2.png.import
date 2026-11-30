@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bob4jxrwkde3h"
-path="res://.godot/imported/atlas_1.png-a0c870749f9ba02ceaea6a0f9d9f70b2.ctex"
+uid="uid://cyp7uvgj3lq8s"
+path="res://.godot/imported/atlas_2.png-ea1d3a0262597ce199f8c733c46208ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://data/battle_shared/theme_wastelands/atlas_1.png"
-dest_files=["res://.godot/imported/atlas_1.png-a0c870749f9ba02ceaea6a0f9d9f70b2.ctex"]
+source_file="res://data/battle_shared/theme_rotten/atlas_2.png"
+dest_files=["res://.godot/imported/atlas_2.png-ea1d3a0262597ce199f8c733c46208ed.ctex"]
 
 [params]
 

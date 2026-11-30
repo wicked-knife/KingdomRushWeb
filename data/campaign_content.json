@@ -1366,6 +1366,54 @@
         "go_enemies_grass"
       ]
     },
+    "15": {
+      "id": 15,
+      "generation": 1,
+      "folder": "level15",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "wasteland",
+        "necromancer",
+        "rotten",
+        "greenmuck"
+      ],
+      "atlas_groups": [
+        "go_stage15",
+        "go_stage15_bg",
+        "go_stages_rotten_torment",
+        "go_enemies_rotten",
+        "go_enemies_wastelands",
+        "go_enemies_blackburn"
+      ]
+    },
     "16": {
       "id": 16,
       "generation": 1,
@@ -1454,6 +1502,153 @@
         "go_enemies_bandits",
         "go_enemies_grass",
         "go_stage06"
+      ]
+    },
+    "18": {
+      "id": 18,
+      "generation": 1,
+      "folder": "level18",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "snow",
+        "ice_enemies",
+        "troll_ice",
+        "scrat"
+      ],
+      "atlas_groups": [
+        "go_stage18",
+        "go_stage18_bg",
+        "go_stages_ice",
+        "go_enemies_ice",
+        "go_enemies_storm"
+      ],
+      "frames": [
+        "stage_18",
+        "stage_18_0002",
+        "stage_18_0003",
+        "stage_18_0004"
+      ]
+    },
+    "19": {
+      "id": 19,
+      "generation": 1,
+      "folder": "level19",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "default",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "snow",
+        "ice_enemies",
+        "troll_ice",
+        "ulgukhai"
+      ],
+      "atlas_groups": [
+        "go_stage19",
+        "go_stage19_bg",
+        "go_stages_ice",
+        "go_enemies_ice",
+        "go_enemies_storm"
+      ]
+    },
+    "22": {
+      "id": 22,
+      "generation": 1,
+      "folder": "level22",
+      "modes": [
+        1,
+        2,
+        3
+      ],
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "controller": "level22",
+      "features": [
+        "base",
+        "wolf",
+        "healer",
+        "bandits",
+        "tier3",
+        "ranger",
+        "flying",
+        "enemy_ranged",
+        "paladin",
+        "arcane",
+        "musketeer",
+        "spider",
+        "barbarian",
+        "bfg",
+        "sorcerer",
+        "sunray",
+        "tesla",
+        "elf",
+        "rotten",
+        "myconid"
+      ],
+      "atlas_groups": [
+        "go_stage22",
+        "go_stage22_bg",
+        "go_stages_rotten_torment",
+        "go_enemies_rotten",
+        "go_enemies_wastelands",
+        "go_enemies_blackburn"
       ]
     }
   },
@@ -2606,6 +2801,224 @@
       "script_animation_starts": [
         "decal_s17_barricade:destroy"
       ]
+    },
+    "troll_ice": {
+      "template_ids": [
+        "aura_forest_troll_regen",
+        "aura_troll_brute_regen",
+        "aura_troll_skater_regen",
+        "mod_troll_skater"
+      ],
+      "fields": [
+        "auras",
+        "skate",
+        "nodes_limit",
+        "speed_factor"
+      ],
+      "animation_states": [
+        "skateRightLeft",
+        "skateUp",
+        "skateDown"
+      ],
+      "notification_ids": [
+        "enemy_troll_brute",
+        "enemy_troll_skater"
+      ],
+      "inputs": [
+        "kr1/enemies.lua",
+        "kr1/game_scripts.lua",
+        "kr1/game_templates.lua"
+      ],
+      "constants": [
+        "TERRAIN_ICE",
+        "F_BLOCK",
+        "F_MOD",
+        "F_ENEMY"
+      ]
+    },
+    "scrat": {
+      "template_ids": [
+        "decal_scrat",
+        "fx_decal_scrat_touch"
+      ],
+      "fields": [
+        "touch_fx"
+      ],
+      "reference_fields": [
+        "touch_fx"
+      ],
+      "local_update_bindings": [
+        "decal_scrat:kr1.level18.decal_scrat.update"
+      ],
+      "callback_templates": [
+        "decal_scrat"
+      ],
+      "script_animation_starts": [
+        "decal_scrat:play",
+        "decal_scrat:end"
+      ],
+      "inputs": [
+        "kr1/generations/kr1/templates/level_018_templates.lua"
+      ]
+    },
+    "ulgukhai": {
+      "template_ids": [
+        "eb_ulgukhai",
+        "aura_ulgukhai_regen",
+        "decal_frozen_mushroom",
+        "decal_troll_burner",
+        "decal_troll_flag"
+      ],
+      "fields": [
+        "shielded_extra_vis_bans",
+        "click_play"
+      ],
+      "script_animation_starts": [
+        "decal_frozen_mushroom:clicked"
+      ],
+      "callback_templates": [
+        "eb_ulgukhai",
+        "decal_frozen_mushroom"
+      ],
+      "inputs": [
+        "kr1/boss.lua",
+        "kr1/boss_scripts.lua",
+        "kr1/game_templates.lua",
+        "kr1/generations/kr1/templates/level_019_templates.lua"
+      ],
+      "constants": [
+        "F_BOSS",
+        "F_ENEMY",
+        "F_MOD",
+        "F_POISON"
+      ]
+    },
+    "rotten": {
+      "template_ids": [
+        "swamp_controller",
+        "enemy_spider_rotten_egg",
+        "enemy_spider_rotten_tiny",
+        "mod_spider_rotten_poison",
+        "mod_spider_rotten_tiny_poison",
+        "aura_swamp_thing_regen",
+        "bomb_swamp_thing",
+        "fx_explosion_rotten_shot"
+      ],
+      "fields": [
+        "graveyard",
+        "auras",
+        "death_spawns"
+      ],
+      "animation_states": [
+        "raise",
+        "shoot"
+      ],
+      "notification_ids": [
+        "enemy_zombie",
+        "enemy_spider_rotten",
+        "enemy_rotten_tree",
+        "enemy_swamp_thing"
+      ],
+      "inputs": [
+        "kr1/enemies.lua",
+        "kr1/game_templates.lua",
+        "kr1/game_scripts.lua"
+      ],
+      "constants": [
+        "F_FRIEND",
+        "F_HERO",
+        "F_ENEMY",
+        "F_MOD",
+        "F_POISON"
+      ]
+    },
+    "greenmuck": {
+      "template_ids": [
+        "eb_greenmuck",
+        "bomb_greenmuck",
+        "s15_rotten_spawner",
+        "decal_swamp_bubble",
+        "decal_demon_portal_big",
+        "fx_demon_portal_out"
+      ],
+      "fields": [
+        "spawn_margin",
+        "spawn_timers",
+        "delayed_play",
+        "fx_out",
+        "shutdown_timeout",
+        "out_nodes"
+      ],
+      "reference_fields": [
+        "fx_out"
+      ],
+      "animation_states": [
+        "shoot"
+      ],
+      "local_update_bindings": [
+        "s15_rotten_spawner:kr1.level15.s15_rotten_spawner.update"
+      ],
+      "callback_templates": [
+        "eb_greenmuck",
+        "s15_rotten_spawner",
+        "decal_demon_portal_big"
+      ],
+      "inputs": [
+        "kr1/boss.lua",
+        "kr1/boss_scripts.lua",
+        "kr1/game_templates.lua",
+        "kr1/generations/kr1/templates/level_015_templates.lua"
+      ],
+      "constants": [
+        "F_BOSS",
+        "F_ENEMY",
+        "F_RANGED",
+        "TERRAIN_LAND"
+      ]
+    },
+    "myconid": {
+      "template_ids": [
+        "eb_myconid",
+        "myconid_spawner",
+        "enemy_rotten_lesser",
+        "aura_rotten_lesser_death",
+        "mod_rotten_lesser_pestilence",
+        "mod_myconid_poison",
+        "fx_myconid_spores"
+      ],
+      "fields": [
+        "spawner_entity",
+        "on_death_spawn_count",
+        "on_death_spawn_wait",
+        "death_spawns"
+      ],
+      "reference_fields": [
+        "spawner_entity",
+        "fx"
+      ],
+      "animation_states": [
+        "spores",
+        "raise"
+      ],
+      "notification_ids": [
+        "enemy_rotten_lesser"
+      ],
+      "callback_templates": [
+        "eb_myconid"
+      ],
+      "inputs": [
+        "kr1/boss.lua",
+        "kr1/boss_scripts.lua",
+        "kr1/enemies.lua",
+        "kr1/game_templates.lua",
+        "kr1/generations/kr1/data/levels/level_022.lua"
+      ],
+      "constants": [
+        "F_BOSS",
+        "F_ENEMY",
+        "F_MOD",
+        "F_POISON"
+      ]
     }
   },
   "controllers": {
@@ -2614,7 +3027,8 @@
     "level06": "res://scripts/battle/controllers/level06.gd",
     "level09": "res://scripts/battle/controllers/level09.gd",
     "level10": "res://scripts/battle/controllers/level10.gd",
-    "level12": "res://scripts/battle/controllers/level12.gd"
+    "level12": "res://scripts/battle/controllers/level12.gd",
+    "level22": "res://scripts/battle/controllers/level22.gd"
   },
   "behaviors": {
     "scripts.enemy_mixed.update": "ground",
@@ -2697,7 +3111,22 @@
     "game_scripts.hero_elora.update": "hero_elora",
     "game_scripts.elora_ice_spike.update": "elora_ice_spike",
     "scripts.aura_chill_elora.update": "elora_chill_aura",
-    "scripts.mod_freeze.update": "freeze_modifier"
+    "scripts.mod_freeze.update": "freeze_modifier",
+    "game_scripts.enemy_troll_skater.update": "troll_skater",
+    "game_scripts.eb_ulgukhai.update": "ulgukhai",
+    "game_scripts.eb_greenmuck.update": "greenmuck",
+    "game_scripts.eb_myconid.update": "myconid",
+    "kr1.level15.s15_rotten_spawner.update": "rotten_spawner",
+    "game_scripts.mod_gulaemon_fly.update": "speed_buff",
+    "scripts.click_play.update": "decal_click_play",
+    "kr1.level18.decal_scrat.update": "decal_scrat",
+    "game_scripts.decal_demon_portal_big.update": "demon_portal_big",
+    "game_scripts.hero_ingvar.update": "hero_ingvar",
+    "game_scripts.aura_ingvar_bear_regenerate.update": "ingvar_bear_regen",
+    "game_scripts.hero_thor.update": "hero_thor",
+    "game_scripts.ray_hero_thor.update": "thor_ray",
+    "game_scripts.mod_hero_thor_chainlightning.update": "thor_chainlightning",
+    "game_scripts.mod_hero_thor_thunderclap.update": "thor_thunderclap"
   },
   "behavior_aliases": {
     "game_scripts.tower_archer.update": "scripts.tower_archer.update",
@@ -2784,7 +3213,12 @@
     "res://scripts/battle/controllers/level12.gd",
     "res://scripts/battle/dove_kingpin.gd",
     "res://scripts/battle/dove_hero_gerald.gd",
-    "res://scripts/battle/dove_hero_elora.gd"
+    "res://scripts/battle/dove_hero_elora.gd",
+    "res://scripts/battle/dove_graveyard.gd",
+    "res://scripts/battle/dove_troll_ice.gd",
+    "res://scripts/battle/dove_rotten.gd",
+    "res://scripts/battle/dove_hero_ingvar.gd",
+    "res://scripts/battle/dove_hero_thor.gd"
   ],
   "callbacks": [
     "game_scripts.aura_apply_mod.insert",
@@ -2920,6 +3354,7 @@
     "scripts.tower_barrack_mercenaries.update",
     "tower_scripts.tower_ranger.update",
     "scripts.arrow_missile.update",
+    "game_scripts.arrow_missile.update",
     "scripts.enemies_spawner.update",
     "scripts.mod_hps.update",
     "scripts.enemy_passive.update",
@@ -2976,7 +3411,30 @@
     "scripts.aura_chill_elora.update",
     "scripts.mod_freeze.insert",
     "scripts.mod_freeze.update",
-    "scripts.mod_freeze.remove"
+    "scripts.mod_freeze.remove",
+    "game_scripts.enemy_troll_skater.update",
+    "game_scripts.eb_ulgukhai.update",
+    "game_scripts.eb_greenmuck.update",
+    "game_scripts.eb_myconid.update",
+    "kr1.level15.s15_rotten_spawner.update",
+    "game_scripts.mod_gulaemon_fly.insert",
+    "game_scripts.mod_gulaemon_fly.update",
+    "game_scripts.mod_gulaemon_fly.remove",
+    "scripts.click_play.update",
+    "kr1.level18.decal_scrat.update",
+    "game_scripts.decal_demon_portal_big.update",
+    "game_scripts.hero_ingvar.update",
+    "game_scripts.hero_ingvar.level_up",
+    "game_scripts.hero_ingvar.get_info",
+    "game_scripts.aura_ingvar_bear_regenerate.update",
+    "game_scripts.hero_thor.update",
+    "game_scripts.hero_thor.level_up",
+    "game_scripts.hero_thor.chain_side_effect",
+    "game_scripts.ray_hero_thor.update",
+    "game_scripts.mod_hero_thor_chainlightning.update",
+    "game_scripts.mod_hero_thor_thunderclap.update",
+    "scripts.mod_track_target.insert",
+    "scripts.hero_basic.get_info"
   ],
   "runtime_callbacks": {
     "missile_bfg": {
@@ -3008,6 +3466,24 @@
     },
     "decal_s17_barricade": {
       "update": "kr1.level17.decal_s17_barricade.update"
+    },
+    "eb_ulgukhai": {
+      "update": "game_scripts.eb_ulgukhai.update"
+    },
+    "eb_greenmuck": {
+      "update": "game_scripts.eb_greenmuck.update"
+    },
+    "eb_myconid": {
+      "update": "game_scripts.eb_myconid.update"
+    },
+    "s15_rotten_spawner": {
+      "update": "kr1.level15.s15_rotten_spawner.update"
+    },
+    "decal_scrat": {
+      "update": "kr1.level18.decal_scrat.update"
+    },
+    "decal_demon_portal_big": {
+      "update": "game_scripts.decal_demon_portal_big.update"
     }
   },
   "runtime_dependencies": {
@@ -3118,6 +3594,48 @@
       "kingpin_damage_aura",
       "mod_kingpin_heal_self",
       "mod_kingpin_heal_others"
+    ],
+    "enemy_troll_brute": [
+      "aura_troll_brute_regen"
+    ],
+    "enemy_troll_skater": [
+      "aura_troll_skater_regen",
+      "mod_troll_skater"
+    ],
+    "eb_ulgukhai": [
+      "aura_ulgukhai_regen"
+    ],
+    "decal_scrat": [
+      "fx_decal_scrat_touch"
+    ],
+    "swamp_controller": [
+      "enemy_zombie",
+      "enemy_swamp_thing"
+    ],
+    "enemy_spider_rotten": [
+      "enemy_spider_rotten_egg",
+      "enemy_spider_rotten_tiny",
+      "mod_spider_rotten_poison"
+    ],
+    "enemy_swamp_thing": [
+      "aura_swamp_thing_regen",
+      "bomb_swamp_thing"
+    ],
+    "enemy_rotten_lesser": [
+      "aura_rotten_lesser_death",
+      "mod_rotten_lesser_pestilence"
+    ],
+    "s15_rotten_spawner": [
+      "enemy_rotten_tree"
+    ],
+    "eb_greenmuck": [
+      "bomb_greenmuck"
+    ],
+    "eb_myconid": [
+      "myconid_spawner",
+      "enemy_rotten_lesser",
+      "mod_myconid_poison",
+      "fx_myconid_spores"
     ]
   },
   "combat_heroes": {
@@ -3132,6 +3650,12 @@
     },
     "hero_elora": {
       "folder": "hero_elora_combat"
+    },
+    "hero_ingvar": {
+      "folder": "hero_ingvar_combat"
+    },
+    "hero_thor": {
+      "folder": "hero_thor_combat"
     }
   },
   "encyclopedia": {
@@ -3269,6 +3793,55 @@
         "path": [
           "unit",
           "explode_when_silenced_death"
+        ],
+        "value": true
+      }
+    ],
+    "eb_ulgukhai": [
+      {
+        "path": [
+          "unit",
+          "fade_time_after_death"
+        ],
+        "value": 2
+      }
+    ],
+    "eb_greenmuck": [
+      {
+        "path": [
+          "unit",
+          "fade_time_after_death"
+        ],
+        "value": 2
+      }
+    ],
+    "eb_myconid": [
+      {
+        "path": [
+          "unit",
+          "fade_time_after_death"
+        ],
+        "value": 4
+      },
+      {
+        "path": [
+          "on_death_spawn_count"
+        ],
+        "value": 12
+      }
+    ],
+    "enemy_rotten_lesser": [
+      {
+        "path": [
+          "unit",
+          "hide_after_death"
+        ],
+        "value": true
+      },
+      {
+        "path": [
+          "unit",
+          "disintegrate_when_silenced_death"
         ],
         "value": true
       }

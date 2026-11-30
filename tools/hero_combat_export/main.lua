@@ -54,6 +54,11 @@ function love.load()
       local c=assert(barrack_lua:find('tt = RT("mod_paladin_silence"',1,true))
       local d=assert(barrack_lua:find('\ntt = ',c+1,true))
       chunk("kr1/barrack_towers.lua",'local tt;local scripts=require("game_scripts");'..barrack_lua:sub(c,d-1))
+    elseif hero_id=="hero_thor" then
+      local eng_lua=read("kr1/engineer_towers.lua")
+      local a=assert(eng_lua:find('tt = RT("ray_tesla"',1,true))
+      local b=assert(eng_lua:find('\nlocal tower_dwaarp',a+1,true))
+      chunk("kr1/engineer_towers.lua",'local bit=require("bit");local bor=bit.bor;local tt;local scripts=require("game_scripts");'..eng_lua:sub(a,b-1))
     end
     local registry=require("heroes.registry")
     registry:init();registry:ensure_template(hero_id)
@@ -87,6 +92,22 @@ function love.load()
       names[el.main_script.update]="game_scripts.hero_elora.update"
       names[el.hero.fn_level_up]="game_scripts.hero_elora.level_up"
       names[E:get_template("elora_ice_spike").main_script.update]="game_scripts.elora_ice_spike.update"
+    elseif hero_id=="hero_ingvar" then
+      inputs["kr1/heroes/hero_ingvar/sounds.lua"]=true
+      local ing=E:get_template("hero_ingvar")
+      names[ing.main_script.update]="game_scripts.hero_ingvar.update"
+      names[ing.hero.fn_level_up]="game_scripts.hero_ingvar.level_up"
+      names[ing.info.fn]="game_scripts.hero_ingvar.get_info"
+      names[E:get_template("aura_ingvar_bear_regenerate").main_script.update]="game_scripts.aura_ingvar_bear_regenerate.update"
+    elseif hero_id=="hero_thor" then
+      inputs["kr1/heroes/hero_thor/sounds.lua"]=true
+      local th=E:get_template("hero_thor")
+      names[th.main_script.update]="game_scripts.hero_thor.update"
+      names[th.hero.fn_level_up]="game_scripts.hero_thor.level_up"
+      names[th.melee.attacks[2].side_effect]="game_scripts.hero_thor.chain_side_effect"
+      names[E:get_template("ray_hero_thor").main_script.update]="game_scripts.ray_hero_thor.update"
+      names[E:get_template("mod_hero_thor_chainlightning").main_script.update]="game_scripts.mod_hero_thor_chainlightning.update"
+      names[E:get_template("mod_hero_thor_thunderclap").main_script.update]="game_scripts.mod_hero_thor_thunderclap.update"
     else
       error("Unsupported hero_id: "..tostring(hero_id))
     end
@@ -103,8 +124,8 @@ function love.load()
       if type(v)~="table" then return v end
       local out={}; for k,value in pairs(v) do out[k]=clean(value) end;return out
     end
-    local fields={"template_name","render","health","health_bar","motion","unit","soldier","melee","ranged","timed_attacks","sound_events","ui","regen","tween","info","vis","hero","nav_grid","modifier","stun","aura","bullet","particle_system","extra_arrows","extra_arrows_range","fn_level_up","dodge","courage","reinforcement","controable","controable_other","slow","custom_offsets","custom_suffixes","custom_animations","run_particles_name","spike_1_anchor_y","freeze_decal_name"}
-    local refs={hit_aura=true,hit_fx=true,hit_decal=true,hit_blood_fx=true,fx=true,mod=true,tombstone_decal=true,bullet=true,entity=true,particles_name=true,miss_fx=true,miss_fx_water=true,run_particles_name=true}
+    local fields={"template_name","render","health","health_bar","motion","unit","soldier","melee","ranged","timed_attacks","sound_events","ui","regen","tween","info","vis","hero","nav_grid","modifier","stun","aura","auras","bullet","particle_system","extra_arrows","extra_arrows_range","fn_level_up","dodge","courage","reinforcement","controable","controable_other","slow","custom_offsets","custom_suffixes","custom_animations","run_particles_name","spike_1_anchor_y","freeze_decal_name","lightning_heal","chainlightning","thunderclap","dps","image_width","bounce_scale_y","bounce_scale_y_factor","stun_chance"}
+    local refs={hit_aura=true,hit_fx=true,hit_decal=true,hit_blood_fx=true,fx=true,mod=true,mod_stun=true,mod_fx=true,tombstone_decal=true,bullet=true,entity=true,particles_name=true,miss_fx=true,miss_fx_water=true,run_particles_name=true}
     local out={templates={},behaviors={},dependencies={},callbacks={},inputs=inputs}
     local function export(id)
       if out.templates[id] then return end
@@ -116,6 +137,9 @@ function love.load()
       out.callbacks[id]={}
       for key,fn in pairs(t.main_script or {}) do if type(fn)=="function" then out.callbacks[id][key]=clean(fn) end end
       local found={}
+      if t.auras and t.auras.list then
+        for _,a in ipairs(t.auras.list) do if type(a.name)=="string" and a.name~="" then found[a.name]=true end end
+      end
       local function visit(v)
         if type(v)~="table" then return end
         for k,child in pairs(v) do if refs[k] and type(child)=="string" and child~="" then found[child]=true end; visit(child) end

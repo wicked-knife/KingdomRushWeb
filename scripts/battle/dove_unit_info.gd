@@ -15,14 +15,15 @@ static func snapshot(unit: Dictionary, templates: Dictionary, strings: Dictionar
 	var t: Dictionary = unit.get("combat_template",templates[unit.template])
 	var info: Dictionary = t.get("info", {})
 	var name_key: String = str(info.get("i18n_key", str(unit.template).to_upper())) + "_NAME"
-	var attack: Dictionary = t.get("melee", {}).get("attacks", [{}])[0]
+	var melee_attacks: Array = t.get("melee", {}).get("attacks", [{}])
+	var attack: Dictionary = melee_attacks[2] if unit.get("is_bear", false) and melee_attacks.size() >= 3 else melee_attacks[0]
 	var damage_min := float(attack.get("damage_min", 0)) + float(unit.get("melee_damage_min_bonus", 0))
 	var damage_max := float(attack.get("damage_max", 0)) + float(unit.get("melee_damage_max_bonus", 0))
 	var cooldown: Variant = attack.get("cooldown", 0)
 	var ranged_min := 0.0
 	var ranged_max := 0.0
 	var ranged_cooldown := 0.0
-	if t.has("ranged"):
+	if t.has("ranged") and not unit.get("is_bear", false):
 		for ra: Dictionary in t.ranged.get("attacks", []):
 			if not ra.get("disabled", false) and ra.has("bullet") and templates.has(ra.bullet):
 				var rb: Dictionary = templates[ra.bullet].bullet

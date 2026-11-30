@@ -30,8 +30,29 @@ static func step(sim, projectile: Dictionary, bullet: Dictionary, role: String) 
 		projectile.merge(sim.Projectile.sample(projectile, bullet, (sim.tick - projectile.at) / 30.0), true)
 		if sim.tick - projectile.at < projectile.duration - 1: return true
 		projectile.done = true
-		sim.pending_entities.append({"kind": "spawner", "template": bullet.hit_payload, "pos": projectile.to, "owner": projectile.get("owner", 0), "level": projectile.get("payload_level", 0)})
-		sim.event.emit("sound", {"id": sim.templates[projectile.template].sound_events.hit})
+		if bullet.has("hit_payload") and str(bullet.hit_payload) != "":
+			sim.pending_entities.append({"kind": "spawner", "template": bullet.hit_payload, "pos": projectile.to, "owner": projectile.get("owner", 0), "level": projectile.get("payload_level", 0)})
+		elif float(bullet.get("damage_radius", 0.0)) > 0.0:
+			var radius: float = float(bullet.damage_radius)
+			var center: Vector2 = projectile.to
+			var df: float = float(projectile.get("damage_factor", 1.0))
+			for soldier: Dictionary in sim.soldiers:
+				if soldier.hp <= 0 or not Targets.matches(sim, soldier, bullet, true): continue
+				if sim.distance(soldier.pos, center) > radius: continue
+				if sim.Heroes.try_dodge(sim, soldier, {}, bullet, true): continue
+				var dmg_val: float
+				if bullet.get("damage_decay_random", false):
+					dmg_val = sim.rng.randf_range(float(bullet.damage_min), float(bullet.damage_max))
+				else:
+					var dist_factor: float = clampf(sim.distance(soldier.pos, projectile.pos) / radius, 0.0, 1.0)
+					dmg_val = lerpf(float(bullet.damage_max), float(bullet.damage_min), dist_factor)
+				sim.damage(soldier, dmg_val * df, int(bullet.damage_type))
+				if bullet.has("mod") and str(bullet.mod) != "":
+					sim.modifiers.apply(sim, str(bullet.mod), soldier, 1, str(projectile.get("source", 0)), -1, df)
+			sim.add_effect(str(bullet.get("hit_fx", "")), center)
+			sim.add_effect(str(bullet.get("hit_decal", "")), center)
+		var snds: Dictionary = sim.templates[projectile.template].get("sound_events", {})
+		if snds.has("hit"): sim.event.emit("sound", {"id": snds.hit})
 		return true
 	if role != "enemy_missile": return false
 	if not projectile.has("missile_phase"):

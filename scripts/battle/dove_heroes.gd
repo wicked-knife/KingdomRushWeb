@@ -8,9 +8,13 @@ const Malik = preload("res://scripts/battle/dove_hero_malik.gd")
 const Alleria = preload("res://scripts/battle/dove_hero_alleria.gd")
 const Gerald = preload("res://scripts/battle/dove_hero_gerald.gd")
 const Elora = preload("res://scripts/battle/dove_hero_elora.gd")
+const Ingvar = preload("res://scripts/battle/dove_hero_ingvar.gd")
+const Thor = preload("res://scripts/battle/dove_hero_thor.gd")
 var fissures: Array = []
 var ice_spikes: Array = []
 var chill_auras: Array = []
+var thor_chains: Array = []
+var thor_thunderclaps: Array = []
 
 static func attack_order(attacks: Array) -> Array:
 	var rows: Array = []
@@ -44,6 +48,8 @@ func reset(sim) -> void:
 	fissures.clear()
 	ice_spikes.clear()
 	chill_auras.clear()
+	thor_chains.clear()
+	thor_thunderclaps.clear()
 	var selected: Array = sim.data.get("battle_heroes", [])
 	for hero_index in range(selected.size()):
 		var name: String = str(selected[hero_index])
@@ -67,6 +73,10 @@ func reset(sim) -> void:
 			Gerald.init_hero(hero, t)
 		elif name == "hero_elora":
 			Elora.init_hero(hero, t, attack_order(t.ranged.attacks))
+		elif name == "hero_ingvar":
+			Ingvar.init_hero(hero, t)
+		elif name == "hero_thor":
+			Thor.init_hero(hero, t)
 		hero.dest = point
 		hero.rally_center = point
 		hero.rallying = false
@@ -90,6 +100,9 @@ static func _levelup_state(sim, hero: Dictionary) -> String:
 	return "levelup"
 
 static func animation_ticks(sim, hero: Dictionary, state: String) -> int:
+	var pfx: String = str(hero.get("prefix", ""))
+	if not pfx.is_empty() and sim.animations.has(pfx + "_" + state):
+		return Anim.duration(sim.animations, pfx + "_" + state)
 	return Anim.duration(sim.animations, Anim.key(sim.templates[hero.template].render.sprites[0], state))
 
 static func voice(sim, t: Dictionary, event: String) -> void:
@@ -101,6 +114,8 @@ static func level_up(sim, hero: Dictionary) -> void:
 		"hero_alleria": Alleria.level_up(sim, hero)
 		"hero_gerald": Gerald.level_up(sim, hero)
 		"hero_elora": Elora.level_up(sim, hero)
+		"hero_ingvar": Ingvar.level_up(sim, hero)
+		"hero_thor": Thor.level_up(sim, hero)
 
 static func try_dodge(sim, defender: Dictionary, attacker: Dictionary, attack: Dictionary, is_ranged: bool = false) -> bool:
 	if defender.is_empty() or defender.hp <= 0: return false
@@ -160,6 +175,14 @@ func step(sim, hero: Dictionary) -> void:
 	if hero.template == "hero_alleria" and hero.hero_phase == "callofwild":
 		Alleria.step_callofwild(sim, hero, t)
 		return
+	if hero.template == "hero_ingvar":
+		Ingvar.step_bear_regen(sim, hero)
+		if hero.hero_phase == "to_bear":
+			Ingvar.step_to_bear(sim, hero)
+			return
+		if hero.hero_phase == "to_viking":
+			Ingvar.step_to_viking(sim, hero, t)
+			return
 	if hero.hp <= 0 or hero.hero_phase == "respawn":
 		death_step(sim, hero, t)
 		return
@@ -216,12 +239,18 @@ func step(sim, hero: Dictionary) -> void:
 		if hero.hero_phase == "ice_storm": Elora.step_ice_storm(sim, hero, t, ice_spikes); return
 		if hero.hero_phase == "chill": Elora.step_chill(sim, hero, t, chill_auras); return
 		if hero.hero_phase == "ranged": Elora.step_ranged(sim, hero, t); return
+	if hero.template == "hero_ingvar":
+		if hero.hero_phase == "ancestors": Ingvar.step_ancestors(sim, hero, t); return
+		if hero.hero_phase == "bear_attack": Ingvar.step_bear_attack(sim, hero, t); return
+	if hero.template == "hero_thor":
+		if hero.hero_phase == "thunderclap": Thor.step_thunderclap(sim, hero, t); return
 	if update_xp(sim, hero):
-		var lvl_anim := _levelup_state(sim, hero)
-		hero.hero_phase = "levelup"
-		hero.busy_until = sim.tick + animation_ticks(sim, hero, lvl_anim)
-		sim._state(hero, lvl_anim, true)
-		return
+		if not hero.get("is_bear", false):
+			var lvl_anim := _levelup_state(sim, hero)
+			hero.hero_phase = "levelup"
+			hero.busy_until = sim.tick + animation_ticks(sim, hero, lvl_anim)
+			sim._state(hero, lvl_anim, true)
+			return
 	if hero.template == "hero_alleria" and Alleria.try_callofwild(sim, hero, t):
 		return
 	if hero.template == "hero_gerald":
@@ -231,6 +260,11 @@ func step(sim, hero: Dictionary) -> void:
 		if Elora.try_ice_storm(sim, hero, t): return
 		if Elora.try_chill(sim, hero, t): return
 		if int(hero.target) != 0 and Elora.try_ranged(sim, hero, t): return
+	if hero.template == "hero_ingvar":
+		if Ingvar.try_bear(sim, hero, t): return
+		if Ingvar.try_ancestors(sim, hero, t): return
+	if hero.template == "hero_thor":
+		if Thor.try_thunderclap(sim, hero, t): return
 	var target: Dictionary = sim.unit_by_id(int(hero.target))
 	if target.is_empty() or target.hp <= 0 or not hero.id in target.blockers or not Targets.matches(sim, target, {"vis_flags": 1, "vis_bans": 256}):
 		sim._unblock(hero)
@@ -252,6 +286,8 @@ func step(sim, hero: Dictionary) -> void:
 		var index := choose_attack(sim, hero, target, t)
 		if index >= 0:
 			var attack: Dictionary = t.melee.attacks[index]
+			if hero.template == "hero_ingvar" and Ingvar.start_bear_attack(sim, hero, target, t, index):
+				return
 			if attack.has("xp_from_skill"): gain_skill_xp(hero, attack.xp_from_skill)
 			hero.pending = {"index": index, "target": target.id, "started": sim.tick, "at": sim.tick + sim.source_wait_ticks(sim.tick, float(attack.hit_time)), "resolved": false}
 			hero.hero_phase = "attack"
@@ -300,6 +336,14 @@ static func death_step(sim, hero: Dictionary, t: Dictionary) -> void:
 		hero.can_click = false
 		hero.pending = {}
 		hero.move_immune = 0
+		if hero.template == "hero_ingvar":
+			hero.is_bear = false
+			hero.prefix = "hero_ingvar"
+			hero.immune_to = 0
+			t.melee.attacks[0].disabled = false
+			t.melee.attacks[1].disabled = false
+			t.melee.attacks[2].disabled = true
+			t.sound_events.change_rally_point = t.sound_events.change_rally_point_viking
 		hero.vis = t.vis.duplicate(true)
 		Elora.sync_frost_layer(hero, false)
 		sim._unblock(hero)
@@ -341,13 +385,23 @@ static func death_step(sim, hero: Dictionary, t: Dictionary) -> void:
 		sim._state(hero, "respawn", true)
 		voice(sim, t, "respawn")
 
+func apply_thor_mod(sim, template: String, target: Dictionary, level: int, source: String) -> bool:
+	if template == "mod_hero_thor_chainlightning":
+		return Thor.apply_chainlightning(sim, target, level, source, thor_chains)
+	if template == "mod_hero_thor_thunderclap":
+		return Thor.apply_thunderclap(sim, target, level, source, thor_thunderclaps)
+	return false
+
 func step_auras(sim) -> void:
 	Malik.step_auras(sim, fissures)
 	Elora.step_ice_spikes(sim, ice_spikes)
 	Elora.step_chill_auras(sim, chill_auras)
+	Thor.step_chains(sim, thor_chains)
+	Thor.step_thunderclaps(sim, thor_thunderclaps)
 
 func queue(view) -> void:
 	Elora.queue(view, ice_spikes, chill_auras)
+	Thor.queue(view, thor_thunderclaps)
 
 func step_wildcat(sim, pet: Dictionary) -> void:
 	Alleria.step_wildcat(sim, pet)

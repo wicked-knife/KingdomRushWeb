@@ -226,7 +226,7 @@ func _draw() -> void:
 		# motionless copies behind after the actual guards move or die.
 		if sim.templates[e.template].has("soldier") or sim.templates[e.template].has("enemy"): continue
 		if e.get("render.sprites[1].name","") == sim.data.level.background: continue
-		if sim.templates[e.template].has("delayed_play") or sim.templates[e.template].template_name in ["decal_fish", "decal_fredo", "decal_s17_barricade"]: continue
+		if sim.templates[e.template].has("delayed_play") or sim.templates[e.template].has("click_play") or sim.templates[e.template].has("graveyard") or sim.templates[e.template].template_name in ["decal_fish", "decal_fredo", "decal_s17_barricade", "decal_scrat", "decal_demon_portal_big", "s15_rotten_spawner"]: continue
 		if sim.templates[e.template].has("particle_system") or sim.templates[e.template].has("tunnel") or sim.templates[e.template].template_name == "decal_tunnel_light": continue
 		if sim.templates[e.template].template_name=="veznan_portal":continue
 		_queue_template(e.template, Simulation.vec(e.pos))
@@ -284,7 +284,7 @@ func _draw() -> void:
 		if target.is_empty() or target.hp <= 0 or target.get("hidden", false): continue
 		# The original lifecycle hides older duplicate poison sprites.
 		if not modifier.get("visible",true) or not sim.templates[modifier.template].has("render"): continue
-		_queue_template(modifier.template, target.pos, modifier.state, modifier.at, target.flip, false, 1, false, "", {"sprite_z": int(sim.templates[target.template].render.sprites[0].z) if modifier.template=="mod_ray_tesla" else int(sim.templates[modifier.template].render.sprites[0].get("z",3000)), "sprite_offset": Vector2.ZERO if modifier.template == "mod_thorn" or not sim.templates[modifier.template].modifier.get("use_mod_offset",true) else Simulation.vec(sim.unit_template(target).unit.mod_offset), "prefix":modifier.prefix,"sprite_scale":modifier.scale,"playback_loop":modifier.phase == "loop" and sim.templates[modifier.template].render.sprites[0].get("loop",true)})
+		_queue_template(modifier.template, target.pos, modifier.state, modifier.at, target.flip, false, 1, false, "", {"sprite_z": int(sim.templates[target.template].render.sprites[0].z) if modifier.template in ["mod_ray_tesla","mod_ray_hero_thor"] else int(sim.templates[modifier.template].render.sprites[0].get("z",3000)), "sprite_offset": Vector2.ZERO if modifier.template == "mod_thorn" or not sim.templates[modifier.template].modifier.get("use_mod_offset",true) else Simulation.vec(sim.unit_template(target).unit.mod_offset), "prefix":modifier.prefix,"sprite_scale":modifier.scale,"playback_loop":modifier.phase == "loop" and sim.templates[modifier.template].render.sprites[0].get("loop",true)})
 	feedback.queue_markers()
 	draw_list.sort_custom(func(a, b):
 		if a.z != b.z: return a.z < b.z
@@ -366,8 +366,10 @@ func _queue_template(template_name: String, point: Vector2, state: String = "", 
 			playback.loop = state not in ["attack", "attack2", "holystrike", "healing", "death", "play", "shoot", "ranged_attack", "heal", "jump", "small", "medium", "large"]
 			var shoot_angles: Array = sprite.get("angles", {}).get("shoot", [])
 			if state == "shoot" and not shoot_angles.is_empty(): playback.state = shoot_angles[0 if up else mini(1, shoot_angles.size() - 1)]
-			if state in ["attack", "attack2", "holystrike", "healing"] and int(playback.elapsed) >= SpriteAnimation.duration(animations, SpriteAnimation.key(sprite, state)):
-				playback.state = "idle"; playback.loop = true
+			if state in ["attack", "attack2", "holystrike", "healing"]:
+				var state_key: String = (str(playback.prefix) + "_" + state) if playback.has("prefix") and animations.has(str(playback.prefix) + "_" + state) else SpriteAnimation.key(sprite, state)
+				if int(playback.elapsed) >= SpriteAnimation.duration(animations, state_key):
+					playback.state = "idle"; playback.loop = true
 		if runtime.has("playback_loop") and not layer.has("loop"): playback.loop = runtime.playback_loop
 		if sprite.has("hide_after_runs") and int(playback.elapsed)>=SpriteAnimation.duration(animations,SpriteAnimation.key(sprite,playback.state))*int(sprite.hide_after_runs):continue
 		if template.has("reinforcement") and template.get("info", {}).has("portrait_idxs"): playback.prefix = "%s_%d" % [template_name, variant]
@@ -385,7 +387,7 @@ func _queue_template(template_name: String, point: Vector2, state: String = "", 
 		var sprite_scale: Vector2 = runtime.get("sprite_scale", Simulation.vec(sprite.get("scale", {"x": 1, "y": 1})))
 		var tween: Dictionary = template.get("tween", {})
 		var clicked: bool = runtime.has("clicked_at") and sim.tick - int(runtime.clicked_at) <= 6
-		if not tween.get("disabled", false) or clicked:
+		if not runtime.get("skip_tween", false) and (not tween.get("disabled", false) or clicked):
 			var seconds: float = (sim.tick - int(runtime.clicked_at) if clicked else sim.tick - int(runtime.get("born_at", at))) / 30.0
 			for property: Dictionary in tween.get("props", []):
 				if property.get("disabled",false):continue
@@ -501,8 +503,10 @@ func _gui_input(input: InputEvent) -> void:
 	selected = ""
 	for decal: Dictionary in sim.decals:
 		if decal.removed or decal.hidden: continue
-		if not decal.get("fredo", false) and not sim.templates[decal.template].get("delayed_play", {}).has("required_clicks"): continue
+		var clickable: bool = decal.get("fredo", false) or decal.get("scrat", false) or decal.get("click_play", false) or sim.templates[decal.template].get("delayed_play", {}).has("required_clicks")
+		if not clickable: continue
 		if decal.get("fredo", false) and decal.get("releasing", false): continue
+		if decal.get("scrat", false) and decal.get("phase", "idle") != "idle": continue
 		var area: Dictionary = sim.templates[decal.template].ui.click_rect
 		if Rect2(decal.pos + Simulation.vec(area.pos), Simulation.vec(area.size)).has_point(world_point):
 			sim.command("decal_click", {"id": decal.id}); return

@@ -37,6 +37,7 @@ package.loaded.i18n={cjk=function(_,a) return a end}
 package.loaded["all.rally_utils"]=functions("rally_utils")
 package.loaded.achievements=functions("achievements")
 package.loaded.level_utils=functions("level_utils")
+package.loaded.path_db=functions("path_db")
 local U={fts=function(v) return v/30 end}
 U.set_terrain_style=function(e,style)
   e.tower.terrain_style=style
@@ -146,7 +147,7 @@ local function run()
     local out={};for k,value in pairs(v) do out[k]=clean(value) end;return out
   end
   local fields=spec.export.fields
-  local out={templates={},behaviors={},dependencies={},callbacks={},inputs=loaded_inputs,constants={FPS=FPS,ASPECT=ASPECT,TERRAIN_LAND=TERRAIN_LAND,TERRAIN_NOWALK=TERRAIN_NOWALK,DAMAGE_PHYSICAL=DAMAGE_PHYSICAL,DAMAGE_MAGICAL=DAMAGE_MAGICAL,DAMAGE_EXPLOSION=DAMAGE_EXPLOSION,DAMAGE_TRUE=DAMAGE_TRUE}}
+  local out={templates={},behaviors={},dependencies={},callbacks={},inputs=loaded_inputs,constants={FPS=FPS,ASPECT=ASPECT,TERRAIN_LAND=TERRAIN_LAND,TERRAIN_NOWALK=TERRAIN_NOWALK,TERRAIN_ICE=TERRAIN_ICE,DAMAGE_PHYSICAL=DAMAGE_PHYSICAL,DAMAGE_MAGICAL=DAMAGE_MAGICAL,DAMAGE_EXPLOSION=DAMAGE_EXPLOSION,DAMAGE_TRUE=DAMAGE_TRUE}}
   out.constants.spatial_cell_size=SPATIAL_HASH_CELL_SIZE
   local lu_src=read("all/level_utils.lua"); loaded_inputs["all/level_utils.lua"]=true
   local margin_block=assert(lu_src:match("LU%.DEFAULT_SPATIAL_MARGIN%s*=%s*(%b{})"))
@@ -206,7 +207,7 @@ local function run()
         if type(fn)=="function" then out.callbacks[id][key]=assert(behavior_names[fn],spec.folder..": "..id..".main_script."..key.." -> unmapped source callback") end
       end
     end
-    if (t.entity and t.cooldown_after) or t.graveyard or t.modifier or t.aura or t.spawner or t.fireball_count or t.enemy or t.soldier or t.bullet or t.unfreeze_upgrade_to or (t.tower and not t.tower_holder) then
+    if (t.entity and (t.cooldown_after or t.spawn_timers)) or t.graveyard or t.modifier or t.aura or t.spawner or t.fireball_count or t.enemy or t.soldier or t.bullet or t.unfreeze_upgrade_to or (t.tower and not t.tower_holder) then
       local fn=t.main_script and (t.main_script.update or t.main_script.insert)
       assert(fn and behavior_names[fn],spec.folder..": "..id.." has an unmapped behavior")
       out.behaviors[id]=behavior_names[fn]

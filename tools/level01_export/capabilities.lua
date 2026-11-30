@@ -26,6 +26,39 @@ local adapters = {}
     ctx.chunk("kr1/boss.lua",header..text:sub(a,b-1))
     for _,id in ipairs({"kingpin_damage_aura","mod_kingpin_heal_others","mod_kingpin_heal_self"}) do ctx.template(id) end
   end
+  adapters.troll_ice = function(ctx)
+    for _,id in ipairs({"aura_forest_troll_regen","aura_troll_brute_regen","aura_troll_skater_regen","mod_troll_skater"}) do ctx.template(id) end
+  end
+  adapters.scrat = function(ctx)
+    ctx.template("fx_decal_scrat_touch")
+  end
+  adapters.ulgukhai = function(ctx)
+    local text=ctx.read("kr1/boss.lua")
+    local header=text:sub(1,assert(text:find('tt = RT(',1,true))-1)
+    local a=assert(text:find('tt = RT("eb_ulgukhai"',1,true))
+    local b=assert(text:find('tt = RT("eb_moloch"',a,true))
+    ctx.chunk("kr1/boss.lua",header..text:sub(a,b-1))
+    ctx.template("aura_ulgukhai_regen")
+  end
+  adapters.rotten = function(ctx)
+    for _,id in ipairs({"swamp_controller","enemy_spider_rotten_egg","aura_swamp_thing_regen","bomb_swamp_thing","fx_explosion_rotten_shot"}) do ctx.template(id) end
+  end
+  adapters.greenmuck = function(ctx)
+    local text=ctx.read("kr1/boss.lua")
+    local header=text:sub(1,assert(text:find('tt = RT(',1,true))-1)
+    local a=assert(text:find('tt = RT("eb_greenmuck"',1,true))
+    local b=assert(text:find('tt = RT("eb_kingpin"',a,true))
+    ctx.chunk("kr1/boss.lua",header..text:sub(a,b-1))
+    for _,id in ipairs({"bomb_greenmuck","decal_demon_portal_big","fx_demon_portal_out"}) do ctx.template(id) end
+  end
+  adapters.myconid = function(ctx)
+    local text=ctx.read("kr1/boss.lua")
+    local header=text:sub(1,assert(text:find('tt = RT(',1,true))-1)
+    local a=assert(text:find('tt = RT("eb_myconid"',1,true))
+    local b=assert(text:find('tt = RT("eb_blackburn"',a,true))
+    ctx.chunk("kr1/boss.lua",header..text:sub(a,b-1))
+    for _,id in ipairs({"myconid_spawner","aura_rotten_lesser_death","mod_rotten_lesser_pestilence","mod_myconid_poison","fx_myconid_spores"}) do ctx.template(id) end
+  end
   adapters.tesla = function(ctx)
     local text=ctx.read("kr1/engineer_towers.lua")
     local header=text:sub(1,assert(text:find('tt = RT(',1,true))-1)

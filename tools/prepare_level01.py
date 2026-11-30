@@ -101,9 +101,11 @@ def prepare(source, love, level_id=1, reuse_resources=False, defer_atlas=False):
         data["templates"].pop(name, None)
         data["behaviors"].pop(name, None)
         data["dependencies"].pop(name, None)
+    data["waves"].setdefault("lives", 20)
     for mode, variant in data["modes"].items():
         variant["layout"]=copy.deepcopy(data["layout"])
         variant["layout"]["entities_list"]=[e for e in variant["layout"]["entities_list"] if e.get("editor.game_mode",0) in (0,int(mode))]
+        variant["waves"].setdefault("lives", 1)
         assert variant["waves"]["lives"] == 1
         assert len(variant["waves"]["groups"]) == (6 if mode == "2" else 1)
     data["layout"]["entities_list"]=[e for e in data["layout"]["entities_list"] if e.get("editor.game_mode",0) in (0,1)]

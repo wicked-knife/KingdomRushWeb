@@ -53,6 +53,8 @@ static func hit(sim, hero: Dictionary, target: Dictionary, attack: Dictionary) -
 	hero.hero.xp_queued += applied * float(attack.get("xp_gain_factor", 0))
 	if attack.has("mod") and (not attack.has("mod_chance") or sim.rng.randf() < float(attack.mod_chance)):
 		sim.modifiers.apply(sim, attack.mod, target, maxi(1, int(attack.get("level", 1))), str(hero.id))
+	if str(attack.get("side_effect", "")) == "game_scripts.hero_thor.chain_side_effect":
+		sim.heroes.Thor.chain_side_effect(hero)
 
 static func attack_step(sim, hero: Dictionary, t: Dictionary, fissures: Array) -> void:
 	if hero.pending.is_empty():
@@ -79,8 +81,9 @@ static func attack_step(sim, hero: Dictionary, t: Dictionary, fissures: Array) -
 				if attack.has(key): sim.add_effect(attack[key], point)
 		elif not target.is_empty() and target.hp > 0 and hero.id in target.blockers:
 			var dodge: Dictionary = sim.templates[target.template].get("dodge", {})
-			if dodge.is_empty() or int(target.get("stun_count", 0)) > 0 or not sim.templates[target.template].enemy.get("can_do_magic", true) or sim.rng.randf() > float(dodge.chance):
+			if dodge.is_empty() or (int(attack.damage_type) & 33554432) != 0 or int(target.get("stun_count", 0)) > 0 or not sim.templates[target.template].enemy.get("can_do_magic", true) or sim.rng.randf() > float(dodge.chance):
 				hit(sim, hero, target, attack)
+				if attack.has("hit_decal"): sim.add_effect(str(attack.hit_decal), point)
 	if sim.tick >= int(hero.busy_until):
 		hero.pending = {}
 		hero.hero_phase = "active"

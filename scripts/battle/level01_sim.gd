@@ -30,6 +30,7 @@ var snow := Snow.new()
 var wasteland := Behaviors.Wasteland.new()
 var jt := Behaviors.Jt.new()
 var veznan := Behaviors.Veznan.new()
+var rotten := Behaviors.Rotten.new()
 var base_templates: Dictionary
 var base_rules: Dictionary
 var controller: RefCounted
@@ -155,6 +156,11 @@ func reset(seed_value: int = 1) -> void:
 				tower.template = e.template; tower.type = "barrack" if templates[e.template].has("barrack") else str(templates[e.template].tower.type)
 				tower.inserted = true # Preplaced towers have no purchased investment or insertion sound.
 				if templates[e.template].has("unfreeze_upgrade_to"): tower.terrain_base = false
+				if behaviors.role(e.template) == "mercenary" and not str(e.template).begins_with("tower_sasquash"):
+					Behaviors.Elf.initialize(tower)
+				elif templates[e.template].has("barrack"):
+					var cap: int = int(templates[e.template].barrack.get("max_soldiers", 3))
+					while tower.slots.size() < cap: tower.slots.append(0)
 			towers.append(tower)
 		elif templates.has(e.template) and templates[e.template].has("soldier"):
 			var soldier := _soldier(e.template, "", 0, vec(e.pos), vec(e["nav_rally.center"]))
@@ -169,11 +175,18 @@ func reset(seed_value: int = 1) -> void:
 			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "clicks": 0, "removed": false, "state": "idle", "hidden": false, "fredo": true, "releasing": false, "state_at": 0, "flip": false, "playback_loop": false})
 		elif templates.has(e.template) and templates[e.template].template_name == "decal_s17_barricade":
 			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "removed": false, "state": "idle", "hidden": false, "barricade": true, "destroyed": false, "destroy_node": int(e.get("destroy_node", 0)), "boss_name": str(templates[e.template].get("boss_name", "eb_kingpin")), "state_at": 0, "flip": false, "playback_loop": false})
+		elif templates.has(e.template) and templates[e.template].template_name == "decal_scrat":
+			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "clicks": 0, "removed": false, "state": "idle", "hidden": false, "scrat": true, "phase": "idle", "state_at": 0, "flip": false, "layers": {1: {"state": "idle", "at": 0, "loop": true, "visible": true}, 2: {"state": "idle", "at": 0, "loop": false, "visible": true}}})
+		elif templates.has(e.template) and templates[e.template].has("click_play"):
+			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "removed": false, "state": "idle", "hidden": false, "click_play": true, "played": false, "state_at": 0, "flip": false, "playback_loop": false})
+		elif templates.has(e.template) and templates[e.template].template_name == "decal_demon_portal_big":
+			decals.append({"id": index, "template": e.template, "pos": vec(e.pos), "removed": false, "state": "", "hidden": true, "demon_portal": true, "portal_active": false, "out_nodes": e.get("out_nodes", []), "alpha": 0.0, "tween_at": -1000, "skip_tween": true, "state_at": 0, "flip": false})
 	upgrades.refresh_mages(self)
 	jt.reset()
 	snow.reset(self)
 	heroes.reset(self)
 	veznan.reset(self)
+	rotten.reset(self)
 
 static func vec(v: Dictionary) -> Vector2:
 	return Vector2(v.x, v.y)
@@ -376,6 +389,10 @@ func command(kind: String, args: Dictionary = {}) -> bool:
 					else:
 						decal.state = "clicked"; decal.state_at = tick; decal.playback_loop = false
 					return true
+				if decal.get("scrat", false):
+					return Behaviors.TrollIce.click_scrat(self, decal)
+				if decal.get("click_play", false):
+					return Behaviors.TrollIce.click_play_decal(self, decal)
 				var d: Dictionary = templates[decal.template].get("delayed_play", {})
 				if not d.has("required_clicks"): return false
 				decal.clicks += 1; decal.clicked_at = tick
@@ -754,6 +771,14 @@ func _decals_step() -> void:
 						decal.destroyed = true; decal.state = "destroy"; decal.state_at = tick; decal.playback_loop = false
 						break
 			continue
+		if decal.get("scrat", false):
+			Behaviors.TrollIce.step_scrat(self, decal)
+			continue
+		if decal.get("click_play", false):
+			continue
+		if decal.get("demon_portal", false):
+			Behaviors.Rotten.step_demon_portal(self, decal)
+			continue
 		var d: Dictionary = templates[decal.template].get("delayed_play", {"min_delay": 5, "max_delay": 10, "play_animation": "jump"})
 		if not decal.hidden and decal.state == d.play_animation:
 			var sprite: Dictionary = templates[decal.template].render.sprites[0]
@@ -862,6 +887,7 @@ func _soldier_step(s: Dictionary) -> void:
 	if Behaviors.AdvancedBarrack.supports(s.template): Behaviors.AdvancedBarrack.step(self,s); return
 	if s.hp <= 0: return
 	if s.expires >= 0 and tick >= s.expires: _retire(s); return
+	if tick < int(s.get("raise_until", 0)): return
 	var t: Dictionary = templates[s.template]
 	if t.melee.attacks.size() > 1 and int(s.get("stun_count", 0)) > 0:
 		s.pending = {}; s.healing_cast = {}; s.melee_end = 0; _state(s, "idle"); return
@@ -912,7 +938,7 @@ func _enemy_step(e: Dictionary) -> void:
 		return
 	var t: Dictionary = templates[e.template]
 	# These source coroutines own the interrupt/animation waits of active attacks.
-	var coroutine_owned: bool = e.has("rage_job") or e.has("mixed_melee_job") or e.has("jt") or e.has("necromancer") or e.has("kingpin")
+	var coroutine_owned: bool = e.has("rage_job") or e.has("mixed_melee_job") or e.has("jt") or e.has("necromancer") or e.has("kingpin") or e.has("ulgukhai") or e.has("greenmuck") or e.has("myconid")
 	if coroutine_owned and behaviors.enemy_step(self,e,t): return
 	if int(e.get("stun_count",0)) > 0:
 		# SU.y_enemy_stun switches to idle, including enemies stunned while walking.
@@ -1051,7 +1077,7 @@ func _healer_step(e: Dictionary, template: Dictionary) -> bool:
 	return true
 
 func _state(unit: Dictionary, state: String, restart: bool = false) -> void:
-	if unit.get("source_corpse",false) or unit.has("rage_job") or unit.has("mixed_melee_job"): unit.playback_loop = state in ["idle","idle2","running","running2","walkingRightLeft","walkingUp","walkingDown"]
+	if unit.get("source_corpse",false) or unit.has("rage_job") or unit.has("mixed_melee_job"): unit.playback_loop = state in ["idle","idle2","running","running2","walkingRightLeft","walkingUp","walkingDown","skateRightLeft","skateUp","skateDown"]
 	if unit.state != state or restart: unit.state = state; unit.state_at = tick
 	if unit.has("hero") or unit.template == "soldier_alleria_wildcat": unit.playback_loop = state in ["idle","running"]
 
@@ -1075,7 +1101,7 @@ func _unblock(unit: Dictionary) -> void:
 		unit.blocker = 0; unit.blockers.clear()
 
 func _retire(s: Dictionary) -> void:
-	s.hp = 0; s.dead_at = tick; _unblock(s); _state(s, "death", true)
+	s.hp = 0; s.dead_at = tick; s.hp_before_timeout = true; _unblock(s); _state(s, "death", true)
 
 func unit_gold(unit: Dictionary) -> float:
 	return float(unit.get("gold_override",templates[unit.template].enemy.gold))
@@ -1099,7 +1125,7 @@ func predict_damage(unit:Dictionary,amount:float,type:int) -> float:
 func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, reduce_armor: float = 0.0) -> float:
 	if unit.is_empty() or unit.hp <= 0: return 0
 	var t: Dictionary = templates[unit.template]
-	if unit.get("ignore_damage",false) or (type & int(unit.get("move_immune",0)))!=0:return 0
+	if unit.get("ignore_damage",false) or (type & (int(unit.get("move_immune",0)) | int(unit.get("immune_to", int(t.health.get("immune_to", 0)))))) != 0: return 0
 	if unit.has("veznan") and Behaviors.Veznan.lethal(self,unit,amount,type):return 0
 	if unit.has("jt") and unit.jt.phase!="done" and Behaviors.Jt.lethal(self,unit,amount,type):return 0
 	if unit.template=="enemy_rocketeer" and not unit.get("already_speed_up",false) and not modifiers.active.any(func(m):return m.target==unit.id and templates[m.template].modifier.get("type","")=="freeze"):
@@ -1207,6 +1233,7 @@ func _bullet_step(p: Dictionary) -> void:
 	var behavior: String = behaviors.projectile_role(templates[p.template])
 	if behavior == "enemy_bolt": EnemyProjectiles.bolt(self,p,b);return
 	if behavior == "tesla_ray": Behaviors.Tesla.projectile(self,p,b);return
+	if behavior == "thor_ray": heroes.Thor.step_ray(self,p,b);return
 	if behavior == "missile": Behaviors.Missile.step(self,p,b); return
 	if behavior == "cluster": Behaviors.Bfg.cluster_step(self,p,b); return
 	if p.template == "bomb_musketeer": Behaviors.Musketeer.shrapnel_projectile(self,p,b); return

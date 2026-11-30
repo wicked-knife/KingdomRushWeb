@@ -26,10 +26,11 @@ func died(sim, enemy:Dictionary, damage_type:int) -> void:
 		spawned.progress=float(enemy.progress)
 		spawned.flip=enemy.flip
 		return
-	if child.has("aura") and sim.behaviors.role(spawn_name)=="damage_aura":
-		if int(enemy.get("silence_count",0))>0 and not t.unit.get("explode_when_silenced_death",false) and not spawn_name.begins_with("aura_demon_"):return
+	if child.has("aura") and sim.behaviors.role(spawn_name) in ["damage_aura", "mod_aura"]:
+		var is_mod_aura:bool=sim.behaviors.role(spawn_name)=="mod_aura"
+		if not is_mod_aura and int(enemy.get("silence_count",0))>0 and not t.unit.get("explode_when_silenced_death",false) and not spawn_name.begins_with("aura_demon_"):return
 		var delay_ticks:int=1 if spawn.get("concurrent_with_death",false) else (maxi(1,sim.frames(float(spawn.get("delay",0.0)))) if float(spawn.get("delay",0.0))>0.0 else 1)
-		blasts.append({"template":spawn_name,"pos":enemy.pos,"at":sim.tick+delay_ticks,"factor":sim.DamageFactors.value(enemy,t)})
+		blasts.append({"template":spawn_name,"pos":enemy.pos,"at":sim.tick+delay_ticks,"factor":sim.DamageFactors.value(enemy,t),"mod_aura":is_mod_aura,"source_id":enemy.id})
 
 func step(sim) -> void:
 	for blast:Dictionary in blasts.duplicate():
@@ -37,7 +38,10 @@ func step(sim) -> void:
 		var a:Dictionary=sim.templates[blast.template].aura
 		for s:Dictionary in sim.soldiers:
 			if s.hp<=0 or s.template in a.get("excluded_templates",[]) or not sim.modifiers.flags_match(sim,s,a) or sim.distance(blast.pos,s.pos)>float(a.radius):continue
-			sim.damage(s,sim.rng.randi_range(int(a.damage_min),int(a.damage_max))*float(blast.factor),int(a.damage_type))
+			if blast.get("mod_aura",false):
+				sim.modifiers.apply(sim,str(a.mod),s,1,str(blast.get("source_id",0)),-1,float(blast.factor))
+			else:
+				sim.damage(s,sim.rng.randi_range(int(a.damage_min),int(a.damage_max))*float(blast.factor),int(a.damage_type))
 		blasts.erase(blast)
 	for e:Dictionary in sim.enemies:
 		if e.template!="enemy_skeleton_big" or e.hp<=0 or sim.tick<int(e.skeleton_aura_at):continue

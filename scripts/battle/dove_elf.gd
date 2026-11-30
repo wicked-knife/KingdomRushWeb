@@ -11,7 +11,7 @@ static func initialize(tower: Dictionary) -> void:
 	tower.powers = {"bleed":0,"cripple":0}
 
 static func price(sim, tower: Dictionary, type: String) -> int:
-	if tower.get("template", "") != "tower_elf" or type != "soldier_elf" or int(tower.get("hired",0)) >= int(sim.tower_template(tower).barrack.max_soldiers): return -1
+	if not str(tower.get("template", "")).begins_with("tower_elf") or type != "soldier_elf" or int(tower.get("hired",0)) >= int(sim.tower_template(tower).barrack.max_soldiers): return -1
 	return int(sim.templates[type].unit.price)
 
 static func hire(sim, tower: Dictionary) -> void:
