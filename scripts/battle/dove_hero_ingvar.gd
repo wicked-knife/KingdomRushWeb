@@ -122,6 +122,9 @@ static func step_to_viking(sim, hero: Dictionary, t: Dictionary) -> void:
 	hero.bear_ts_sec = float(sim.tick) / 30.0 - comp
 	hero.pending = {}
 	hero.hero_phase = "active"
+	if after == "death" or hero.hp <= 0:
+		sim.heroes.death_step(sim, hero, t)
+		return
 	sim._state(hero, "idle", true)
 	if after == "ancestors":
 		_begin_ancestors_cast(sim, hero, t)

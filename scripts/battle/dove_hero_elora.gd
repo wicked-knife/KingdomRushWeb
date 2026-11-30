@@ -17,7 +17,7 @@ static func init_hero(hero: Dictionary, t: Dictionary, ranged_order: Array) -> v
 	hero.chill_ts_sec = 0.0
 	hero.run_particle_at = 0.0
 	hero.layers = {
-		2: {"visible": false, "state": "hero_elora_frostEffect", "at": 0, "loop": true}
+		2: {"visible": false, "state": "hero_elora_frostEffect", "at": 0, "loop": true, "flip": false}
 	}
 
 static func _upgrade_skill(hero: Dictionary, name: String, level: int, callback: Callable) -> void:
@@ -74,9 +74,10 @@ static func sync_frost_layer(hero: Dictionary, visible: bool) -> void:
 	if not hero.has("layers"):
 		hero.layers = {}
 	if not hero.layers.has(2):
-		hero.layers[2] = {"visible": visible, "state": "hero_elora_frostEffect", "at": 0, "loop": true}
+		hero.layers[2] = {"visible": visible, "state": "hero_elora_frostEffect", "at": 0, "loop": true, "flip": false}
 	else:
 		hero.layers[2].visible = visible
+		hero.layers[2].flip = false
 
 static func emit_run_particles(sim, hero: Dictionary) -> void:
 	if hero.template != "hero_elora": return

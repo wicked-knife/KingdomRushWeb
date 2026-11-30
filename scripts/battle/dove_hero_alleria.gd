@@ -254,7 +254,6 @@ static func step_ranged(sim, hero: Dictionary, t: Dictionary) -> void:
 	if sim.tick >= int(hero.busy_until):
 		hero.pending = {}
 		hero.hero_phase = "active"
-		sim._state(hero, "idle", true)
 
 static func _spawn_ranged_bullet(sim, hero: Dictionary, a: Dictionary, target_id: int, from: Vector2, to: Vector2, flight: float, extra_overrides: Dictionary = {}) -> Dictionary:
 	var t_hero: Dictionary = sim.templates[hero.template]
@@ -326,6 +325,11 @@ static func step_wildcat(sim, pet: Dictionary) -> void:
 		sim._state(pet, "idle", true)
 	if pet.hp <= 0: return
 	if int(pet.get("stun_count", 0)) > 0:
+		if pet.get("wildcat_phase", "active") == "moving":
+			pet.vis = t.vis.duplicate(true)
+			pet.erase("walk_point")
+			pet.waypoints = []
+			pet.wildcat_phase = "active"
 		pet.pending = {}
 		sim._state(pet, "idle")
 		return
@@ -341,21 +345,14 @@ static func step_wildcat(sim, pet: Dictionary) -> void:
 		pet.erase("walk_point")
 		pet.walk_arrived = false
 	if pet.get("wildcat_phase", "active") == "moving":
-		if pet.get("walk_arrived", false) and pet.pos.is_equal_approx(pet.dest):
-			pet.wildcat_phase = "active"
-			pet.vis = t.vis.duplicate(true)
-			sim._state(pet, "idle", true)
-		else:
-			if not pet.has("walk_point") or pet.get("walk_arrived", false):
-				pet.walk_point = pet.waypoints.pop_front() if not pet.waypoints.is_empty() else pet.dest
-				pet.walk_unsnapped = not pet.waypoints.is_empty()
-			var delta: Vector2 = pet.walk_point - pet.pos
-			var distance: float = float(t.motion.max_speed) * sim.STEP * sim.modifiers.speed(pet.id, sim)
-			pet.flip = delta.x < 0
+		var distance: float = float(t.motion.max_speed) * sim.STEP * sim.modifiers.speed(pet.id, sim)
+		if sim.Heroes.step_waypoints(pet, distance):
 			sim._state(pet, "running")
-			pet.walk_arrived = delta.length() <= distance
-			pet.pos = pet.pos + delta.normalized() * distance if pet.walk_unsnapped or not pet.walk_arrived else pet.walk_point
 			return
+		pet.wildcat_phase = "active"
+		pet.vis = t.vis.duplicate(true)
+		sim._state(pet, "idle", true)
+		return
 	var target: Dictionary = sim.unit_by_id(int(pet.target))
 	if target.is_empty() or target.hp <= 0 or not pet.id in target.blockers or not Targets.matches(sim, target, {"vis_flags": 1, "vis_bans": 128 | 256}):
 		sim._unblock(pet)

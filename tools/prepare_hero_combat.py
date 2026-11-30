@@ -25,6 +25,7 @@ SHARED_PORTRAIT_FRAMES = {
     "hero_portrait_bars_0001",
     "hero_portrait_bars_0002",
     *(f"heroPortrait_{index:04d}" for index in range(1, 30)),
+    *(f"confirm_feedback_{index:04d}" for index in range(1, 12)),
 }
 
 HERO_SPECS = {
@@ -178,7 +179,7 @@ def prepare(source, love, hero_id="hero_malik"):
     source_hashes = {}
     textures = {}
     x = y = row = 0
-    for name in sorted(wanted):
+    for name in sorted(wanted, key=lambda n: (1 if n.startswith("confirm_feedback_") else 0, n)):
         group = lookup[name]
         atlas = groups[group]
         key = atlas.get("lookup", {}).get(name, atlas.get("aliases", {}).get(name, name))

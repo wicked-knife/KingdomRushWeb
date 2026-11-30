@@ -211,6 +211,16 @@ func _text(value: String, at: Vector2, size_value: int = 20, color: Color = INK,
 func world(point: Vector2) -> Vector2:
 	return Vector2(point.x + margin, 768 - point.y)
 
+func _render_pos(entity: Dictionary, max_sq: float = 2500.0) -> Vector2:
+	var pos: Vector2 = entity.pos
+	var alpha: float = float(sim.render_alpha)
+	if alpha >= 0.9999 or not entity.has("prev_pos"):
+		return pos
+	var prev: Vector2 = entity.prev_pos
+	if prev.distance_squared_to(pos) > max_sq:
+		return pos
+	return prev.lerp(pos, alpha)
+
 func _draw() -> void:
 	if sim == null: return
 	zoom = size.y / 768.0; view_width = size.x / zoom; margin = (view_width - 1024) / 2
@@ -258,20 +268,28 @@ func _draw() -> void:
 				_queue_template("decalmod_arcane_wizard_disintegrate_ready", tower.pos)
 	for unit: Dictionary in sim.enemies + sim.soldiers:
 		if unit.get("freeze_hidden", false): continue
-		_queue_template(unit.template, unit.pos, unit.state, unit.state_at, unit.flip, false, int(unit.get("variant", 1)), unit.hp <= 0, "", unit)
+		_queue_template(unit.template, _render_pos(unit), unit.state, unit.state_at, unit.flip, false, int(unit.get("variant", 1)), unit.hp <= 0, "", unit)
 	for p: Dictionary in sim.projectiles:
-		_queue_template(p.template, p.pos, p.get("playback_state","flying" if sim.templates[p.template].get("behavior", "") == "scripts.bolt.update" else ""), p.at, false, false, 1, false, "", p)
+		var ppos := _render_pos(p, 10000.0)
+		var runtime_p: Dictionary = p
+		if float(sim.render_alpha) < 0.9999 and p.has("prev_rotation") and not p.template.begins_with("ray_"):
+			runtime_p = p.duplicate(false)
+			runtime_p.rotation = lerp_angle(float(p.prev_rotation), float(p.rotation), float(sim.render_alpha))
+		_queue_template(p.template, ppos, p.get("playback_state","flying" if sim.templates[p.template].get("behavior", "") == "scripts.bolt.update" else ""), p.at, false, false, 1, false, "", runtime_p)
 	for aura: Dictionary in sim.upgrades.auras: _queue_template(aura.template, aura.pos, "", aura.at, false, false, 1, false, "", aura)
 	for effect: Dictionary in sim.effects:
 		if effect.has("owner") and sim.tick-int(effect.at)>=int(effect.duration): continue
 		if effect.has("raw_frame"):
 			draw_list.append({"scale":Vector2.ONE,"frame":effect.raw_frame,"pos":effect.pos,"sort_y":effect.pos.y,"anchor":effect.anchor,"z":1000,"order":draw_list.size(),"flip":false,"rotation":effect.rotation,"tint":Color(1,1,1,1.0-float(sim.tick-effect.at)/effect.duration)})
 			continue
+		var epos: Vector2 = effect.pos
 		if effect.has("target"):
 			var target: Dictionary = sim.unit_by_id(effect.target)
 			if target.is_empty() or target.hp <= 0: continue
-			effect.pos = target.pos + Simulation.vec(sim.unit_template(target).unit.mod_offset)
-		_queue_template(effect.template, effect.pos, effect.get("state", ""), effect.at, effect.get("flip",false), false, 1, false, "", effect)
+			var mod_off := Simulation.vec(sim.unit_template(target).unit.mod_offset)
+			effect.pos = target.pos + mod_off
+			epos = _render_pos(target) + mod_off
+		_queue_template(effect.template, epos, effect.get("state", ""), effect.at, effect.get("flip",false), false, 1, false, "", effect)
 	for modifier: Dictionary in sim.modifiers.active:
 		if modifier.get("freeze", false):
 			var fpos: Vector2 = modifier.get("frozen_pos", Vector2.ZERO)
@@ -284,7 +302,7 @@ func _draw() -> void:
 		if target.is_empty() or target.hp <= 0 or target.get("hidden", false): continue
 		# The original lifecycle hides older duplicate poison sprites.
 		if not modifier.get("visible",true) or not sim.templates[modifier.template].has("render"): continue
-		_queue_template(modifier.template, target.pos, modifier.state, modifier.at, target.flip, false, 1, false, "", {"sprite_z": int(sim.templates[target.template].render.sprites[0].z) if modifier.template in ["mod_ray_tesla","mod_ray_hero_thor"] else int(sim.templates[modifier.template].render.sprites[0].get("z",3000)), "sprite_offset": Vector2.ZERO if modifier.template == "mod_thorn" or not sim.templates[modifier.template].modifier.get("use_mod_offset",true) else Simulation.vec(sim.unit_template(target).unit.mod_offset), "prefix":modifier.prefix,"sprite_scale":modifier.scale,"playback_loop":modifier.phase == "loop" and sim.templates[modifier.template].render.sprites[0].get("loop",true)})
+		_queue_template(modifier.template, _render_pos(target), modifier.state, modifier.at, target.flip, false, 1, false, "", {"sprite_z": int(sim.templates[target.template].render.sprites[0].z) if modifier.template in ["mod_ray_tesla","mod_ray_hero_thor"] else int(sim.templates[modifier.template].render.sprites[0].get("z",3000)), "sprite_offset": Vector2.ZERO if modifier.template == "mod_thorn" or not sim.templates[modifier.template].modifier.get("use_mod_offset",true) else Simulation.vec(sim.unit_template(target).unit.mod_offset), "prefix":modifier.prefix,"sprite_scale":modifier.scale,"playback_loop":modifier.phase == "loop" and sim.templates[modifier.template].render.sprites[0].get("loop",true)})
 	feedback.queue_markers()
 	draw_list.sort_custom(func(a, b):
 		if a.z != b.z: return a.z < b.z
@@ -294,7 +312,7 @@ func _draw() -> void:
 	for item: Dictionary in draw_list: _art(item.frame, world(item.pos), item.anchor, 1.0, item.tint, item.flip, -item.rotation, item.scale)
 	for unit: Dictionary in sim.enemies + sim.soldiers:
 		if unit.get("health_bar_hidden",false) or unit.hp <= 0 or unit.hp == unit.max_hp or unit.get("hidden", false) or unit.get("health_bar_hidden",false) or unit.has("boss"): continue
-		var p := world(unit.pos + Simulation.vec(sim.templates[unit.template].health_bar.offset))
+		var p := world(_render_pos(unit) + Simulation.vec(sim.templates[unit.template].health_bar.offset))
 		var width := 36.0 if sim.templates[unit.template].health_bar.type == "medium" or unit.has("hero") and sim.templates[unit.template].health_bar.type=="med" else 24.0
 		draw_rect(Rect2(p + Vector2(-width / 2 - 1, -2), Vector2(width + 2, 4)), Color("362519"))
 		# Dove uses a full-width cyan bar (fg2) for HP above the normal maximum.
@@ -382,8 +400,9 @@ func _queue_template(template_name: String, point: Vector2, state: String = "", 
 		alpha *= float(runtime.get("alpha",1.0)) * corpse_fade_alpha
 		if layer.has("alpha"):alpha=float(layer.alpha)
 		# Multi-attack soldiers use the source corpse lifetime (guards/paladins).
+		# Heroes hold their death pose until tombstone insertion (y_hero_death_and_respawn).
 		# Existing units retain their established presentation.
-		if dead and not runtime.get("source_corpse",false) and not template.get("unit", {}).get("hide_after_death", false) and not (template.has("soldier") and template.melee.attacks.size() > 1): alpha *= clampf(1 - float(sim.tick - at - 24) / 36, 0, 1)
+		if dead and not runtime.has("hero") and not runtime.get("source_corpse",false) and not template.get("unit", {}).get("hide_after_death", false) and not (template.has("soldier") and template.melee.attacks.size() > 1): alpha *= clampf(1 - float(sim.tick - at - 24) / 36, 0, 1)
 		var sprite_scale: Vector2 = runtime.get("sprite_scale", Simulation.vec(sprite.get("scale", {"x": 1, "y": 1})))
 		var tween: Dictionary = template.get("tween", {})
 		var clicked: bool = runtime.has("clicked_at") and sim.tick - int(runtime.clicked_at) <= 6
@@ -479,7 +498,7 @@ func _gui_input(input: InputEvent) -> void:
 		else:success=sim.command("rally", {"id": selected, "pos": world_point}) if targeting == "rally" else sim.command("cast", {"power": targeting, "pos": world_point})
 		if success:
 			if targeting == "rally": feedback.rallied(sim.tower_by_id(selected).rally)
-			if targeting == "hero":feedback.rallied(world_point);selected_unit=0
+			if targeting == "hero": feedback.confirmed(world_point); selected_unit = 0
 			targeting = ""; selected = ""; invalid_point_time = 0
 		else: invalid_point_time = INVALID_POINT_DURATION
 		feedback.sync_cursor()

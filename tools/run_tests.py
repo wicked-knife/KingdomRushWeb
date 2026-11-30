@@ -23,6 +23,7 @@ QUICK_LOGIC = [
 
 CORE_LOGIC = QUICK_LOGIC + [
     "verify_hero_malik.gd",
+    "verify_hero_motion_animation.gd",
     "verify_upgrades.gd",
     "verify_content_unification.gd",
     "verify_tower_transactions.gd",

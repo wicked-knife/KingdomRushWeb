@@ -15,6 +15,7 @@ var ice_spikes: Array = []
 var chill_auras: Array = []
 var thor_chains: Array = []
 var thor_thunderclaps: Array = []
+var idle_rng := RandomNumberGenerator.new()
 
 static func attack_order(attacks: Array) -> Array:
 	var rows: Array = []
@@ -50,6 +51,7 @@ func reset(sim) -> void:
 	chill_auras.clear()
 	thor_chains.clear()
 	thor_thunderclaps.clear()
+	idle_rng.seed = int(sim.data.get("level", {}).get("id", 1)) * 1009 + 7
 	var selected: Array = sim.data.get("battle_heroes", [])
 	for hero_index in range(selected.size()):
 		var name: String = str(selected[hero_index])
@@ -83,6 +85,8 @@ func reset(sim) -> void:
 		hero.waypoints = []
 		hero.regen_counter = 0.0
 		hero.last_block_at = 0
+		hero.idle_flip_ts = -1000
+		hero.idle_flip_counter = 0.0
 		hero.hero_phase = "intro"
 		hero.playback_loop = false
 		hero.health_bar_hidden = true
@@ -162,6 +166,56 @@ static func move_command(sim, hero: Dictionary, point: Vector2) -> bool:
 	hero.hero_move_pending = true
 	return true
 
+static func step_waypoints(unit: Dictionary, distance: float) -> bool:
+	var start_pos: Vector2 = unit.pos
+	var remaining: float = maxf(0.0, distance)
+	while true:
+		if not unit.has("walk_point"):
+			unit.walk_point = unit.waypoints.pop_front() if not unit.waypoints.is_empty() else unit.dest
+		var target: Vector2 = unit.walk_point
+		var delta: Vector2 = target - unit.pos
+		var seg_len: float = delta.length()
+		if seg_len <= remaining + 0.0001:
+			unit.pos = target
+			remaining = maxf(0.0, remaining - seg_len)
+			if not unit.waypoints.is_empty():
+				unit.walk_point = unit.waypoints.pop_front()
+				if remaining <= 0.0001:
+					break
+				continue
+			if not unit.pos.is_equal_approx(unit.dest):
+				unit.walk_point = unit.dest
+				if remaining <= 0.0001:
+					break
+				continue
+			unit.pos = unit.dest
+			unit.erase("walk_point")
+			var final_move: Vector2 = unit.pos - start_pos
+			if absf(final_move.x) > maxf(0.25, absf(final_move.y) * 0.35):
+				unit.flip = final_move.x < 0.0
+			return false
+		unit.pos = unit.pos + (delta / seg_len) * remaining
+		break
+	var move_delta: Vector2 = unit.pos - start_pos
+	if absf(move_delta.x) > maxf(0.25, absf(move_delta.y) * 0.35):
+		unit.flip = move_delta.x < 0.0
+	return true
+
+func _step_idle_flip(sim, hero: Dictionary, t: Dictionary) -> void:
+	if int(hero.get("stun_count", 0)) > 0: return
+	var spec: Dictionary = t.get("idle_flip", {})
+	var cooldown: float = float(spec.get("cooldown", 5.0))
+	var chance: float = float(spec.get("chance", 0.4))
+	var last_ts: int = int(hero.get("idle_flip_ts", -1000))
+	if sim.tick - last_ts > 2 or sim.tick < last_ts:
+		hero.idle_flip_counter = 0.0
+	hero.idle_flip_ts = sim.tick
+	hero.idle_flip_counter = float(hero.get("idle_flip_counter", 0.0)) + sim.STEP
+	if float(hero.idle_flip_counter) > cooldown:
+		hero.idle_flip_counter = 0.0
+		if idle_rng.randf() < chance:
+			hero.flip = not bool(hero.flip)
+
 func step(sim, hero: Dictionary) -> void:
 	var t: Dictionary = sim.templates[hero.template]
 	if hero.hero_phase in ["intro", "levelup"]:
@@ -187,6 +241,11 @@ func step(sim, hero: Dictionary) -> void:
 		death_step(sim, hero, t)
 		return
 	if int(hero.get("stun_count", 0)) > 0:
+		if hero.hero_phase == "moving":
+			hero.vis = t.vis.duplicate(true)
+			hero.move_immune = 0
+			hero.erase("walk_point")
+			hero.waypoints = []
 		hero.pending = {}
 		hero.hero_phase = "active"
 		sim._state(hero, "idle")
@@ -209,23 +268,16 @@ func step(sim, hero: Dictionary) -> void:
 		hero.walk_arrived = false
 		voice(sim, t, "change_rally_point")
 	if hero.hero_phase == "moving":
-		if hero.get("walk_arrived", false) and hero.pos.is_equal_approx(hero.dest):
-			hero.hero_phase = "active"
-			hero.vis = t.vis.duplicate(true)
-			hero.move_immune = 0
-			sim._state(hero, "idle", true)
-		else:
-			if hero.template == "hero_elora": Elora.emit_run_particles(sim, hero)
-			if not hero.has("walk_point") or hero.get("walk_arrived", false):
-				hero.walk_point = hero.waypoints.pop_front() if not hero.waypoints.is_empty() else hero.dest
-				hero.walk_unsnapped = not hero.waypoints.is_empty()
-			var delta: Vector2 = hero.walk_point - hero.pos
-			var distance: float = float(t.motion.max_speed) * sim.STEP * sim.modifiers.speed(hero.id, sim)
-			hero.flip = delta.x < 0
+		if hero.template == "hero_elora": Elora.emit_run_particles(sim, hero)
+		var distance: float = float(t.motion.max_speed) * sim.STEP * sim.modifiers.speed(hero.id, sim)
+		if step_waypoints(hero, distance):
 			sim._state(hero, "running")
-			hero.walk_arrived = delta.length() <= distance
-			hero.pos = hero.pos + delta.normalized() * distance if hero.walk_unsnapped or not hero.walk_arrived else hero.walk_point
 			return
+		hero.hero_phase = "active"
+		hero.vis = t.vis.duplicate(true)
+		hero.move_immune = 0
+		sim._state(hero, "idle", true)
+		return
 	if hero.hero_phase == "attack":
 		attack_step(sim, hero, t)
 		return
@@ -281,7 +333,10 @@ func step(sim, hero: Dictionary) -> void:
 			target.blocker = target.blockers[0]
 		var slot: Vector2 = sim.melee_slot(hero, target)
 		var arrived: bool = hero.pos.is_equal_approx(slot)
-		if sim._soldier_move(hero, slot, float(t.motion.max_speed)) or not arrived: return
+		if sim._soldier_move(hero, slot, float(t.motion.max_speed)) or not arrived:
+			if hero.pos.is_equal_approx(slot):
+				hero.flip = target.pos.x < hero.pos.x
+			return
 		hero.flip = target.pos.x < hero.pos.x
 		var index := choose_attack(sim, hero, target, t)
 		if index >= 0:
@@ -302,6 +357,7 @@ func step(sim, hero: Dictionary) -> void:
 			return
 		if sim._soldier_move(hero, hero.dest, float(t.motion.max_speed)): return
 		sim._state(hero, "idle")
+		_step_idle_flip(sim, hero, t)
 		if float(sim.tick - int(hero.last_hit)) / 30.0 > float(t.regen.last_hit_standoff_time):
 			hero.regen_counter += sim.STEP
 			if float(hero.regen_counter) > float(t.regen.cooldown):
@@ -330,6 +386,15 @@ func attack_step(sim, hero: Dictionary, t: Dictionary) -> void:
 
 static func death_step(sim, hero: Dictionary, t: Dictionary) -> void:
 	if hero.hero_phase not in ["death", "tombstone", "respawn"]:
+		if hero.template == "hero_ingvar" and hero.get("is_bear", false):
+			hero.health_bar_hidden = true
+			hero.can_click = false
+			hero.pending = {}
+			hero.move_immune = 0
+			hero.vis = t.vis.duplicate(true)
+			sim._unblock(hero)
+			Ingvar.start_go_viking(sim, hero, t, "death", 0.0)
+			return
 		hero.hero_phase = "death"
 		hero.hero_death_at = sim.tick
 		hero.health_bar_hidden = true

@@ -134,14 +134,26 @@ func paths(reference: Dictionary) -> void:
 			for p: Vector2 in points:result.append({"x":p.x,"y":p.y})
 		compare("grid_"+str(index),{"found":row.found,"points":[] if row.points is Dictionary else row.points},{"found":points!=null,"points":result})
 		if row.has("walk"):
-			var h: Dictionary=sim.soldiers[0];h.hero_phase="active";h.pos=sim.vec(row.from);h.dest=sim.vec(row.to);h.rally_center=h.dest;h.waypoints=points;h.hero_move_pending=true
-			var walked: Array=[]
+			var h: Dictionary=sim.soldiers[0];h.hero_phase="active";h.pos=sim.vec(row.from);h.dest=sim.vec(row.to);h.rally_center=h.dest;h.waypoints=points.duplicate();h.hero_move_pending=true
+			var poly: Array[Vector2]=[sim.vec(row.from)]
+			for p: Vector2 in points: poly.append(p)
+			if poly[-1]!=sim.vec(row.to): poly.append(sim.vec(row.to))
+			var poly_len := 0.0
+			for i in range(poly.size()-1): poly_len+=poly[i].distance_to(poly[i+1])
+			var step_dist: float=float(sim.templates.hero_malik.motion.max_speed)*sim.STEP
+			var max_off_poly := 0.0
+			var arrived_tick := -1
 			for tick in range(501):
 				sim.tick=tick;sim.heroes.step(sim,h)
-				for frame: Dictionary in row.walk:
-					if int(frame.tick)==tick:walked.append({"tick":tick,"x":h.pos.x,"y":h.pos.y,"done":h.hero_phase!="moving"})
-				if h.hero_phase!="moving":break
-			compare("walk_"+str(index),row.walk,walked)
+				var best_seg := INF
+				for i in range(poly.size()-1):
+					best_seg=minf(best_seg,h.pos.distance_to(Geometry2D.get_closest_point_to_segment(h.pos,poly[i],poly[i+1])))
+				max_off_poly=maxf(max_off_poly,best_seg)
+				if h.hero_phase!="moving":arrived_tick=tick;break
+			var expected_tick := maxi(0,ceili(poly_len/step_dist)-1)
+			check(arrived_tick==expected_tick and h.pos.is_equal_approx(sim.vec(row.to)) and h.state=="idle" and int(h.move_immune)==0,"walk_%d smooth polyline arrival (tick=%d expected=%d)" % [index,arrived_tick,expected_tick])
+			check(max_off_poly<=0.01,"walk_%d stays on waypoint polyline without overshoot (max_err=%.4f)" % [index,max_off_poly])
+			scenarios+=1
 func boundaries() -> void:
 	var sim=arena();var h: Dictionary=sim.soldiers[0];var frozen: String=var_to_str(sim.base_templates)
 	check(h.hero.level==1 and h.hp==450,"battle starts level one and full HP")

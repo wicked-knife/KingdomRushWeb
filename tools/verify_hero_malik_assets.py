@@ -55,7 +55,10 @@ def check_hero(hero_id="hero_malik"):
             image = template.get("info", {}).get(key)
             if image:
                 assert image in atlas["lookup"], (hero_id, image)
-    for shared in ("heroPortrait_L_0001", "heroPortrait_L_0003", "heroPortrait_R_0001", "heroPortrait_R_0003", "heroPortrait_separator"):
+    for shared in (
+        "heroPortrait_L_0001", "heroPortrait_L_0003", "heroPortrait_R_0001", "heroPortrait_R_0003", "heroPortrait_separator",
+        *(f"confirm_feedback_{index:04d}" for index in range(1, 12)),
+    ):
         assert shared in atlas["lookup"], (hero_id, shared)
     images, originals, groups = {}, {}, {}
     for name, frame in atlas["frames"].items():

@@ -75,6 +75,7 @@ var victory_animation_end := -1
 var paused := false
 var speed := 1
 var accumulator := 0.0
+var render_alpha := 1.0
 var next_id := 1
 var kills := 0
 var leaks := 0
@@ -132,7 +133,7 @@ func reset(seed_value: int = 1) -> void:
 	rng.seed = seed_value
 	tick = 0; gold = int(data.waves.cash); lives = int(data.waves.lives)
 	wave = 0; next_wave_tick = -1; wave_end_tick = -1; result = ""; victory_ready_at = -1; victory_animation_end = -1
-	paused = false; speed = 1; accumulator = 0; next_id = 1; kills = 0; leaks = 0
+	paused = false; speed = 1; accumulator = 0; render_alpha = 1.0; next_id = 1; kills = 0; leaks = 0
 	developer_used = false
 	towers.clear(); enemies.clear(); soldiers.clear(); projectiles.clear(); effects.clear(); decals.clear(); spawn_queue.clear(); spawn_log.clear()
 	eggs.clear()
@@ -528,7 +529,10 @@ func advance(delta: float) -> void:
 		accumulator -= STEP
 		step()
 		if result != "" or not notices.is_empty():
-			accumulator = 0; break
+			accumulator = 0.0
+			render_alpha = 1.0
+			return
+	render_alpha = clampf(accumulator / STEP, 0.0, 1.0)
 
 func _start_wave(manual: bool) -> void:
 	if manual and wave > 0:
@@ -570,6 +574,12 @@ func _start_wave(manual: bool) -> void:
 
 func step() -> void:
 	if paused or not notices.is_empty() or result != "": return
+	render_alpha = 1.0
+	for enemy: Dictionary in enemies: enemy.prev_pos = enemy.pos
+	for soldier: Dictionary in soldiers: soldier.prev_pos = soldier.pos
+	for bullet: Dictionary in projectiles:
+		bullet.prev_pos = bullet.pos
+		bullet.prev_rotation = float(bullet.get("rotation", 0.0))
 	tick += 1
 	modifiers.step(self)
 	Behaviors.Spawner.flush(self)
@@ -631,7 +641,8 @@ func _spawn_enemy(type: String, subpath: int = -1, path: int = 0, origin: String
 	var hp_factor: float = 1.0 if raw_hp is Array else float(data.rules.enemy_hp_factor)
 	var base_hp: Variant = Difficulty.resolve_table(raw_hp, int(data.level.get("difficulty", 2)))
 	var hp := floori(float(base_hp) * hp_factor)
-	var e := {"id": next_id, "template": type, "hp": float(hp), "max_hp": float(hp), "pos": vec(data.paths.paths[path][subpath][0]), "path": path, "subpath": subpath, "node": 0, "progress": 0.0, "blocker": 0, "blockers": [], "attack_at": tick, "pending": {}, "state": "walkingDown", "state_at": tick, "dead_at": -1, "flip": false, "last_dir": Vector2.ZERO, "heal_at": tick, "casting": {}}
+	var spawn_pos := vec(data.paths.paths[path][subpath][0])
+	var e := {"id": next_id, "template": type, "hp": float(hp), "max_hp": float(hp), "pos": spawn_pos, "prev_pos": spawn_pos, "path": path, "subpath": subpath, "node": 0, "progress": 0.0, "blocker": 0, "blockers": [], "attack_at": tick, "pending": {}, "state": "walkingDown", "state_at": tick, "dead_at": -1, "flip": false, "last_dir": Vector2.ZERO, "heal_at": tick, "casting": {}}
 	next_id += 1; enemies.append(e)
 	spawn_log.append({"tick": tick, "type": type, "path": path, "subpath": subpath, "wave": wave, "origin":origin})
 	behaviors.enemy_inserted(self,e)
@@ -823,7 +834,7 @@ func _predict(e: Dictionary, seconds: float) -> Vector2:
 func _soldier(type: String, home: String, slot: int, point: Vector2, rally: Vector2) -> Dictionary:
 	var t: Dictionary = templates[type]
 	var hp_max := float(t.health.get("hp_max", 1))
-	var s := {"id": next_id, "template": type, "home": home, "slot": slot, "pos": point, "dest": _formation(rally, slot, tower_by_id(home)), "hp": hp_max, "max_hp": hp_max, "target": 0, "attack_at": tick, "pending": {}, "state": "idle", "state_at": tick, "dead_at": -1, "last_hit": tick, "regen_at": tick, "born_at": tick, "expires": -1, "flip": false, "variant": rng.randi_range(1, 3)}
+	var s := {"id": next_id, "template": type, "home": home, "slot": slot, "pos": point, "prev_pos": point, "dest": _formation(rally, slot, tower_by_id(home)), "hp": hp_max, "max_hp": hp_max, "target": 0, "attack_at": tick, "pending": {}, "state": "idle", "state_at": tick, "dead_at": -1, "last_hit": tick, "regen_at": tick, "born_at": tick, "expires": -1, "flip": false, "variant": rng.randi_range(1, 3)}
 	s.rally_center = rally
 	s.attack_started_at = 0
 	s.attack_at = maxi(tick, _melee_period(t))
@@ -872,8 +883,10 @@ func melee_slot(s: Dictionary, e: Dictionary) -> Vector2:
 
 func _soldier_move(s: Dictionary, point: Vector2, speed_value: float) -> bool:
 	if not s.pos.is_equal_approx(point):
-		s.flip = point.x < s.pos.x
-		s.pos = s.pos.move_toward(point, speed_value * STEP)
+		var delta: Vector2 = point - s.pos
+		if absf(delta.x) > maxf(0.25, absf(delta.y) * 0.35):
+			s.flip = delta.x < 0.0
+		s.pos = s.pos.move_toward(point, speed_value * STEP * modifiers.speed(s.id, self))
 	if s.pos.is_equal_approx(point):
 		s.pos = point
 		if s.state == "running": _state(s, "idle")
@@ -919,7 +932,9 @@ func _soldier_step(s: Dictionary) -> void:
 		if _soldier_move(s, slot, t.motion.max_speed): return
 		# The barrack coroutine yields on the step that reaches the melee slot.
 		# Its timed multi-attack flow can start an attack on the following step.
-		if t.melee.attacks.size()>1 and not was_at_slot:return
+		if t.melee.attacks.size()>1 and not was_at_slot:
+			s.flip = target.pos.x < s.pos.x
+			return
 		s.flip = target.pos.x < s.pos.x
 		_melee(s, target, t)
 	else:
@@ -1170,7 +1185,9 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 		if not source.is_empty() and source.hp > 0: upgrades.reflected.append({"source":unit.id, "target":source_id, "amount":reflection * amount})
 	if unit.has("last_hit"): unit.last_hit = tick
 	if unit.hp <= 0:
-		unit.dead_at = tick; _unblock(unit); _state(unit, "death", true); unit.pending = {}
+		unit.dead_at = tick; _unblock(unit)
+		if not (unit.template == "hero_ingvar" and unit.get("is_bear", false)): _state(unit, "death", true)
+		unit.pending = {}
 		if (type & 16384) != 0: unit.hidden = true
 		if unit.get("source_corpse",false):
 			unit.playback_loop=false
@@ -1194,7 +1211,7 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 func _projectile(type: String, target: int, from: Vector2, to: Vector2, flight: float, attacker: Dictionary = {}) -> Dictionary:
 	var bullet: Dictionary = templates[type].bullet
 	var duration := frames(flight)
-	var b := {"template": type, "target": target, "from": from, "to": to, "pos": from, "at": tick, "duration": duration, "done": false,
+	var b := {"template": type, "target": target, "from": from, "to": to, "pos": from, "prev_pos": from, "at": tick, "duration": duration, "done": false,
 		"velocity": Projectile.launch(from, to, duration / 30.0, bullet), "initial_rotation": rng.randf_range(-PI / 2, PI / 2) if bullet.has("rotation_speed") else 0.0,
 		"rotation": 0.0, "hidden": float(bullet.get("hide_radius", 0)) > 0 and int(bullet.get("target_num", 1)) <= 1}
 	b.source = attacker.get("id", 0)
