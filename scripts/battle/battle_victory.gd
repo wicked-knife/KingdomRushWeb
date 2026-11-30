@@ -47,7 +47,7 @@ func _back(value: float, overshoot: float = 1.70158) -> float:
 func draw() -> void:
 	var elapsed: float = maxf(0, view.victory_elapsed)
 	var dimensions: Vector2 = paint.image_size(badge())
-	var total_height: float = 415 + paint.image_size("button_restart_chains").y + 1.125 * paint.image_size("button_border_0001").y
+	var total_height: float = 415 + paint.image_size("button_restart_chains").y + 0.625 * paint.image_size("button_border_0001").y
 	var fit := minf(1, minf((view.view_width - 64) / dimensions.x, 650 / total_height))
 	var center := Vector2(view.view_width / 2, 256)
 	paint.push(center, fit * lerpf(0.6, 1, _back(elapsed / 0.6, 1.5)))
@@ -74,11 +74,13 @@ func _chain(chain: String, button: String, caption: String, action: String, widt
 	paint.push(Vector2(0,y))
 	var clip := Rect2(0,0,width,768)
 	paint.image_clip(chain, Vector2(width / 2 - chain_size.x / 2, chain_y), clip)
-	var at := Vector2((width - button_size.x) / 2, chain_y + chain_size.y + 0.125 * button_size.y)
+	# Dove GGBorderButton inherits GGButton's centered anchor (0.5, 0.5), so
+	# b.pos.y = c.size.y + 0.125 * b.size.y places the button top at c.size.y - 0.375 * b.size.y.
+	var at := Vector2((width - button_size.x) / 2, chain_y + chain_size.y - 0.375 * button_size.y)
 	var over: bool = view.hovered == action + str({}) and enabled
 	paint.image_clip(button.replace("_0001", "_0002") if over else button, at, clip)
-	if at.y >= 0:
-		paint.label(caption, Rect2(at,button_size), font_size, Color("fffec8"), "center", "middle", 1, 1, "button:"+action, "button")
+	if at.y + button_size.y * 0.25 >= 0:
+		paint.label(caption, Rect2(at,button_size), font_size, Color("f6e484") if over else Color("e9e9b2"), "center", "middle", 1, 1, "button:"+action, "button")
 		if enabled: paint.hit(Rect2(at,button_size), action)
 	paint.pop()
 

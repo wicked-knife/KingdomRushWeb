@@ -65,13 +65,20 @@ func image_clip(id: String, at: Vector2, clip: Rect2) -> void:
 func ellipse_label(value: String, center: Vector2, ellipse: Vector2, font_size: float, color: Color, role: String, max_angle: float) -> void:
 	var face: Font = fonts.font_for(role)
 	var actual: int = fonts.size_for(role,font_size)
-	var width := face.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,actual).x
-	var cursor := (ellipse.x - width) / 2
+	var advances: Array[float] = []
+	var width := 0.0
 	for character: String in value:
 		var advance := face.get_string_size(character,HORIZONTAL_ALIGNMENT_LEFT,-1,actual).x
+		advances.append(advance)
+		width += advance
+	var cursor := (ellipse.x - width) / 2
+	for i in range(value.length()):
+		var character := value.substr(i, 1)
+		var advance := advances[i]
 		var x := cursor + advance / 2
 		var phase := (x - (ellipse.x - width) / 2) / maxf(width,1)
-		push(center + Vector2(x - ellipse.x / 2, sin(x / ellipse.x * PI) * ellipse.y), 1, 1, -(phase - 0.5) * max_angle)
+		# Dove GGEllipseText sets l.r = -(phase - 0.5) * max_angle and KView:draw rotates by -r.
+		push(center + Vector2(x - ellipse.x / 2, sin(x / ellipse.x * PI) * ellipse.y), 1, 1, (phase - 0.5) * max_angle)
 		_apply()
 		var ink := Color(color); ink.a *= opacity
 		canvas.draw_string(face, Vector2(-advance / 2,face.get_ascent(actual) - face.get_height(actual) * 2 / 3), character,HORIZONTAL_ALIGNMENT_LEFT,-1,actual,ink)

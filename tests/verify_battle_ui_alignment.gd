@@ -189,6 +189,15 @@ func logic() -> void:
 	battle.victory_elapsed = battle.interface.victory.buttons_ready_at() + 0.1
 	await render()
 	var continue_hit: Dictionary = battle.hits.filter(func(h):return h.action == "map")[0]
+	var restart_hit: Dictionary = battle.hits.filter(func(h):return h.action == "restart")[0]
+	var victory_top: float = 256.0 - battle.interface.paint.image_size(battle.interface.victory.badge()).y * 0.5
+	var c_chain_h: float = battle.interface.paint.image_size("button_continue_chains").y
+	var c_btn_h: float = battle.interface.paint.image_size("button_border_large_0001").y
+	var r_chain_h: float = battle.interface.paint.image_size("button_restart_chains").y
+	var r_btn_h: float = battle.interface.paint.image_size("button_border_0001").y
+	check(absf(continue_hit.rect.position.y - (victory_top + 300.0 + c_chain_h - 0.375 * c_btn_h)) < 0.5,"Continue button attaches to continue chains per Dove anchor")
+	check(absf(restart_hit.rect.position.y - (victory_top + 415.0 + r_chain_h - 0.375 * r_btn_h)) < 0.5,"Restart button attaches to restart chains per Dove anchor")
+	check(victory_top + 415.0 < continue_hit.rect.end.y and continue_hit.rect.end.y < restart_hit.rect.position.y and restart_hit.rect.position.y < victory_top + 415.0 + r_chain_h,"restart chains visibly bridge Continue and Restart buttons")
 	await press(continue_hit.rect.get_center()); await app.map_ready
 	check(app.battle == null and app.campaign_map != null and app.campaign.record(1).get("stars",0) == 3 and not app.campaign.data.has("last_victory"),"Continue routes to map and settles the existing save format")
 
