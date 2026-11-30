@@ -1,6 +1,7 @@
 extends RefCounted
 ## Read-only unit presentation shared by input picking and the HUD. Selection
 ## never takes ownership of a live entity and expires on death/removal.
+const DamageFactors = preload("res://scripts/battle/dove_damage_factors.gd")
 
 static func pick(units: Array, templates: Dictionary, point: Vector2) -> int:
 	var candidates := units.filter(func(u): return u.hp > 0 and u.get("can_click",true) and not u.get("hidden", false) and templates[u.template].get("ui", {}).get("can_select", false))
@@ -17,9 +18,10 @@ static func snapshot(unit: Dictionary, templates: Dictionary, strings: Dictionar
 	var name_key: String = str(info.get("i18n_key", str(unit.template).to_upper())) + "_NAME"
 	var melee_attacks: Array = t.get("melee", {}).get("attacks", [{}])
 	var attack: Dictionary = melee_attacks[2] if unit.get("is_bear", false) and melee_attacks.size() >= 3 else melee_attacks[0]
-	var damage_min := float(attack.get("damage_min", 0)) + float(unit.get("melee_damage_min_bonus", 0))
-	var damage_max := float(attack.get("damage_max", 0)) + float(unit.get("melee_damage_max_bonus", 0))
-	var cooldown: Variant = attack.get("cooldown", 0)
+	var factor: float = DamageFactors.value(unit, templates[unit.template])
+	var damage_min := roundf((float(attack.get("damage_min", 0)) + float(unit.get("melee_damage_min_bonus", 0))) * factor)
+	var damage_max := roundf((float(attack.get("damage_max", 0)) + float(unit.get("melee_damage_max_bonus", 0))) * factor)
+	var cooldown: Variant = float(t.melee.cooldown) if attack.get("shared_cooldown", false) and t.get("melee", {}).has("cooldown") else attack.get("cooldown", 0)
 	var ranged_min := 0.0
 	var ranged_max := 0.0
 	var ranged_cooldown := 0.0
@@ -27,8 +29,9 @@ static func snapshot(unit: Dictionary, templates: Dictionary, strings: Dictionar
 		for ra: Dictionary in t.ranged.get("attacks", []):
 			if not ra.get("disabled", false) and ra.has("bullet") and templates.has(ra.bullet):
 				var rb: Dictionary = templates[ra.bullet].bullet
-				ranged_min = float(rb.get("damage_min", 0))
-				ranged_max = float(rb.get("damage_max", 0))
+				var inc: float = float(rb.get("damage_inc", 0)) * int(ra.get("level", 0))
+				ranged_min = roundf((float(rb.get("damage_min", 0)) + inc) * factor)
+				ranged_max = roundf((float(rb.get("damage_max", 0)) + inc) * factor)
 				ranged_cooldown = float(ra.get("cooldown", 0))
 				break
 	return {"id": unit.id, "name": unit.get("display_name", strings.get(name_key, name_key)), "portrait": unit.get("portrait", info.get("portrait", "")),

@@ -5,7 +5,7 @@ var active: Array = []
 
 func flags_match(sim: RefCounted, target: Dictionary, rule: Dictionary) -> bool:
 	var vis: Dictionary = target.get("vis", sim.templates[target.template].get("vis", {}))
-	return (int(vis.get("bans", 0)) & int(rule.get("vis_flags", 0))) == 0 and (int(vis.get("flags", 0)) & int(rule.get("vis_bans", 0))) == 0
+	return (sim.Targets.effective_vis_bans(sim, target) & int(rule.get("vis_flags", 0))) == 0 and (int(vis.get("flags", 0)) & int(rule.get("vis_bans", 0))) == 0
 
 func has(target_id: int, template: String) -> bool:
 	return active.any(func(m): return m.target == target_id and m.template == template)
@@ -89,7 +89,7 @@ func apply(sim: RefCounted, template: String, target: Dictionary, level: int, so
 	if t.has("hps") and target.hp==target.max_hp:return false
 	if not flags_match(sim, target, rule): return false
 	if sim.behaviors.role(template) == "freeze_modifier":
-		var vis_bans: int = int(target.get("vis", sim.templates[target.template].get("vis", {})).get("bans", 0))
+		var vis_bans: int = sim.Targets.effective_vis_bans(sim, target)
 		if (vis_bans & 268435456) != 0: return false
 	if target.template in rule.get("excluded_templates", []): return false
 	if sim.behaviors.role(template) == "instant_damage":

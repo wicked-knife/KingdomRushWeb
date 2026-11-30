@@ -399,10 +399,18 @@ func _queue_template(template_name: String, point: Vector2, state: String = "", 
 		var alpha := float(sprite.get("alpha", 255)) / 255.0
 		alpha *= float(runtime.get("alpha",1.0)) * corpse_fade_alpha
 		if layer.has("alpha"):alpha=float(layer.alpha)
-		# Multi-attack soldiers use the source corpse lifetime (guards/paladins).
+		# Barrack soldiers follow Dove health.lua: hold corpse through dead_lifetime,
+		# fading smoothly over the final 0.4s (12 ticks) unless explicit fade/hide rules apply.
 		# Heroes hold their death pose until tombstone insertion (y_hero_death_and_respawn).
-		# Existing units retain their established presentation.
-		if dead and not runtime.has("hero") and not runtime.get("source_corpse",false) and not template.get("unit", {}).get("hide_after_death", false) and not (template.has("soldier") and template.melee.attacks.size() > 1): alpha *= clampf(1 - float(sim.tick - at - 24) / 36, 0, 1)
+		if dead and not runtime.has("hero") and not template.get("unit", {}).get("hide_after_death", false):
+			if template.has("soldier") and not template.has("reinforcement") and float(template.get("unit", {}).get("fade_time_after_death", 0.0)) <= 0.0:
+				var dead_lifetime_ticks: int = sim.frames(float(template.get("health", {}).get("dead_lifetime", 10.0)))
+				var fade_start: int = maxi(0, dead_lifetime_ticks - 12)
+				var dead_elapsed: int = sim.tick - int(runtime.get("dead_at", at))
+				if dead_elapsed > fade_start:
+					alpha *= clampf(1.0 - float(dead_elapsed - fade_start) / 12.0, 0.0, 1.0)
+			elif not runtime.get("source_corpse", false):
+				alpha *= clampf(1 - float(sim.tick - at - 24) / 36, 0, 1)
 		var sprite_scale: Vector2 = runtime.get("sprite_scale", Simulation.vec(sprite.get("scale", {"x": 1, "y": 1})))
 		var tween: Dictionary = template.get("tween", {})
 		var clicked: bool = runtime.has("clicked_at") and sim.tick - int(runtime.clicked_at) <= 6

@@ -23,6 +23,7 @@ static func insert(sim, soldier: Dictionary, tower: Dictionary) -> void:
 static func upgraded(sim, tower: Dictionary, power: String) -> void:
 	for soldier: Dictionary in sim.soldiers:
 		if soldier.home==tower.id and soldier.hp>0:
+			if not soldier.has("power_changes"): insert(sim, soldier, tower)
 			soldier.power_changes.append({"power":power,"level":int(tower.powers[power])})
 
 static func _apply_power(sim, soldier: Dictionary, power: String, level: int) -> void:
@@ -76,6 +77,13 @@ static func _interrupt(sim,s:Dictionary,t:Dictionary) -> void:
 	if not job.is_empty() and job.kind=="ranged" and job.get("done",false):s.ranged_ts=int(job.started)
 	s.advanced_job={}
 
+static func rally_now(sim, s:Dictionary) -> void:
+	if s.has("combat_template"):
+		_interrupt(sim,s,s.combat_template)
+	sim._unblock(s)
+	s.rally_pending=false
+	s.rallying=true
+
 static func step(sim, s:Dictionary) -> void:
 	if not s.has("combat_template"):insert(sim,s,sim.tower_by_id(s.home))
 	if s.hp<=0:return
@@ -83,11 +91,17 @@ static func step(sim, s:Dictionary) -> void:
 	var t:Dictionary=s.combat_template
 	if s.get("rally_pending",false):
 		_interrupt(sim,s,t);sim._unblock(s);s.rally_pending=false;s.rallying=true
-	if int(s.get("stun_count",0))>0:_interrupt(sim,s,t);_changes(sim,s);_idle(sim,s);return
+	if int(s.get("stun_count",0))>0:
+		_interrupt(sim,s,t);_changes(sim,s)
+		s.rallying=false;s.rally_protected=false
+		_idle(sim,s);return
 	if s.rallying:
 		_interrupt(sim,s,t);_changes(sim,s)
-		if not _move(sim,s,s.dest,t):s.rallying=false;_idle(sim,s)
+		s.rally_protected=true
+		if not _move(sim,s,s.dest,t):
+			s.rallying=false;s.rally_protected=false;_idle(sim,s)
 		return
+	s.rally_protected=false
 	if not s.advanced_job.is_empty():
 		var previous_job:Dictionary=s.advanced_job
 		_job(sim,s,t)
@@ -112,6 +126,7 @@ static func step(sim, s:Dictionary) -> void:
 		_idle(sim,s)
 	elif not _move(sim,s,s.dest,t):
 		_idle(sim,s)
+		sim._step_soldier_idle_flip(s,t)
 		if sim.tick-s.last_hit>=sim.frames(t.regen.last_hit_standoff_time) and sim.tick>=s.regen_at:
 			if s.hp<s.max_hp:s.hp=minf(s.max_hp,s.hp+s.max_hp*float(sim.data.rules.soldier_regen_factor))
 			s.regen_at=sim.tick+sim.frames(t.regen.cooldown)
@@ -169,17 +184,19 @@ static func _job(sim, s:Dictionary, t:Dictionary) -> void:
 				for i in t.melee.attacks.size():
 					if t.melee.attacks[i].get("shared_cooldown",false):s.melee_ts[i]=int(job.started)
 			if a.has("sound_hit"):sim.event.emit("sound",{"id":a.sound_hit})
+			var min_bonus:=int(s.get("melee_damage_min_bonus",0))
+			var max_bonus:=int(s.get("melee_damage_max_bonus",0))
 			if a.type=="area":
 				var point:Vector2=s.pos+sim.vec(a.get("hit_offset",{"x":0,"y":0}))*Vector2(-1 if s.flip else 1,1)
 				var targets:Array=sim.enemies.filter(func(e):return sim.Targets.matches(sim,e,a,true) and sim.distance(point,e.pos)<=float(a.damage_radius))
 				if a.has("count"):targets.sort_custom(func(x,y):return point.distance_squared_to(x.pos)<point.distance_squared_to(y.pos))
 				for target:Dictionary in targets.slice(0,int(a.get("count",targets.size()))):
-					sim.damage(target,sim.rng.randi_range(int(a.damage_min),int(a.damage_max))*sim.attack_factor(s),int(a.damage_type),int(s.id))
+					sim.damage(target,sim.rng.randi_range(int(a.damage_min)+min_bonus,int(a.damage_max)+max_bonus)*sim.attack_factor(s),int(a.damage_type),int(s.id))
 				for name in ["hit_fx","hit_decal"]:sim.add_effect(a.get(name,""),point)
 			elif not job.entity.is_empty() and job.entity.hp>0 and s.id in job.entity.blockers:
 				var dodge:Dictionary=sim.templates[job.entity.template].get("dodge",{})
-				if dodge.is_empty() or int(job.entity.get("stun_count",0))>0 or sim.rng.randf()>float(dodge.chance):
-					sim.damage(job.entity,sim.rng.randi_range(int(a.damage_min),int(a.damage_max))*sim.attack_factor(s),int(a.damage_type),int(s.id))
+				if dodge.is_empty() or (int(a.damage_type)&33554432)!=0 or int(job.entity.get("stun_count",0))>0 or sim.rng.randf()>float(dodge.chance):
+					sim.damage(job.entity,sim.rng.randi_range(int(a.damage_min)+min_bonus,int(a.damage_max)+max_bonus)*sim.attack_factor(s),int(a.damage_type),int(s.id))
 	if sim.tick>=job.end_at:
 		if job.kind=="ranged" and job.get("done",false):s.ranged_ts=int(job.started)
 		s.advanced_job={};_idle(sim,s)

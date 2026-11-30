@@ -11,7 +11,7 @@ static func upgraded(sim, tower: Dictionary, power: String) -> void:
 	if power == "polymorph" and tower.powers.polymorph == 1: tower.sorcerer.timestamps[1] = sim.tick
 	if power != "elemental": return
 	var s: Dictionary = sim.unit_by_id(int(tower.slots[0]))
-	if s.is_empty(): return
+	if s.is_empty() or s.hp <= 0: return
 	var t: Dictionary = s.combat_template
 	s.armor = float(s.get("armor",t.health.armor))+float(t.health.armor_inc)
 	s.max_hp += float(t.health.hp_inc); s.hp = s.max_hp

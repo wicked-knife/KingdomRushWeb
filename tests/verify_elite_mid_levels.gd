@@ -236,7 +236,7 @@ func _verify_l15_mechanics() -> void:
 	var gm: Dictionary = sim._spawn_enemy("eb_greenmuck", 0, 0)
 	gm.pos = Vector2(500, 350)
 	var target_s: Dictionary = sim._soldier("soldier_paladin", "", 0, Vector2(600, 350), Vector2(600, 350))
-	target_s.max_hp = 2000.0; target_s.hp = 2000.0
+	target_s.max_hp = 2000.0; target_s.hp = 2000.0; target_s.rallying = false; target_s.dest = target_s.pos
 	gm.greenmuck.shoot_ts = sim.tick - 300
 	_step(sim, 25)
 	check(sim.projectiles.any(func(p): return p.template == "bomb_greenmuck"), "L15 Greenmuck launches bomb_greenmuck")

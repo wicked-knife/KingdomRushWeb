@@ -13,7 +13,7 @@
 		"scripts/battle/dove_enemy_projectiles.gd": "d2b2f6af001be8fb052c2e5641a48c71b47cbbbcc8b0ee51c6d216d98b9c791a",
 		"scripts/battle/dove_necromancer.gd": "126392bfdd5adc570b6ec4dd88bb989467bde587eb59179aa188f1d63d8e3982",
 		"scripts/battle/dove_spawner.gd": "6263f6da1530752cc9dcf73377933cc6ac567af96cc66c1f2a0856438876a17d",
-		"scripts/battle/level01_sim.gd": "8cb9dc072c70f145d3f3b54e575e565e38fa93bbb9eaf3e97a3a82174ac14c22",
+		"scripts/battle/level01_sim.gd": "ad1c8dee4aeaa85fd43a0683f8d798a36e060c8761e5a442aa1e3142defa4e6e",
 		"tests/fixtures/level11_source.json": "f0a0be4583e45b4e05ea6137c225cb6aa13d8011e8edf5eb0c971743484c40a9",
 		"tests/verify_level11.gd": "774f654393092c0964180a6e4d6a9329ce253d69f346cdcba77fd821f04e595f"
 	},

@@ -207,7 +207,7 @@ func _verify_l16_l17_mechanics() -> void:
 	kingpin.pos = Vector2(500, 350); kingpin.hp = kingpin.max_hp - 1000.0
 	check(kingpin.has("kingpin") and kingpin.has("boss") and not kingpin.boss.death_handled, "L17 eb_kingpin initialized")
 	var victim: Dictionary = sim17._soldier("soldier_militia", "", 0, Vector2(520, 350), Vector2(520, 350))
-	victim.max_hp = 1000.0; victim.hp = 1000.0; victim.armor = 0.0
+	victim.max_hp = 1000.0; victim.hp = 1000.0; victim.armor = 0.0; victim.rallying = false; victim.dest = victim.pos
 	_step(sim17, 5)
 	check(victim.hp <= 800.0, "L17 kingpin_damage_aura deals periodic 100 damage (hp=%f)" % victim.hp)
 	check(kingpin.blocker == 0, "L17 eb_kingpin is unblocked (F_BLOCK banned)")

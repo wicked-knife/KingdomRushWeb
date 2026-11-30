@@ -23,7 +23,7 @@ static func hire(sim, tower: Dictionary) -> void:
 static func formation(sim, tower: Dictionary) -> void:
 	for s: Dictionary in sim.soldiers:
 		if s.home == tower.id and s.hp > 0:
-			s.dest = sim._formation(tower.rally,s.slot,tower); s.rally_center = tower.rally; s.rally_pending = true
+			s.dest = sim._formation(tower.rally,s.slot,tower); s.rally_center = tower.rally
 
 static func inherit(s: Dictionary, tower: Dictionary) -> void:
 	s.powers = tower.powers.duplicate(); s.ranged_at = 0; s.ranged_until = 0
@@ -50,8 +50,8 @@ static func ranged(sim, s: Dictionary, t: Dictionary) -> bool:
 	if s.pending.is_empty() and s.state == "attack" and sim.tick < int(s.state_at) + Anim.duration(sim.animations,Anim.key(t.render.sprites[0],"attack")): return true
 	if not s.pending.is_empty() or sim.tick < int(s.ranged_at): return false
 	var attack: Dictionary = t.ranged.attacks[0]
-	var target: Dictionary = sim._target(s.pos,float(attack.max_range))
-	if target.is_empty() or not sim.modifiers.flags_match(sim,target,attack): return false
+	var target: Dictionary = sim._target(s.pos,float(attack.max_range),false,attack)
+	if target.is_empty(): return false
 	# Source U.attack_order visits the chance attack before the guaranteed attack.
 	var cripple := int(s.powers.cripple)
 	var special: Dictionary = t.ranged.attacks[1]

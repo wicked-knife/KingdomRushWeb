@@ -40,6 +40,7 @@ var modifiers := Modifiers.new()
 const PATH_WIDTH := 42.0
 const FIRE_PATH_WIDTH_FACTOR := 1.4285714285714286
 const RALLY_TERRAINS := 1 | 2048 # LAND | ICE; cell_is_only excludes all other bits.
+const RALLY_MOVE_IMMUNE := 16711679 # DAMAGE_ALL_TYPES & ~DAMAGE_POISON (all/components.lua nav_rally.immune_to).
 const FIRE_EXCLUDED_TERRAINS := 4 | 1024 # CLIFF | FAERIE.
 const NF_RALLY := 1
 const NF_POWER_1 := 128
@@ -63,6 +64,8 @@ var notices: Array = []
 var unlocked := {"reinforcements": false, "fire": false}
 var cooldowns := {"reinforcements": 0, "fire": 0}
 var rng := RandomNumberGenerator.new()
+# Presentation-only PRNG for barrack soldier idle_flip so combat RNG stays untouched.
+var soldier_idle_rng := RandomNumberGenerator.new()
 var tick := 0
 var gold := 270
 var lives := 20
@@ -131,6 +134,7 @@ func reset(seed_value: int = 1) -> void:
 	Difficulty.apply(data)
 	upgrades.apply(data)
 	rng.seed = seed_value
+	soldier_idle_rng.seed = (seed_value ^ 0x51a7c3) + 17
 	tick = 0; gold = int(data.waves.cash); lives = int(data.waves.lives)
 	wave = 0; next_wave_tick = -1; wave_end_tick = -1; result = ""; victory_ready_at = -1; victory_animation_end = -1
 	paused = false; speed = 1; accumulator = 0; render_alpha = 1.0; next_id = 1; kills = 0; leaks = 0
@@ -252,7 +256,10 @@ func _tower_period(tower: Dictionary) -> int:
 	return frames(tower_template(tower).attacks.list[0].cooldown) + (1 if tower.type == "mage" else 0)
 
 func _melee_period(template: Dictionary) -> int:
-	return frames(template.melee.attacks[0].cooldown) + (1 if template.template_name in ["soldier_militia", "soldier_footmen", "soldier_knight"] else 0)
+	var first: Dictionary = template.melee.attacks[0]
+	if first.get("shared_cooldown", false) and template.melee.has("cooldown"):
+		return frames(float(template.melee.cooldown))
+	return frames(first.cooldown) + (1 if template.template_name in ["soldier_militia", "soldier_footmen", "soldier_knight"] else 0)
 
 func _mode_override() -> Dictionary:
 	var mode := int(data.get("level", {}).get("mode", 1))
@@ -359,9 +366,7 @@ func command(kind: String, args: Dictionary = {}) -> bool:
 				if s.home != tower.id: continue
 				# tower_barrack.remove queues removal, not the death coroutine.
 				s.hp = 0; _unblock(s)
-				for modifier: Dictionary in modifiers.active.duplicate():
-					if modifier.target == s.id:
-						modifiers._release(self, modifier); modifiers.active.erase(modifier)
+				_release_unit_modifiers(int(s.id))
 				soldiers.erase(s)
 			add_effect("fx_tower_sell_dust", tower.pos)
 			towers[towers.find(tower)] = _holder(tower)
@@ -374,10 +379,25 @@ func command(kind: String, args: Dictionary = {}) -> bool:
 			point = resolve_rally_point(tower, point)
 			if not point.is_finite(): return false
 			tower.rally = point
+			var alive_count := 0
 			for s: Dictionary in soldiers:
 				if s.home == tower.id and s.hp > 0:
-					_unblock(s); s.dest = _formation(point, s.slot, tower); s.rally_center = point; s.rallying = true; s.pending = {}
-			event.emit("sound", {"id": tower_template(tower).sound_events.get("change_rally_point","BarrackTaunt")}); return true
+					alive_count += 1
+					s.dest = _formation(point, s.slot, tower)
+					s.rally_center = point
+					if Behaviors.AdvancedBarrack.supports(s.template):
+						Behaviors.AdvancedBarrack.rally_now(self, s)
+					else:
+						_unblock(s)
+						s.rallying = true
+						s.rally_pending = false
+						s.pending = {}
+						s.healing_cast = {}
+						s.melee_end = 0
+						s.ranged_until = 0
+			if alive_count > 0:
+				event.emit("sound", {"id": tower_template(tower).sound_events.get("change_rally_point","BarrackTaunt")})
+			return true
 		"decal_click":
 			for decal: Dictionary in decals:
 				if decal.id != int(args.get("id", -1)) or decal.removed: continue
@@ -429,6 +449,12 @@ func command(kind: String, args: Dictionary = {}) -> bool:
 			return true
 	return false
 
+func _release_unit_modifiers(unit_id: int) -> void:
+	for modifier: Dictionary in modifiers.active.duplicate():
+		if int(modifier.target) == unit_id:
+			modifiers._release(self, modifier)
+			modifiers.active.erase(modifier)
+
 func _upgrade_garrison(old: Dictionary, upgraded: Dictionary) -> void:
 	# tower_utils.upgrade_tower creates fresh, full-health entities, then the new
 	# soldier coroutine follows nav_rally.new (which releases its inherited block).
@@ -442,6 +468,12 @@ func _upgrade_garrison(old: Dictionary, upgraded: Dictionary) -> void:
 			for key in ["dest", "flip", "state", "state_at", "target"]: replacement[key] = s[key]
 			replacement.attack_started_at = started
 			replacement.attack_at = started + _melee_period(templates[type])
+			if Behaviors.AdvancedBarrack.supports(type):
+				Behaviors.AdvancedBarrack.insert(self, replacement, upgraded)
+				replacement.melee_ts = [started, started]
+				if replacement.state == "attack":
+					replacement.state = "idle"
+					replacement.state_at = tick
 			replacement.rally_pending = true
 			replacement.dest = _formation(old.rally, s.slot, upgraded)
 			upgraded.slots[s.slot] = replacement.id
@@ -450,6 +482,7 @@ func _upgrade_garrison(old: Dictionary, upgraded: Dictionary) -> void:
 				if index >= 0: enemy.blockers[index] = replacement.id
 				if enemy.blocker == s.id: enemy.blocker = replacement.id
 		else: _unblock(s)
+		_release_unit_modifiers(int(s.id))
 		soldiers.erase(s)
 
 func _terrain_flags(point: Vector2) -> int:
@@ -609,7 +642,7 @@ func step() -> void:
 	for bullet: Dictionary in projectiles.duplicate(): _bullet_step(bullet)
 	projectiles = projectiles.filter(func(p): return not p.done)
 	enemies = enemies.filter(func(e): return not e.get("remove_now",false) and (e.hp > 0 or tick - e.dead_at < frames(templates[e.template].health.dead_lifetime)))
-	soldiers = soldiers.filter(func(s): return s.has("hero") or s.hp > 0 or tick - s.dead_at < (frames(templates[s.template].health.dead_lifetime) if s.get("source_corpse",false) or templates[s.template].get("powers", {}).has("holystrike") or s.home == "" and not templates[s.template].has("reinforcement") else 60))
+	soldiers = soldiers.filter(func(s): return s.has("hero") or s.hp > 0 or tick - s.dead_at < (60 if templates[s.template].has("reinforcement") else frames(templates[s.template].health.dead_lifetime)))
 	effects = effects.filter(func(e): return tick - e.at < e.duration)
 	if lives <= 0: _finish("defeat")
 	elif controller.can_finish(self):
@@ -663,8 +696,7 @@ func _tower_step(tower: Dictionary) -> void:
 		event.emit("sound", {"id": t.sound_events.insert})
 		add_effect("fx_tower_buy_dust", tower.pos)
 	if tower.type == "barrack":
-		if tower.get("blocked",false): return
-		_barrack_step(tower, t)
+		_barrack_step(tower, t, tower.get("blocked", false))
 		return
 	var attack: Dictionary = t.attacks.list[0]
 	if not tower.pending.is_empty() and tick >= tower.pending.at:
@@ -736,15 +768,16 @@ func _target(point: Vector2, radius: float, unblocked: bool = false, rule: Dicti
 			best = e; remaining = nodes_left
 	return best
 
-func _barrack_step(tower: Dictionary, template: Dictionary) -> void:
+func _barrack_step(tower: Dictionary, template: Dictionary, blocked: bool = false) -> void:
 	var b: Dictionary = template.barrack
 	var door: Dictionary = template.render.sprites[2]
 	if not tower.has("door_state"):
 		tower.door_state = "closed"; tower.door_at = tick
 		tower.layers = {3: {"state": "close", "at": tick - SpriteAnimation.duration(animations, SpriteAnimation.key(door, "close")), "loop": false}}
 	var missing: Array[int] = []
-	for slot in range(int(tower.get("hired",b.max_soldiers))):
-		if int(tower.slots[slot]) <= 0 and -int(tower.slots[slot]) <= tick: missing.append(slot)
+	if not blocked:
+		for slot in range(int(tower.get("hired",b.max_soldiers))):
+			if int(tower.slots[slot]) <= 0 and -int(tower.slots[slot]) <= tick: missing.append(slot)
 	match tower.door_state:
 		"closed":
 			if not missing.is_empty():
@@ -894,6 +927,21 @@ func _soldier_move(s: Dictionary, point: Vector2, speed_value: float) -> bool:
 	_state(s, "running")
 	return true
 
+func _step_soldier_idle_flip(s: Dictionary, t: Dictionary) -> void:
+	if int(s.get("stun_count", 0)) > 0: return
+	var spec: Dictionary = t.get("idle_flip", {})
+	var cooldown: float = float(spec.get("cooldown", 5.0))
+	var chance: float = float(spec.get("chance", 0.4))
+	var last_ts: int = int(s.get("idle_flip_ts", -1000))
+	if tick - last_ts > 2 or tick < last_ts:
+		s.idle_flip_counter = 0.0
+	s.idle_flip_ts = tick
+	s.idle_flip_counter = float(s.get("idle_flip_counter", 0.0)) + STEP
+	if float(s.idle_flip_counter) > cooldown:
+		s.idle_flip_counter = 0.0
+		if soldier_idle_rng.randf() < chance:
+			s.flip = not bool(s.flip)
+
 func _soldier_step(s: Dictionary) -> void:
 	if s.has("hero"):heroes.step(self,s);return
 	if s.template == "soldier_alleria_wildcat": heroes.step_wildcat(self, s); return
@@ -902,15 +950,20 @@ func _soldier_step(s: Dictionary) -> void:
 	if s.expires >= 0 and tick >= s.expires: _retire(s); return
 	if tick < int(s.get("raise_until", 0)): return
 	var t: Dictionary = templates[s.template]
-	if t.melee.attacks.size() > 1 and int(s.get("stun_count", 0)) > 0:
-		s.pending = {}; s.healing_cast = {}; s.melee_end = 0; _state(s, "idle"); return
+	if int(s.get("stun_count", 0)) > 0:
+		s.pending = {}; s.healing_cast = {}; s.melee_end = 0; s.ranged_until = 0
+		s.rallying = false; s.rally_protected = false
+		_state(s, "idle"); return
 	if s.get("rally_pending", false):
-		s.healing_cast = {}; s.melee_end = 0
+		s.healing_cast = {}; s.melee_end = 0; s.ranged_until = 0
 		_unblock(s); s.rally_pending = false; s.rallying = true
-	# y_soldier_new_rally moves directly and suppresses interception until arrival.
+	# y_soldier_new_rally moves directly, grants move immunity/F_ALL ban and suppresses interception until arrival.
 	if s.rallying:
-		if not _soldier_move(s, s.dest, t.motion.max_speed): s.rallying = false; _state(s, "idle")
+		s.rally_protected = true
+		if not _soldier_move(s, s.dest, t.motion.max_speed):
+			s.rallying = false; s.rally_protected = false; _state(s, "idle")
 		return
+	s.rally_protected = false
 	if behaviors.soldier_step(self,s,t): return
 	if upgrades.reinforcement_step(self,s,t): return
 	if t.melee.attacks.size() > 1 and tick < int(s.get("melee_end",0)):
@@ -940,6 +993,7 @@ func _soldier_step(s: Dictionary) -> void:
 	else:
 		if not _soldier_move(s, s.dest, t.motion.max_speed):
 			_state(s, "idle")
+			_step_soldier_idle_flip(s, t)
 			if tick - s.last_hit >= frames(float(t.regen.last_hit_standoff_time)) and tick >= s.regen_at:
 				# Source soldier_regen only heals below the cap; it preserves overflow.
 				if s.hp < s.max_hp: s.hp = minf(s.max_hp, s.hp + s.max_hp * float(data.rules.soldier_regen_factor))
@@ -1140,7 +1194,8 @@ func predict_damage(unit:Dictionary,amount:float,type:int) -> float:
 func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, reduce_armor: float = 0.0) -> float:
 	if unit.is_empty() or unit.hp <= 0: return 0
 	var t: Dictionary = templates[unit.template]
-	if unit.get("ignore_damage",false) or (type & (int(unit.get("move_immune",0)) | int(unit.get("immune_to", int(t.health.get("immune_to", 0)))))) != 0: return 0
+	var rally_immune: int = RALLY_MOVE_IMMUNE if bool(unit.get("rally_protected", false)) and bool(unit.get("rallying", false)) else 0
+	if unit.get("ignore_damage",false) or (type & (rally_immune | int(unit.get("move_immune",0)) | int(unit.get("immune_to", int(t.health.get("immune_to", 0)))))) != 0: return 0
 	if unit.has("veznan") and Behaviors.Veznan.lethal(self,unit,amount,type):return 0
 	if unit.has("jt") and unit.jt.phase!="done" and Behaviors.Jt.lethal(self,unit,amount,type):return 0
 	if unit.template=="enemy_rocketeer" and not unit.get("already_speed_up",false) and not modifiers.active.any(func(m):return m.target==unit.id and templates[m.template].modifier.get("type","")=="freeze"):
@@ -1186,6 +1241,8 @@ func damage(unit: Dictionary, amount: float, type: int, source_id: int = 0, redu
 	if unit.has("last_hit"): unit.last_hit = tick
 	if unit.hp <= 0:
 		unit.dead_at = tick; _unblock(unit)
+		if unit.has("rallying"): unit.rallying = false
+		unit.rally_protected = false
 		if not (unit.template == "hero_ingvar" and unit.get("is_bear", false)): _state(unit, "death", true)
 		unit.pending = {}
 		if (type & 16384) != 0: unit.hidden = true

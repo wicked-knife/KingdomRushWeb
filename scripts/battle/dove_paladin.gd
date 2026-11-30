@@ -9,8 +9,17 @@ static func initialize(tower: Dictionary) -> void:
 static func inherit(sim, soldier: Dictionary, tower: Dictionary) -> void:
 	soldier.powers = tower.powers.duplicate()
 	var health: Dictionary = sim.templates[soldier.template].health
-	soldier.armor = float(health.armor) + float(health.armor_inc) * int(tower.powers.shield)
-	soldier.magic_armor = float(health.magic_armor) + float(health.magic_armor_inc) * int(tower.powers.shield)
+	var target_level: int = int(tower.powers.shield)
+	var applied_level: int = int(soldier.get("shield_level", 0))
+	var delta_level: int = target_level - applied_level
+	if delta_level != 0:
+		soldier.armor = float(soldier.get("armor", health.armor)) + float(health.armor_inc) * delta_level
+		soldier.magic_armor = float(soldier.get("magic_armor", health.magic_armor)) + float(health.magic_armor_inc) * delta_level
+		soldier.shield_level = target_level
+	elif not soldier.has("shield_level"):
+		soldier.armor = float(soldier.get("armor", health.armor))
+		soldier.magic_armor = float(soldier.get("magic_armor", health.magic_armor))
+		soldier.shield_level = 0
 
 static func upgraded(sim, tower: Dictionary) -> void:
 	for soldier: Dictionary in sim.soldiers:
@@ -48,17 +57,19 @@ static func melee(sim, soldier: Dictionary, target: Dictionary, template: Dictio
 	if not pending.is_empty() and sim.tick >= pending.at:
 		var a: Dictionary = template.melee.attacks[int(pending.attack)]
 		var level = int(soldier.get("powers", {}).get("holystrike", 0))
+		var min_bonus := int(soldier.get("melee_damage_min_bonus", 0))
+		var max_bonus := int(soldier.get("melee_damage_max_bonus", 0))
 		if a.type == "area":
 			var point: Vector2 = soldier.pos + Vector2(float(a.hit_offset.x) * (-1 if soldier.flip else 1), float(a.hit_offset.y))
 			sim.add_effect(a.hit_decal, point)
 			for enemy: Dictionary in sim.enemies:
 				if Targets.matches(sim, enemy, a, true) and sim.distance(point, enemy.pos) <= float(a.damage_radius):
-					sim.damage(enemy, sim.rng.randi_range(int(a.damage_min) + int(a.damage_min_inc) * level, int(a.damage_max) + int(a.damage_max_inc) * level) * sim.attack_factor(soldier), int(a.damage_type))
+					sim.damage(enemy, sim.rng.randi_range(int(a.damage_min) + int(a.damage_min_inc) * level + min_bonus, int(a.damage_max) + int(a.damage_max_inc) * level + max_bonus) * sim.attack_factor(soldier), int(a.damage_type), int(soldier.id))
 					if enemy.hp > 0: sim.modifiers.apply(sim, a.mod, enemy, level, str(soldier.id))
-		elif not target.is_empty() and target.hp > 0:
+		elif not target.is_empty() and target.hp > 0 and soldier.id in target.blockers:
 			var dodge: Dictionary = sim.templates[target.template].get("dodge", {})
-			var dodged: bool = not dodge.is_empty() and int(target.get("stun_count", 0)) == 0 and sim.rng.randf() <= float(dodge.chance)
-			if not dodged: sim.damage(target, sim.rng.randi_range(int(a.damage_min), int(a.damage_max)) * sim.attack_factor(soldier), int(a.damage_type))
+			var dodged: bool = not dodge.is_empty() and (int(a.damage_type) & 33554432) == 0 and int(target.get("stun_count", 0)) == 0 and sim.rng.randf() <= float(dodge.chance)
+			if not dodged: sim.damage(target, sim.rng.randi_range(int(a.damage_min) + min_bonus, int(a.damage_max) + max_bonus) * sim.attack_factor(soldier), int(a.damage_type), int(soldier.id))
 		soldier.pending = {}
 	if sim.tick < int(soldier.get("melee_end", 0)): return
 	if target.is_empty() or target.hp <= 0: return
